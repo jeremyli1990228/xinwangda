@@ -87,7 +87,7 @@
 }
 
 .eg-panels--park {
-  width: 330px;
+  width: var(--eg-panel-w, 320px);
 }
 .eg-grid3 {
   display: grid;
@@ -182,7 +182,7 @@
 
 .eg-park-kpis {
   position: absolute;
-  left: 356px;
+  left: calc(var(--eg-panel-w, 320px) + 6px);
   top: 10px;
   display: flex;
   gap: 12px;
@@ -248,7 +248,7 @@
   font-size: 10px;
 }
 .eg-right--park {
-  width: 190px;
+  width: calc(var(--eg-right-w, 150px) + 24px);
 }
 .eg-stats--park {
   grid-template-columns: 1fr 1fr;
@@ -359,10 +359,12 @@
 .eg-stage__map.eg-stage__map--visitor,
 .eg-stage__map.eg-stage__map--parking,
 .eg-stage__map.eg-stage__map--elevator {
-  background-size: auto 100%;
-  background-position: center center;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%);
-  mask-image: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%);
+  left: calc(var(--eg-panel-w, 320px) - 10px);
+  right: calc(var(--eg-right-w, 150px) - 10px);
+  background-size: cover;
+  background-position: center 40%;
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 .eg-stage__map.eg-stage__map--visitor {
   background-image: url('../../assets/map-visitor.jpg');

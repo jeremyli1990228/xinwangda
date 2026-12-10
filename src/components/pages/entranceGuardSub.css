@@ -43,7 +43,7 @@
 .eg2-card {
   background: #fff;
   border-radius: 4px;
-  padding: 14px 16px;
+  padding: clamp(12px, 0.9vw, 18px) clamp(14px, 1vw, 22px);
   box-shadow: 0 1px 6px rgba(20, 40, 80, 0.05);
   margin: 12px 14px 0;
 }
@@ -136,14 +136,14 @@
 }
 .eg2-input,
 .eg2-select {
-  width: 180px;
-  height: 30px;
+  width: clamp(150px, 12vw, 220px);
+  height: clamp(28px, 1.9vw, 34px);
   padding: 0 10px;
   border: 1px solid #d8e1ee;
   border-radius: 3px;
   background: #fff;
   color: #26364f;
-  font-size: 12px;
+  font-size: clamp(12px, 0.7vw, 13.5px);
   outline: none;
 }
 .eg2-input::placeholder {
@@ -240,11 +240,11 @@
 .eg2-thead {
   display: grid;
   align-items: center;
-  height: 38px;
+  height: clamp(36px, 2.4vw, 44px);
   padding: 0 6px;
   background: #eef4fb;
   color: #5b6b85;
-  font-size: 12px;
+  font-size: clamp(11.5px, 0.67vw, 13px);
 }
 .eg2-thead span {
   padding: 0 8px;
@@ -252,11 +252,11 @@
 .eg2-tr {
   display: grid;
   align-items: center;
-  min-height: 46px;
+  min-height: clamp(42px, 2.9vw, 54px);
   padding: 0 6px;
   border-top: 1px solid #eef2f8;
   color: #33445f;
-  font-size: 12px;
+  font-size: clamp(11.5px, 0.67vw, 13px);
 }
 .eg2-tr:hover {
   background: #f8fbff;

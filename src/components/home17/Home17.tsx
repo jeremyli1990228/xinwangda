@@ -418,7 +418,15 @@ export default function Home17() {
             <button
               key={c.id}
               className={`nav__item${cat === c.id ? ' is-active' : ''}`}
-              onClick={() => switchCat(c.id)}
+              onClick={() => {
+                if (c.id === 'biz') {
+                  setCat('biz')
+                  setFreqPage(0)
+                  navigate({ name: 'hardware', page: 'dashboard' })
+                  return
+                }
+                switchCat(c.id)
+              }}
             >
               {c.name}
             </button>

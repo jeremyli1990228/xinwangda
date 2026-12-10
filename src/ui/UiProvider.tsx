@@ -72,6 +72,10 @@ export function UiProvider({ children }: { children: ReactNode }) {
     if (se) return { name: 'security', page: se[1] || 'dashboard' }
     const cb = h.match(/^#\/carbon(?:\/([a-zA-Z]+))?$/)
     if (cb) return { name: 'carbon', page: cb[1] || 'dashboard' }
+    const tl = h.match(/^#\/todo\/(all|alert|workorder|audit)$/)
+    if (tl) return { name: 'todoList', tab: tl[1] as 'all' | 'alert' | 'workorder' | 'audit' }
+    const td = h.match(/^#\/todoDetail\/([a-zA-Z0-9_-]+)$/)
+    if (td) return { name: 'todoDetail', id: td[1] }
     return null
   })
   const [version, setVersion] = useState<VersionId>('v1')
@@ -97,6 +101,8 @@ export function UiProvider({ children }: { children: ReactNode }) {
     else if (next.name === 'smartCanteen') window.location.hash = `#/smartcanteen/${next.page}`
     else if (next.name === 'security') window.location.hash = `#/security/${next.page}`
     else if (next.name === 'carbon') window.location.hash = `#/carbon/${next.page}`
+    else if (next.name === 'todoList') window.location.hash = `#/todo/${next.tab}`
+    else if (next.name === 'todoDetail') window.location.hash = `#/todoDetail/${next.id}`
   }, [])
   const closeView = useCallback(() => {
     setView(null)

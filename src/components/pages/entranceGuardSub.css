@@ -29,19 +29,16 @@
   font-style: normal;
   color: #c3cee0;
 }
-.eg2-crumb__back {
-  margin-left: auto;
-  height: 26px;
-  padding: 0 12px;
-  border: 1px solid #d8e1ee;
-  border-radius: 3px;
-  background: #fff;
-  color: #2f6df2;
+.eg2-crumb button {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: #7a8aa0;
   font-size: 12px;
   cursor: pointer;
 }
-.eg2-crumb__back:hover {
-  border-color: #2f6df2;
+.eg2-crumb button:hover {
+  color: #2f6df2;
 }
 .eg2-card {
   background: #fff;

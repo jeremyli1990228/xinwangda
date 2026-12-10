@@ -27,6 +27,7 @@
   align-items: center;
   gap: 14px;
   flex: none;
+  cursor: pointer;
 }
 .eg-brand__logo {
   display: flex;
@@ -205,6 +206,15 @@
   position: absolute;
   inset: 0;
   background: #04142e url('../../assets/entrance-map.png') right center / auto 100% no-repeat;
+  z-index: 1;
+}
+.eg-stage__blur {
+  position: absolute;
+  inset: -24px;
+  background: #04142e url('../../assets/entrance-map.png') center center / cover no-repeat;
+  filter: blur(18px) brightness(0.72);
+  transform: scale(1.06);
+  z-index: 0;
 }
 .eg-stage::after {
   content: '';

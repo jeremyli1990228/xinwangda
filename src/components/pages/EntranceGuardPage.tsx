@@ -65,7 +65,7 @@ export default function EntranceGuardPage() {
   return (
     <div className="eg">
       <header className="eg-head">
-        <div className="eg-brand">
+        <div className="eg-brand" onClick={closeView} title="返回门户首页">
           <span className="eg-brand__logo">
             SUNWODA
             <i>欣旺达</i>
@@ -119,6 +119,7 @@ export default function EntranceGuardPage() {
             </aside>
 
             <main className="eg-stage">
+              <div className="eg-stage__blur" aria-hidden="true" />
               <div className="eg-stage__map" aria-hidden="true" />
 
               <div className="eg-chips">
@@ -239,14 +240,11 @@ export default function EntranceGuardPage() {
           </aside>
           <main className="eg-subpage">
             <div className="eg2-crumb">
-              <span>首页</span>
+              <button onClick={closeView}>首页</button>
               <em>/</em>
-              <span>智慧门禁</span>
+              <button onClick={() => setView('dashboard')}>智慧门禁</button>
               <em>/</em>
               <b>{pageTitles[view]}</b>
-              <button className="eg2-crumb__back" onClick={() => setView('dashboard')}>
-                返回门禁总览
-              </button>
             </div>
             {view === 'deviceManage' && <DeviceManagePage />}
             {view === 'blacklist' && <BlacklistPage />}
@@ -257,10 +255,6 @@ export default function EntranceGuardPage() {
           </main>
         </div>
       )}
-
-      <button className="eg-back" onClick={view === 'dashboard' ? closeView : () => setView('dashboard')}>
-        {view === 'dashboard' ? '返回首页' : '返回门禁总览'}
-      </button>
     </div>
   )
 }

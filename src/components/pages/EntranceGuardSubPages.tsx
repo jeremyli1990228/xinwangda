@@ -11,7 +11,7 @@ export type EgView =
   | 'blackAlarm'
   | 'statistics'
 
-const regions = [
+export const regions = [
   '全部',
   '1#',
   '3#',
@@ -30,11 +30,11 @@ const regions = [
   '测试'
 ]
 
-function Card({ children, className }: { children: ReactNode; className?: string }) {
+export function Card({ children, className }: { children: ReactNode; className?: string }) {
   return <section className={`eg2-card${className ? ' ' + className : ''}`}>{children}</section>
 }
 
-function Btn({
+export function Btn({
   children,
   kind = 'ghost',
   onClick
@@ -50,7 +50,7 @@ function Btn({
   )
 }
 
-function Field({ label, children }: { label: string; children: ReactNode }) {
+export function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <label className="eg2-field">
       <span>{label}</span>
@@ -59,7 +59,7 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
   )
 }
 
-function Select({ value = '请选择' }: { value?: string }) {
+export function Select({ value = '请选择' }: { value?: string }) {
   return (
     <span className="eg2-select">
       {value}
@@ -68,11 +68,11 @@ function Select({ value = '请选择' }: { value?: string }) {
   )
 }
 
-function Input({ placeholder }: { placeholder: string }) {
+export function Input({ placeholder }: { placeholder: string }) {
   return <input className="eg2-input" placeholder={placeholder} />
 }
 
-function Pills({ list, active = 0 }: { list: string[]; active?: number }) {
+export function Pills({ list, active = 0 }: { list: string[]; active?: number }) {
   return (
     <div className="eg2-pills">
       {list.map((r, i) => (
@@ -86,7 +86,7 @@ function Pills({ list, active = 0 }: { list: string[]; active?: number }) {
 
 type Col = { label: string; width?: string }
 
-function DataTable({ cols, rows, empty = '暂无数据' }: { cols: Col[]; rows: ReactNode[][]; empty?: string }) {
+export function DataTable({ cols, rows, empty = '暂无数据' }: { cols: Col[]; rows: ReactNode[][]; empty?: string }) {
   const tpl = cols.map((c) => c.width || '1fr').join(' ')
   return (
     <div className="eg2-table">
@@ -112,7 +112,7 @@ function DataTable({ cols, rows, empty = '暂无数据' }: { cols: Col[]; rows: 
   )
 }
 
-const link = (text: string, onClick?: () => void) => (
+export const link = (text: string, onClick?: () => void) => (
   <button className="eg2-link" onClick={onClick}>
     {text}
   </button>

@@ -1,0 +1,84 @@
+.eg2-dot--on {
+  background: #27c98a;
+}
+
+.egp-kpis3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.egp-kpi3 {
+  padding: 10px 12px;
+  border: 1px solid #e6eef9;
+  border-radius: 3px;
+  background: #f8fbff;
+}
+.egp-kpi3 > span {
+  display: block;
+  margin-bottom: 6px;
+  color: #6b7a90;
+  font-size: 12px;
+}
+.egp-kpi3 div {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  margin-top: 4px;
+  color: #41536d;
+  font-size: 12px;
+}
+.egp-kpi3 em {
+  font-style: normal;
+  color: #6b7a90;
+}
+.egp-kpi3 b {
+  font-size: 18px;
+  color: #1a2b45;
+}
+.egp-kpi3 i {
+  font-style: normal;
+  color: #8a99af;
+  font-size: 12px;
+}
+.egp-carkpis {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  padding: 4px 0 12px;
+}
+.egp-carkpis > div {
+  min-width: 118px;
+}
+.egp-carkpis span {
+  display: block;
+  color: #6b7a90;
+  font-size: 12px;
+}
+.egp-carkpis b {
+  margin-right: 4px;
+  font-size: 20px;
+  color: #1a2b45;
+}
+.egp-carkpis i {
+  font-style: normal;
+  color: #8a99af;
+  font-size: 12px;
+}
+.egp-carkpis .eg2-btn {
+  margin-left: auto;
+}
+.egp-peaks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.egp-peaks span {
+  height: 26px;
+  padding: 0 12px;
+  border-radius: 13px;
+  background: #f2f5fa;
+  color: #41536d;
+  font-size: 12px;
+  line-height: 26px;
+}

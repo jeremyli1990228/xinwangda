@@ -22,6 +22,7 @@ export type ViewState =
   | { name: 'todoList'; tab: TodoTabId }
   | { name: 'todoDetail'; id: string }
   | { name: 'entranceGuard' }
+  | { name: 'smartPass'; module: 'visitor' | 'parking' | 'elevator'; page: string }
 
 interface UiApi {
   notify: (msg: string) => void
@@ -50,11 +51,14 @@ export const useUi = () => useContext(UiContext)
 export function UiProvider({ children }: { children: ReactNode }) {
   const [toast, setToast] = useState<{ id: number; msg: string } | null>(null)
   const [detail, setDetail] = useState<DetailPayload | null>(null)
-  const [view, setView] = useState<ViewState | null>(() =>
-    typeof window !== 'undefined' && window.location.hash.indexOf('#/entrance-guard') === 0
-      ? { name: 'entranceGuard' }
-      : null
-  )
+  const [view, setView] = useState<ViewState | null>(() => {
+    if (typeof window === 'undefined') return null
+    const h = window.location.hash
+    if (h.indexOf('#/entrance-guard') === 0) return { name: 'entranceGuard' }
+    const m = h.match(/^#\/smartpass\/(visitor|parking|elevator)(?:\/([a-zA-Z]+))?$/)
+    if (m) return { name: 'smartPass', module: m[1] as 'visitor' | 'parking' | 'elevator', page: m[2] || 'dashboard' }
+    return null
+  })
   const [version, setVersion] = useState<VersionId>('v1')
   const versionRef = useRef<VersionId>('v1')
   const timer = useRef<number>()
@@ -72,6 +76,7 @@ export function UiProvider({ children }: { children: ReactNode }) {
     setDetail(null)
     setView(next)
     if (next.name === 'entranceGuard') window.location.hash = '#/entrance-guard'
+    else if (next.name === 'smartPass') window.location.hash = `#/smartpass/${next.module}/${next.page}`
   }, [])
   const closeView = useCallback(() => {
     setView(null)

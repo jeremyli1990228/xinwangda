@@ -38,7 +38,7 @@ const pageTitles: Record<EgView, string> = {
 }
 
 export default function EntranceGuardPage() {
-  const { closeView, notify } = useUi()
+  const { closeView, navigate } = useUi()
   const [view, setView] = useState<EgView>(() => {
     const m = window.location.hash.match(/^#\/entrance-guard\/([a-zA-Z]+)$/)
     const key = m?.[1]
@@ -110,7 +110,10 @@ export default function EntranceGuardPage() {
                   className={`eg-side__item${i === 0 ? ' is-active' : ''}`}
                   onClick={() => {
                     if (i === 0) setView('dashboard')
-                    else notify(`「${m}」页面复刻中，下一批上线`)
+                    else {
+                      const mod = (['visitor', 'parking', 'elevator'] as const)[i - 1]
+                      navigate({ name: 'smartPass', module: mod, page: 'dashboard' })
+                    }
                   }}
                 >
                   {m}
@@ -231,7 +234,10 @@ export default function EntranceGuardPage() {
                 className={`eg-side__item${i === 0 ? ' is-active' : ''}`}
                 onClick={() => {
                   if (i === 0) setView('dashboard')
-                  else notify(`「${m}」页面复刻中，下一批上线`)
+                  else {
+                    const mod = (['visitor', 'parking', 'elevator'] as const)[i - 1]
+                    navigate({ name: 'smartPass', module: mod, page: 'dashboard' })
+                  }
                 }}
               >
                 {m}

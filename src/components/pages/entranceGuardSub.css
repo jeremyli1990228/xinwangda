@@ -88,6 +88,9 @@
   font-size: 12px;
   line-height: 26px;
 }
+.eg2-region__label--wide {
+  width: 88px;
+}
 .eg2-pills {
   display: flex;
   flex-wrap: wrap;

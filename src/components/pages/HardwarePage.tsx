@@ -1,37 +1,32 @@
-import { useState } from 'react'
+﻿import { useEffect, useState } from 'react'
 import { AlertTriangle, BellRing, CloudOff, FileClock, Server } from 'lucide-react'
 import { useUi } from '../../ui/UiProvider'
-import { AdminShell, Crumb, EmptyArt, Pager, StatDot, Table, link, type SideItem } from './AdminShell'
+import { AdminShell, Crumb, EmptyArt, Pager, StatDot, Table, link } from './AdminShell'
 import { Btn, Card, Field, Input, Select } from './EntranceGuardSubPages'
+import { opsMenu, useOpsMenu } from './SmartOperationsPages'
 import './adminModules.css'
-
-const menu: SideItem[] = [
-  { key: 'hardware', label: '硬件管理' },
-  { key: 'cockpit', label: '领导驾驶舱', expandable: true },
-  { key: 'workorder', label: '智能工单', expandable: true },
-  { key: 'english', label: '测试英文', expandable: true },
-  { key: 'inspect', label: '智能巡检' }
-]
 
 export default function HardwarePage({ page: init }: { page: string }) {
   const [page, setPage] = useState(init || 'dashboard')
-  const { closeView, notify } = useUi()
+  useEffect(() => setPage(init || 'dashboard'), [init])
+  const { closeView, notify, navigate } = useUi()
+  const opsMenuClick = useOpsMenu()
 
   const onMenu = (key: string) => {
-    if (key === 'hardware') setPage('dashboard')
-    else notify(`正在打开「${menu.find((m) => m.key === key)?.label}」…`)
+    if (key === 'hardware') navigate({ name: 'hardware', page: 'dashboard' })
+    else opsMenuClick(key)
   }
 
   return (
-    <AdminShell tab="智慧运营" menu={menu} active="hardware" onMenu={onMenu}>
+    <AdminShell tab="智慧运营" menu={opsMenu} active="hardware" onMenu={onMenu} wideNav>
       {page === 'dashboard' ? (
         <HardwareDashboard />
       ) : page === 'system' ? (
-        <SystemList onBack={() => setPage('dashboard')} />
+        <SystemList onBack={() => navigate({ name: 'hardware', page: 'dashboard' })} />
       ) : page === 'warning' ? (
-        <WarningList onBack={() => setPage('dashboard')} />
+        <WarningList onBack={() => navigate({ name: 'hardware', page: 'dashboard' })} />
       ) : (
-        <MsgList onBack={() => setPage('dashboard')} />
+        <MsgList onBack={() => navigate({ name: 'hardware', page: 'dashboard' })} />
       )}
     </AdminShell>
   )
@@ -55,7 +50,7 @@ export default function HardwarePage({ page: init }: { page: string }) {
                 ['离线', '2', 'gray'],
                 ['服务中断', '0', 'gold']
               ].map(([label, val, tone]) => (
-                <div className="adm-sys-kpi" key={label}>
+                <div className="adm-sys-kpi" key={label} onClick={() => navigate({ name: 'hardware', page: 'system' })}>
                   <span className="adm-sys-kpi__label">
                     <i className={`adm-diamond${tone === 'blue' ? '' : ' adm-diamond--' + tone}`} />
                     {label}
@@ -74,7 +69,7 @@ export default function HardwarePage({ page: init }: { page: string }) {
               <b>今日告警情况</b>
             </div>
             <div className="adm-alarms">
-              <div className="adm-alarm">
+              <div className="adm-alarm" onClick={() => navigate({ name: 'hardware', page: 'warning' })}>
                 <span className="adm-alarm__ico">
                   <BellRing size={17} />
                 </span>
@@ -85,7 +80,7 @@ export default function HardwarePage({ page: init }: { page: string }) {
                   </b>
                 </div>
               </div>
-              <div className="adm-alarm">
+              <div className="adm-alarm" onClick={() => navigate({ name: 'hardware', page: 'msg' })}>
                 <span className="adm-alarm__ico adm-alarm__ico--gold">
                   <FileClock size={17} />
                 </span>
@@ -403,3 +398,5 @@ export default function HardwarePage({ page: init }: { page: string }) {
     )
   }
 }
+
+

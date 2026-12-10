@@ -36,6 +36,8 @@ export type ViewState =
   | { name: 'charging'; page: string }
   | { name: 'serviceSimple'; module: 'conference' | 'broadcast' | 'toilet' }
   | { name: 'pda' }
+  | { name: 'cockpit'; page: string }
+  | { name: 'workorder'; page: string }
 
 interface UiApi {
   notify: (msg: string) => void
@@ -64,6 +66,10 @@ export const useUi = () => useContext(UiContext)
 function parseHash(h: string): ViewState | null {
   if (h.indexOf('#/entrance-guard') === 0) return { name: 'entranceGuard' }
   if (h === '#/pda') return { name: 'pda' }
+  const ck = h.match(/^#\/cockpit\/(training\/[ltws]|logistics|manage|hr|audit)$/)
+  if (ck) return { name: 'cockpit', page: ck[1] }
+  const wo = h.match(/^#\/workorder\/(typeManagement|statisticalAnalysis|foundWorkOrder|handleWorkOrder|superviseWorkOrder)$/)
+  if (wo) return { name: 'workorder', page: wo[1] }
   const m = h.match(/^#\/smartpass\/(visitor|parking|elevator)(?:\/([a-zA-Z]+))?$/)
   if (m) return { name: 'smartPass', module: m[1] as 'visitor' | 'parking' | 'elevator', page: m[2] || 'dashboard' }
   const hw = h.match(/^#\/hardware(?:\/([a-zA-Z]+))?$/)
@@ -135,6 +141,8 @@ export function UiProvider({ children }: { children: ReactNode }) {
     else if (next.name === 'charging') window.location.hash = `#/charging/${next.page}`
     else if (next.name === 'serviceSimple') window.location.hash = `#/service/${next.module}`
     else if (next.name === 'pda') window.location.hash = '#/pda'
+    else if (next.name === 'cockpit') window.location.hash = `#/cockpit/${next.page}`
+    else if (next.name === 'workorder') window.location.hash = `#/workorder/${next.page}`
     else if (next.name === 'todoList') window.location.hash = `#/todo/${next.tab}`
     else if (next.name === 'todoDetail') window.location.hash = `#/todoDetail/${next.id}`
   }, [])

@@ -11,6 +11,7 @@ import SmartCanteenPage from './components/pages/SmartCanteenPage'
 import SecurityPage from './components/pages/SecurityPage'
 import CarbonPage from './components/pages/CarbonPage'
 import { AttendanceModule, EnvironmentModule, VehicleModule, PdaPage } from './components/pages/SmartOfficePages'
+import { CockpitModule, WorkOrderModule } from './components/pages/SmartOperationsPages'
 import { DormModule, ChargingModule, MediaModule, ServiceSimpleModule } from './components/pages/SmartServicePages'
 
 export default function AppViews() {
@@ -56,6 +57,10 @@ export default function AppViews() {
       return <ServiceSimpleModule module={view.module} />
     case 'pda':
       return <PdaPage />
+    case 'cockpit':
+      return <CockpitModule page={view.page} />
+    case 'workorder':
+      return <WorkOrderModule page={view.page} />
     default:
       return null
   }

@@ -1436,6 +1436,31 @@
   border-left-color: transparent;
   box-shadow: none;
 }
+.adm-nav-wide .eg-side__item.is-sub {
+  height: 32px;
+  padding-left: 34px;
+  font-size: 12.5px;
+  color: #8ea3c5;
+}
+.adm-nav-wide .eg-side__item.is-sub.is-active {
+  background: #1a6efb;
+  color: #fff;
+}
+.adm-nav-wide .eg-side__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.adm-nav-wide .eg-side__item.is-sub {
+  justify-content: flex-start;
+}
+.adm-nav-wide .eg-side__item svg {
+  transition: transform 0.15s ease;
+  opacity: 0.7;
+}
+.adm-nav-wide .eg-side__item svg.is-folded {
+  transform: rotate(-90deg);
+}
 
 /* 智慧办公：白色展开侧栏 */
 .adm-nav-light {
@@ -1661,4 +1686,27 @@
 .pda-donut { width: 120px; height: 120px; margin: 16px auto 20px; border-radius: 50%; background: #e9edf3; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .pda-donut b { color: #41536d; font-size: 20px; }
 .pda-donut span { color: #8a99af; font-size: 11px; }
+
+
+/* 领导驾驶舱 · 培训数据 */
+.adm-map--china { background: #04142e url('../../assets/map-china.jpg') center 54% / contain no-repeat; }
+.adm-mapblur--china { background: #04142e url('../../assets/map-china.jpg') center 54% / cover no-repeat; filter: blur(18px) brightness(0.55); }
+.adm-training-left { width: clamp(280px, 21vw, 330px); }
+.adm-training-right { width: clamp(240px, 18vw, 290px); }
+.adm-training-label { position: absolute; left: 50%; top: 15.5%; transform: translateX(-50%); z-index: 3; color: #dff0ff; font-size: 18px; font-weight: 700; letter-spacing: 3px; text-shadow: 0 0 12px rgba(80, 180, 255, 0.8); }
+.adm-training-top { position: absolute; top: 6px; left: 50%; transform: translateX(-50%); z-index: 3; width: clamp(400px, 44%, 620px); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 12px; }
+.adm-training-top > div { min-width: 0; }
+.adm-training-top span { display: block; color: #9fc3f2; font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.adm-training-top b { color: #fff; font-size: 17px; font-weight: 700; line-height: 1.2; text-shadow: 0 0 8px rgba(60, 150, 255, 0.5); }
+.adm-training-top i { font-style: normal; color: #8fb2d9; font-size: 10px; margin-left: 3px; }
+.adm-training-filters { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+.adm-training-filters span { height: 24px; line-height: 24px; padding: 0 8px; border: 1px solid rgba(90, 160, 255, 0.35); border-radius: 2px; background: rgba(8, 36, 74, 0.6); color: #a9c8ee; font-size: 10.5px; }
+.adm-metric8 { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+.adm-metric8 > div { padding: 5px 6px; background: rgba(10, 52, 106, 0.45); border: 1px solid rgba(70, 150, 255, 0.2); }
+.adm-metric8 span { display: block; color: #9fc3f2; font-size: 9px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.adm-metric8 b { color: #fff; font-size: 15px; font-weight: 700; }
+.adm-metric8 i { font-style: normal; color: #8fb2d9; font-size: 9px; margin-left: 2px; }
+.adm-training-tabs { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 4; display: flex; gap: 10px; }
+.adm-training-tabs button { height: 28px; min-width: 90px; padding: 0 16px; border: 1px solid rgba(90, 160, 255, 0.45); border-radius: 2px; background: linear-gradient(180deg, rgba(20, 66, 128, 0.9), rgba(10, 38, 78, 0.9)); color: #bcd8fa; font-size: 11.5px; cursor: pointer; clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%); }
+.adm-training-tabs button.is-active { border-color: #ffd166; background: linear-gradient(180deg, rgba(180, 130, 30, 0.85), rgba(110, 75, 15, 0.9)); color: #fff; box-shadow: 0 0 12px rgba(255, 200, 80, 0.5); }
 

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useUi } from '../../ui/UiProvider'
 import { AdminShell, Crumb, EmptyArt, Pager, Table, link, useClock, type SideItem } from './AdminShell'
 import { Btn, Card, Field, Input, Select, Pills, regions } from './EntranceGuardSubPages'
+import { opsMenu, useOpsMenu } from './SmartOperationsPages'
 import './adminModules.css'
 
 const officeMenu: SideItem[] = [
@@ -998,26 +999,20 @@ export function VehicleModule({ page: init }: { page: string }) {
 }
 
 /* ========================================================= 智能巡检（环境巡检记录跳转） */
-const pdaMenu: SideItem[] = [
-  { key: 'hardware', label: '硬件管理' },
-  { key: 'cockpit', label: '领导驾驶舱', expandable: true },
-  { key: 'workorder', label: '智能工单', expandable: true },
-  { key: 'english', label: '测试英文', expandable: true },
-  { key: 'inspect', label: '智能巡检' }
-]
-
 export function PdaPage() {
-  const { navigate, notify } = useUi()
+  const { closeView, notify } = useUi()
+  const opsMenuClick = useOpsMenu()
   const onMenu = (key: string) => {
-    if (key === 'hardware') navigate({ name: 'hardware', page: 'dashboard' })
-    else if (key === 'workorder') navigate({ name: 'todoList', tab: 'workorder' })
-    else if (key === 'inspect') notify('当前已在智能巡检')
-    else notify(`正在打开「${pdaMenu.find((m) => m.key === key)?.label}」…`)
+    if (key === 'inspect') {
+      notify('当前已在智能巡检')
+      return
+    }
+    opsMenuClick(key)
   }
   return (
-    <AdminShell tab="智慧运营" menu={pdaMenu} active="inspect" onMenu={onMenu} wideNav>
+    <AdminShell tab="智慧运营" menu={opsMenu} active="inspect" onMenu={onMenu} wideNav>
       <div className="adm-light">
-        <Crumb items={[{ label: '首页', onClick: () => navigate({ name: 'hardware', page: 'dashboard' }) }, { label: '智能巡检' }]} />
+        <Crumb items={[{ label: '首页', onClick: closeView }, { label: '智能巡检' }]} />
         <Card>
           <div className="pda-top">
             <span>巡检类型 <b>22</b> 个</span>

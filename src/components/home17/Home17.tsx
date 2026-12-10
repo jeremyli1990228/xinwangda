@@ -33,9 +33,9 @@ type Selection = Record<string, string[]>
 
 const appRoutes: Record<string, ViewState> = {
   a1: { name: 'hardware', page: 'dashboard' },
-  a2: { name: 'hardware', page: 'dashboard' },
+  a2: { name: 'cockpit', page: 'training/l' },
   a3: { name: 'hardware', page: 'dashboard' },
-  a4: { name: 'todoList', tab: 'workorder' },
+  a4: { name: 'workorder', page: 'typeManagement' },
   a5: { name: 'pda' },
   b1: { name: 'attendance', page: 'dashboard' },
   b2: { name: 'spaceManage', page: 'dashboard' },
@@ -334,7 +334,7 @@ export default function Home17() {
 
   const openFrequent = (key: string) => {
     if (key === 'cockpit') {
-      navigate({ name: 'hardware', page: 'dashboard' })
+      navigate({ name: 'cockpit', page: 'training/l' })
       return
     }
     if (key === 'attendance') {
@@ -350,7 +350,7 @@ export default function Home17() {
       return
     }
     if (key === 'workorder') {
-      navigate({ name: 'todoList', tab: 'workorder' })
+      navigate({ name: 'workorder', page: 'typeManagement' })
       return
     }
     if (key === 'energy') {

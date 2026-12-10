@@ -8,7 +8,7 @@ export type AdminTab = '智慧运营' | '智慧办公' | '智慧服务' | '数�
 
 export const adminTabs: AdminTab[] = ['智慧运营', '智慧办公', '智慧服务', '数智安全', '绿色低碳', '智慧通行', '人脸识别']
 
-export type SideItem = { key: string; label: string; expandable?: boolean; char?: string }
+export type SideItem = { key: string; label: string; expandable?: boolean; char?: string; level?: number }
 
 export function useClock() {
   const [now, setNow] = useState(() => new Date())
@@ -48,6 +48,35 @@ export function AdminShell({
 }) {
   const { closeView, navigate, notify } = useUi()
   const clock = useClock()
+  const [openGroups, setOpenGroups] = useState<string[]>(() => {
+    const keys: string[] = []
+    let parent = ''
+    for (const m of menu) {
+      if (!m.level) {
+        if (m.expandable) parent = m.key
+      } else if (m.key === active && parent) keys.push(parent)
+    }
+    return keys
+  })
+
+  useEffect(() => {
+    let parent = ''
+    for (const m of menu) {
+      if (!m.level) {
+        if (m.expandable) parent = m.key
+      } else if (m.key === active && parent) {
+        setOpenGroups((prev) => (prev.includes(parent) ? prev : [...prev, parent]))
+        return
+      }
+    }
+  }, [active, menu])
+
+  const clickItem = (m: SideItem) => {
+    if (m.expandable) {
+      setOpenGroups((prev) => (prev.includes(m.key) ? prev.filter((k) => k !== m.key) : [...prev, m.key]))
+    }
+    onMenu?.(m.key)
+  }
 
   const openTab = (t: AdminTab) => {
     if (t === tab) return
@@ -88,17 +117,30 @@ export function AdminShell({
         <aside className={`eg-side adm-side${rail ? ' adm-rail' : ''}${lightNav ? ' adm-nav-light' : ''}${wideNav ? ' adm-nav-wide' : ''}`}>
           {rail && <span className="adm-rail__collapse">‹</span>}
           {lightNav && <span className="adm-nav-collapse">‹</span>}
-          {menu.map((m) => (
-            <button
-              key={m.key}
-              className={`eg-side__item${m.key === active ? ' is-active' : ''}`}
-              title={m.label}
-              onClick={() => onMenu?.(m.key)}
-            >
-              <span>{rail ? m.char ?? m.label.slice(0, 1) : m.label}</span>
-              {!rail && m.expandable && <ChevronDown size={12} strokeWidth={2} />}
-            </button>
-          ))}
+          {menu.map((m, idx) => {
+            if (m.level) {
+              let parentOpen = true
+              for (let i = idx - 1; i >= 0; i -= 1) {
+                if (!menu[i].level) {
+                  parentOpen = openGroups.includes(menu[i].key)
+                  break
+                }
+              }
+              if (!parentOpen) return null
+            }
+            const folded = m.expandable && !openGroups.includes(m.key)
+            return (
+              <button
+                key={m.key}
+                className={`eg-side__item${m.key === active ? ' is-active' : ''}${m.level ? ' is-sub' : ''}`}
+                title={m.label}
+                onClick={() => clickItem(m)}
+              >
+                <span>{rail ? m.char ?? m.label.slice(0, 1) : m.label}</span>
+                {!rail && m.expandable && <ChevronDown size={12} strokeWidth={2} className={folded ? 'is-folded' : ''} />}
+              </button>
+            )
+          })}
         </aside>
         {children}
       </div>

@@ -19,8 +19,8 @@
   align-items: center;
   gap: 26px;
   padding: 0 20px;
-  background: linear-gradient(180deg, #0a2a63, #071f4a);
-  border-bottom: 1px solid rgba(80, 150, 255, 0.28);
+  background: linear-gradient(180deg, #1a6efb, #1460e8);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
 }
 .eg-brand {
   display: flex;
@@ -63,26 +63,26 @@
   border: 0;
   border-radius: 2px;
   background: transparent;
-  color: #b9d4f5;
+  color: rgba(255, 255, 255, 0.85);
   font-size: 13px;
   cursor: pointer;
   white-space: nowrap;
 }
 .eg-tab:hover {
   color: #fff;
-  background: rgba(70, 140, 255, 0.18);
+  background: rgba(255, 255, 255, 0.16);
 }
 .eg-tab.is-active {
-  background: linear-gradient(180deg, #2f6df2, #1f56d0);
+  background: rgba(255, 255, 255, 0.2);
   color: #fff;
-  box-shadow: 0 2px 10px rgba(40, 110, 240, 0.45);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
 }
 .eg-meta {
   display: flex;
   align-items: center;
   gap: 10px;
   flex: none;
-  color: #b9d4f5;
+  color: rgba(255, 255, 255, 0.92);
   font-size: 12px;
   white-space: nowrap;
 }
@@ -100,7 +100,8 @@
   align-items: center;
   justify-content: space-between;
   padding: 0 18px;
-  background: linear-gradient(90deg, #08265a, #124488 42%, #08265a);
+  background: linear-gradient(90deg, rgba(7, 30, 64, 0.92), rgba(12, 54, 108, 0.72) 45%, rgba(7, 30, 64, 0.92));
+  backdrop-filter: blur(4px);
   border-bottom: 1px solid rgba(90, 160, 255, 0.3);
 }
 .eg-sub__title {
@@ -166,8 +167,8 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  background: rgba(5, 22, 50, 0.92);
-  border-right: 1px solid rgba(70, 140, 230, 0.25);
+  background: #1a2d4e;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
 }
 .eg-side__item {
   height: 44px;
@@ -184,8 +185,8 @@
 }
 .eg-side__item.is-active {
   color: #fff;
-  background: linear-gradient(90deg, rgba(47, 109, 242, 0.55), rgba(47, 109, 242, 0.1));
-  border-left-color: #6fb4ff;
+  background: linear-gradient(90deg, rgba(47, 109, 242, 0.8), rgba(47, 109, 242, 0.22));
+  border-left-color: #7fb7ff;
 }
 
 .eg-stage {
@@ -439,9 +440,9 @@
 }
 .eg-actions button {
   height: 33px;
-  border: 1px solid rgba(100, 180, 255, 0.6);
+  border: 1px solid rgba(120, 190, 255, 0.55);
   border-radius: 3px;
-  background: linear-gradient(180deg, rgba(24, 82, 162, 0.85), rgba(10, 48, 100, 0.85));
+  background: linear-gradient(180deg, rgba(30, 86, 150, 0.92), rgba(14, 52, 102, 0.92));
   color: #d9ecff;
   font-size: 12.5px;
   cursor: pointer;

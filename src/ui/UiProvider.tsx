@@ -51,7 +51,7 @@ export function UiProvider({ children }: { children: ReactNode }) {
   const [toast, setToast] = useState<{ id: number; msg: string } | null>(null)
   const [detail, setDetail] = useState<DetailPayload | null>(null)
   const [view, setView] = useState<ViewState | null>(() =>
-    typeof window !== 'undefined' && window.location.hash === '#/entrance-guard'
+    typeof window !== 'undefined' && window.location.hash.indexOf('#/entrance-guard') === 0
       ? { name: 'entranceGuard' }
       : null
   )

@@ -3,6 +3,7 @@ import NoticeListPage from './components/pages/NoticeListPage'
 import NoticeDetailPage from './components/pages/NoticeDetailPage'
 import TodoListPage from './components/pages/TodoListPage'
 import TodoDetailPage from './components/pages/TodoDetailPage'
+import EntranceGuardPage from './components/pages/EntranceGuardPage'
 
 export default function AppViews() {
   const { view } = useUi()
@@ -17,6 +18,8 @@ export default function AppViews() {
       return <TodoListPage initialTab={view.tab} />
     case 'todoDetail':
       return <TodoDetailPage id={view.id} />
+    case 'entranceGuard':
+      return <EntranceGuardPage />
     default:
       return null
   }

@@ -22,12 +22,22 @@ const buildDefaultSelection = (): Selection => {
 const sameSet = (a: string[], b: string[]) => a.length === b.length && a.every((id) => b.includes(id))
 
 function AppButton({ app, compact, roomy }: { app: AppItem; compact?: boolean; roomy?: boolean }) {
-  const { notify } = useUi()
+  const { notify, navigate } = useUi()
   const Icon = iconMap[app.icon] ?? LayoutGrid
   const icoSize = compact ? 19 : roomy ? 34 : 25
   const flatSize = compact ? 24 : roomy ? 40 : 30
   return (
-    <button className="app-item" title={app.name} onClick={() => notify(`正在打开「${app.name}」…`)}>
+    <button
+      className="app-item"
+      title={app.name}
+      onClick={() => {
+        if (app.id === 'f1') {
+          navigate({ name: 'entranceGuard' })
+          return
+        }
+        notify(`正在打开「${app.name}」…`)
+      }}
+    >
       {app.flat ? (
         <span className="app-item__flat">
           <Icon size={flatSize} strokeWidth={1.7} />

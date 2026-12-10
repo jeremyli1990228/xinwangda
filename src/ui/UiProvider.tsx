@@ -21,6 +21,7 @@ export type ViewState =
   | { name: 'noticeDetail'; id: string }
   | { name: 'todoList'; tab: TodoTabId }
   | { name: 'todoDetail'; id: string }
+  | { name: 'entranceGuard' }
 
 interface UiApi {
   notify: (msg: string) => void
@@ -49,7 +50,11 @@ export const useUi = () => useContext(UiContext)
 export function UiProvider({ children }: { children: ReactNode }) {
   const [toast, setToast] = useState<{ id: number; msg: string } | null>(null)
   const [detail, setDetail] = useState<DetailPayload | null>(null)
-  const [view, setView] = useState<ViewState | null>(null)
+  const [view, setView] = useState<ViewState | null>(() =>
+    typeof window !== 'undefined' && window.location.hash === '#/entrance-guard'
+      ? { name: 'entranceGuard' }
+      : null
+  )
   const [version, setVersion] = useState<VersionId>('v1')
   const versionRef = useRef<VersionId>('v1')
   const timer = useRef<number>()
@@ -66,8 +71,12 @@ export function UiProvider({ children }: { children: ReactNode }) {
   const navigate = useCallback((next: ViewState) => {
     setDetail(null)
     setView(next)
+    if (next.name === 'entranceGuard') window.location.hash = '#/entrance-guard'
   }, [])
-  const closeView = useCallback(() => setView(null), [])
+  const closeView = useCallback(() => {
+    setView(null)
+    if (window.location.hash) window.location.hash = ''
+  }, [])
 
   // 演示用版本切换：V1.0 标准版 / V2.0 结构版（仅前端呈现不同，逻辑完全共用）
   const toggleVersion = useCallback(() => {

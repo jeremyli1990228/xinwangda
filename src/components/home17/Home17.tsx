@@ -33,16 +33,55 @@ type Selection = Record<string, string[]>
 
 const appRoutes: Record<string, ViewState> = {
   a1: { name: 'hardware', page: 'dashboard' },
+  a2: { name: 'hardware', page: 'dashboard' },
+  a3: { name: 'hardware', page: 'dashboard' },
   a4: { name: 'todoList', tab: 'workorder' },
+  a5: { name: 'hardware', page: 'dashboard' },
+  b1: { name: 'spaceManage', page: 'dashboard' },
   b2: { name: 'spaceManage', page: 'dashboard' },
+  b3: { name: 'spaceManage', page: 'dashboard' },
+  b4: { name: 'spaceManage', page: 'dashboard' },
+  b5: { name: 'spaceManage', page: 'dashboard' },
   c1: { name: 'smartCanteen', page: 'dashboard' },
+  c2: { name: 'smartCanteen', page: 'dashboard' },
+  c3: { name: 'smartCanteen', page: 'dashboard' },
+  c4: { name: 'smartCanteen', page: 'dashboard' },
+  c5: { name: 'smartCanteen', page: 'dashboard' },
+  c6: { name: 'smartCanteen', page: 'dashboard' },
+  c7: { name: 'smartCanteen', page: 'dashboard' },
   d1: { name: 'security', page: 'dashboard' },
+  d2: { name: 'security', page: 'dashboard' },
+  d3: { name: 'security', page: 'dashboard' },
+  d4: { name: 'security', page: 'dashboard' },
+  d5: { name: 'security', page: 'dashboard' },
+  d6: { name: 'security', page: 'dashboard' },
   e1: { name: 'carbon', page: 'dashboard' },
   e2: { name: 'carbon', page: 'dashboard' },
+  e3: { name: 'carbon', page: 'dashboard' },
+  e4: { name: 'carbon', page: 'dashboard' },
+  e5: { name: 'carbon', page: 'dashboard' },
+  e6: { name: 'carbon', page: 'dashboard' },
   f1: { name: 'entranceGuard' },
   f2: { name: 'smartPass', module: 'visitor', page: 'dashboard' },
   f3: { name: 'smartPass', module: 'parking', page: 'dashboard' },
-  f4: { name: 'smartPass', module: 'elevator', page: 'dashboard' }
+  f4: { name: 'smartPass', module: 'elevator', page: 'dashboard' },
+  h1: { name: 'entranceGuard' },
+  h2: { name: 'entranceGuard' },
+  h3: { name: 'spaceManage', page: 'dashboard' },
+  h4: { name: 'entranceGuard' },
+  h5: { name: 'security', page: 'device' },
+  h6: { name: 'entranceGuard' },
+  h7: { name: 'smartPass', module: 'visitor', page: 'dashboard' },
+  i1: { name: 'hardware', page: 'dashboard' },
+  i2: { name: 'security', page: 'device' },
+  i3: { name: 'hardware', page: 'dashboard' },
+  i4: { name: 'hardware', page: 'dashboard' },
+  i5: { name: 'hardware', page: 'dashboard' },
+  i6: { name: 'hardware', page: 'dashboard' },
+  i7: { name: 'hardware', page: 'dashboard' },
+  i8: { name: 'hardware', page: 'dashboard' },
+  i9: { name: 'hardware', page: 'dashboard' },
+  i10: { name: 'hardware', page: 'dashboard' }
 }
 
 const buildSelection = (): Selection => {
@@ -294,8 +333,20 @@ export default function Home17() {
   }
 
   const openFrequent = (key: string) => {
-    if (key === 'cockpit' || key === 'attendance' || key === 'meeting' || key === 'inspect') {
-      notify(`正在打开「${frequent.find((f) => f.key === key)?.name}」…`)
+    if (key === 'cockpit') {
+      navigate({ name: 'hardware', page: 'dashboard' })
+      return
+    }
+    if (key === 'attendance') {
+      navigate({ name: 'spaceManage', page: 'dashboard' })
+      return
+    }
+    if (key === 'meeting') {
+      navigate({ name: 'smartCanteen', page: 'dashboard' })
+      return
+    }
+    if (key === 'inspect') {
+      navigate({ name: 'hardware', page: 'dashboard' })
       return
     }
     if (key === 'workorder') {

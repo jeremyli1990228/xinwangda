@@ -34,6 +34,7 @@ export function AdminShell({
   onMenu,
   rail,
   lightNav,
+  wideNav,
   children
 }: {
   tab: AdminTab
@@ -42,6 +43,7 @@ export function AdminShell({
   onMenu?: (key: string) => void
   rail?: boolean
   lightNav?: boolean
+  wideNav?: boolean
   children: ReactNode
 }) {
   const { closeView, navigate, notify } = useUi()
@@ -83,7 +85,7 @@ export function AdminShell({
       </header>
 
       <div className="eg-body">
-        <aside className={`eg-side adm-side${rail ? ' adm-rail' : ''}${lightNav ? ' adm-nav-light' : ''}`}>
+        <aside className={`eg-side adm-side${rail ? ' adm-rail' : ''}${lightNav ? ' adm-nav-light' : ''}${wideNav ? ' adm-nav-wide' : ''}`}>
           {rail && <span className="adm-rail__collapse">‹</span>}
           {lightNav && <span className="adm-nav-collapse">‹</span>}
           {menu.map((m) => (

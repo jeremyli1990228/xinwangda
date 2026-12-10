@@ -1406,6 +1406,37 @@
   font-size: 13px;
 }
 
+/* 智慧办公：UAT 深色宽侧栏 */
+.adm-nav-wide {
+  width: 200px !important;
+  padding-top: 4px !important;
+  background: #1a2d4e !important;
+  border-right: 0;
+}
+.adm-nav-wide .eg-side__item {
+  width: 176px;
+  height: 40px;
+  margin: 0 12px;
+  padding: 0 16px;
+  justify-content: flex-start;
+  border-left: 0;
+  border-radius: 6px;
+  color: #8ea3c5;
+  font-size: 14px;
+  font-weight: 400;
+  text-align: left;
+}
+.adm-nav-wide .eg-side__item:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+.adm-nav-wide .eg-side__item.is-active {
+  background: #1a6efb;
+  color: #fff;
+  border-left-color: transparent;
+  box-shadow: none;
+}
+
 /* 智慧办公：白色展开侧栏 */
 .adm-nav-light {
   position: relative;

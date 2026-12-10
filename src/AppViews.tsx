@@ -5,6 +5,11 @@ import TodoListPage from './components/pages/TodoListPage'
 import TodoDetailPage from './components/pages/TodoDetailPage'
 import EntranceGuardPage from './components/pages/EntranceGuardPage'
 import SmartPassModulePage from './components/pages/SmartPassModulePage'
+import HardwarePage from './components/pages/HardwarePage'
+import SpaceManagePage from './components/pages/SpaceManagePage'
+import SmartCanteenPage from './components/pages/SmartCanteenPage'
+import SecurityPage from './components/pages/SecurityPage'
+import CarbonPage from './components/pages/CarbonPage'
 
 export default function AppViews() {
   const { view } = useUi()
@@ -23,6 +28,16 @@ export default function AppViews() {
       return <EntranceGuardPage />
     case 'smartPass':
       return <SmartPassModulePage module={view.module} page={view.page} />
+    case 'hardware':
+      return <HardwarePage page={view.page} />
+    case 'spaceManage':
+      return <SpaceManagePage page={view.page} />
+    case 'smartCanteen':
+      return <SmartCanteenPage page={view.page} />
+    case 'security':
+      return <SecurityPage page={view.page} />
+    case 'carbon':
+      return <CarbonPage page={view.page} />
     default:
       return null
   }

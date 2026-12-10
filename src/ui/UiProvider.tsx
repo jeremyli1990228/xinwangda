@@ -23,6 +23,11 @@ export type ViewState =
   | { name: 'todoDetail'; id: string }
   | { name: 'entranceGuard' }
   | { name: 'smartPass'; module: 'visitor' | 'parking' | 'elevator'; page: string }
+  | { name: 'hardware'; page: string }
+  | { name: 'spaceManage'; page: string }
+  | { name: 'smartCanteen'; page: string }
+  | { name: 'security'; page: string }
+  | { name: 'carbon'; page: string }
 
 interface UiApi {
   notify: (msg: string) => void
@@ -57,6 +62,16 @@ export function UiProvider({ children }: { children: ReactNode }) {
     if (h.indexOf('#/entrance-guard') === 0) return { name: 'entranceGuard' }
     const m = h.match(/^#\/smartpass\/(visitor|parking|elevator)(?:\/([a-zA-Z]+))?$/)
     if (m) return { name: 'smartPass', module: m[1] as 'visitor' | 'parking' | 'elevator', page: m[2] || 'dashboard' }
+    const hw = h.match(/^#\/hardware(?:\/([a-zA-Z]+))?$/)
+    if (hw) return { name: 'hardware', page: hw[1] || 'dashboard' }
+    const sp = h.match(/^#\/spacemanage(?:\/([a-zA-Z]+))?$/)
+    if (sp) return { name: 'spaceManage', page: sp[1] || 'dashboard' }
+    const sc = h.match(/^#\/smartcanteen(?:\/([a-zA-Z]+))?$/)
+    if (sc) return { name: 'smartCanteen', page: sc[1] || 'dashboard' }
+    const se = h.match(/^#\/security(?:\/([a-zA-Z]+))?$/)
+    if (se) return { name: 'security', page: se[1] || 'dashboard' }
+    const cb = h.match(/^#\/carbon(?:\/([a-zA-Z]+))?$/)
+    if (cb) return { name: 'carbon', page: cb[1] || 'dashboard' }
     return null
   })
   const [version, setVersion] = useState<VersionId>('v1')
@@ -77,6 +92,11 @@ export function UiProvider({ children }: { children: ReactNode }) {
     setView(next)
     if (next.name === 'entranceGuard') window.location.hash = '#/entrance-guard'
     else if (next.name === 'smartPass') window.location.hash = `#/smartpass/${next.module}/${next.page}`
+    else if (next.name === 'hardware') window.location.hash = `#/hardware/${next.page}`
+    else if (next.name === 'spaceManage') window.location.hash = `#/spacemanage/${next.page}`
+    else if (next.name === 'smartCanteen') window.location.hash = `#/smartcanteen/${next.page}`
+    else if (next.name === 'security') window.location.hash = `#/security/${next.page}`
+    else if (next.name === 'carbon') window.location.hash = `#/carbon/${next.page}`
   }, [])
   const closeView = useCallback(() => {
     setView(null)

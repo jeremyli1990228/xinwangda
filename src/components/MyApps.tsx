@@ -5,9 +5,22 @@ import AppsConfig from './AppsConfig'
 import { iconMap } from './iconMap'
 import { appCategories, screenModeC, type AppGroup, type AppItem, type AppPage } from '../data/apps'
 import { useUi } from '../ui/UiProvider'
+import type { ViewState } from '../ui/UiProvider'
 import './MyApps.css'
 
 type Selection = Record<string, string[]>
+
+const appRoutes: Record<string, ViewState> = {
+  a1: { name: 'hardware', page: 'dashboard' },
+  b2: { name: 'spaceManage', page: 'dashboard' },
+  c1: { name: 'smartCanteen', page: 'dashboard' },
+  d1: { name: 'security', page: 'dashboard' },
+  e1: { name: 'carbon', page: 'dashboard' },
+  f1: { name: 'entranceGuard' },
+  f2: { name: 'smartPass', module: 'visitor', page: 'dashboard' },
+  f3: { name: 'smartPass', module: 'parking', page: 'dashboard' },
+  f4: { name: 'smartPass', module: 'elevator', page: 'dashboard' }
+}
 
 const buildDefaultSelection = (): Selection => {
   const map: Selection = {}
@@ -31,8 +44,9 @@ function AppButton({ app, compact, roomy }: { app: AppItem; compact?: boolean; r
       className="app-item"
       title={app.name}
       onClick={() => {
-        if (app.id === 'f1') {
-          navigate({ name: 'entranceGuard' })
+        const target = appRoutes[app.id]
+        if (target) {
+          navigate(target)
           return
         }
         notify(`正在打开「${app.name}」…`)

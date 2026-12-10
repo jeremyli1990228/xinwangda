@@ -36,7 +36,7 @@ const appRoutes: Record<string, ViewState> = {
   a2: { name: 'hardware', page: 'dashboard' },
   a3: { name: 'hardware', page: 'dashboard' },
   a4: { name: 'todoList', tab: 'workorder' },
-  a5: { name: 'hardware', page: 'dashboard' },
+  a5: { name: 'pda' },
   b1: { name: 'attendance', page: 'dashboard' },
   b2: { name: 'spaceManage', page: 'dashboard' },
   b3: { name: 'environment', page: 'dashboard' },
@@ -346,7 +346,7 @@ export default function Home17() {
       return
     }
     if (key === 'inspect') {
-      navigate({ name: 'hardware', page: 'dashboard' })
+      navigate({ name: 'pda' })
       return
     }
     if (key === 'workorder') {

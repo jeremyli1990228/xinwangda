@@ -10,7 +10,7 @@ import SpaceManagePage from './components/pages/SpaceManagePage'
 import SmartCanteenPage from './components/pages/SmartCanteenPage'
 import SecurityPage from './components/pages/SecurityPage'
 import CarbonPage from './components/pages/CarbonPage'
-import { AttendanceModule, EnvironmentModule, VehicleModule } from './components/pages/SmartOfficePages'
+import { AttendanceModule, EnvironmentModule, VehicleModule, PdaPage } from './components/pages/SmartOfficePages'
 import { DormModule, ChargingModule, MediaModule, ServiceSimpleModule } from './components/pages/SmartServicePages'
 
 export default function AppViews() {
@@ -54,6 +54,8 @@ export default function AppViews() {
       return <ChargingModule page={view.page} />
     case 'serviceSimple':
       return <ServiceSimpleModule module={view.module} />
+    case 'pda':
+      return <PdaPage />
     default:
       return null
   }

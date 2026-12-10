@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useUi } from '../../ui/UiProvider'
 import { AdminShell, Crumb, EmptyArt, Pager, Table, link, useClock, type SideItem } from './AdminShell'
 import { Btn, Card, Field, Input, Select, Pills, regions } from './EntranceGuardSubPages'
@@ -88,6 +88,7 @@ function Light({
 /* ========================================================= 考勤机管理 */
 export function AttendanceModule({ page: init }: { page: string }) {
   const [page, setPage] = useState(init || 'dashboard')
+  useEffect(() => setPage(init || 'dashboard'), [init])
   const onMenu = useOfficeNav('attendance', setPage)
   const { notify } = useUi()
 
@@ -131,10 +132,6 @@ export function AttendanceModule({ page: init }: { page: string }) {
             </div>
             <div className="eg-actions">
               <button onClick={() => setPage('device')}>设备管理</button>
-              <button onClick={() => setPage('details')}>考勤明细</button>
-              <button onClick={() => setPage('statistics')}>考勤统计</button>
-              <button onClick={() => setPage('analysis')}>考勤分析</button>
-              <button onClick={() => setPage('alarm')}>考勤告警</button>
             </div>
           </aside>
         </Stage>
@@ -323,14 +320,15 @@ export function AttendanceModule({ page: init }: { page: string }) {
 /* ========================================================= 环境管理 */
 export function EnvironmentModule({ page: init }: { page: string }) {
   const [page, setPage] = useState(init || 'dashboard')
+  useEffect(() => setPage(init || 'dashboard'), [init])
   const onMenu = useOfficeNav('environment', setPage)
-  const { notify } = useUi()
+  const { notify, navigate } = useUi()
 
   const actions: [string, string][] = [
     ['作业区域', 'workingArea'], ['作业工具间监管', 'jobToolRoom'], ['作业区域分配', 'cleaningPostAssignment'],
-    ['绿化信息', 'greeningInfo'], ['化粪池/隔油池管理', 'septic'], ['生产垃圾', 'productionRefuse'],
-    ['消杀管理', 'elimination'], ['环境计划申请', 'planApproval'], ['环境计划总结', 'plan'],
-    ['清掏记录', 'clearRecords'], ['人员档案', 'personManage'], ['工具管理', 'tools'], ['环境巡检记录', 'polling']
+    ['绿化信息', 'greeningInfo'], ['化粪池/隔油池管理', 'septicTankAndGreaseTrap'], ['生产垃圾', 'productionRefuse'],
+    ['消杀管理', 'eliminationManagement'], ['环境计划申请', 'planApproval'], ['环境计划总结', 'plan'],
+    ['清掏记录', 'clearRecords'], ['人员档案', 'personManage'], ['工具管理', 'tools'], ['环境巡检记录', 'pda']
   ]
 
   const envPlans = [
@@ -421,7 +419,7 @@ export function EnvironmentModule({ page: init }: { page: string }) {
           </section>
           <aside className="eg-right">
             <div className="eg-actions">
-              {actions.map(([label, key]) => <button key={key} onClick={() => setPage(key)}>{label}</button>)}
+              {actions.map(([label, key]) => <button key={key} onClick={() => key === 'pda' ? navigate({ name: 'pda' }) : setPage(key)}>{label}</button>)}
             </div>
           </aside>
         </Stage>
@@ -666,7 +664,7 @@ export function EnvironmentModule({ page: init }: { page: string }) {
       )
     }
 
-    if (page === 'septic') {
+    if (page === 'septicTankAndGreaseTrap' || page === 'septic') {
       return (
         <Light crumb="环境管理" onBack={() => setPage('dashboard')}>
           <Card>
@@ -732,7 +730,7 @@ export function EnvironmentModule({ page: init }: { page: string }) {
       )
     }
 
-    if (page === 'elimination') {
+    if (page === 'eliminationManagement' || page === 'elimination') {
       const rows = [
         ['2', '2', '2', '2.00', '2', '李成维', '2202280150', '2026-06-02'],
         ['1#1F', '2', '1', '11.00', '11', '卢周文', '2204150113', '2025-07-02'],
@@ -797,6 +795,7 @@ export function EnvironmentModule({ page: init }: { page: string }) {
 /* ========================================================= 车辆全生命周期 */
 export function VehicleModule({ page: init }: { page: string }) {
   const [page, setPage] = useState(init || 'dashboard')
+  useEffect(() => setPage(init || 'dashboard'), [init])
   const onMenu = useOfficeNav('vehicle', setPage)
   const { notify } = useUi()
   const [carTab, setCarTab] = useState(1)
@@ -994,6 +993,65 @@ export function VehicleModule({ page: init }: { page: string }) {
   return (
     <AdminShell tab="智慧办公" menu={officeMenu} active="vehicle" onMenu={onMenu} wideNav>
       {body}
+    </AdminShell>
+  )
+}
+
+/* ========================================================= 智能巡检（环境巡检记录跳转） */
+const pdaMenu: SideItem[] = [
+  { key: 'hardware', label: '硬件管理' },
+  { key: 'cockpit', label: '领导驾驶舱', expandable: true },
+  { key: 'workorder', label: '智能工单', expandable: true },
+  { key: 'english', label: '测试英文', expandable: true },
+  { key: 'inspect', label: '智能巡检' }
+]
+
+export function PdaPage() {
+  const { navigate, notify } = useUi()
+  const onMenu = (key: string) => {
+    if (key === 'hardware') navigate({ name: 'hardware', page: 'dashboard' })
+    else if (key === 'workorder') navigate({ name: 'todoList', tab: 'workorder' })
+    else if (key === 'inspect') notify('当前已在智能巡检')
+    else notify(`正在打开「${pdaMenu.find((m) => m.key === key)?.label}」…`)
+  }
+  return (
+    <AdminShell tab="智慧运营" menu={pdaMenu} active="inspect" onMenu={onMenu} wideNav>
+      <div className="adm-light">
+        <Crumb items={[{ label: '首页', onClick: () => navigate({ name: 'hardware', page: 'dashboard' }) }, { label: '智能巡检' }]} />
+        <Card>
+          <div className="pda-top">
+            <span>巡检类型 <b>22</b> 个</span>
+            <span>巡检计划数 <b>88</b> 个</span>
+            <span>巡检任务数 <b>281</b> 个</span>
+            <span style={{ marginLeft: 'auto' }}>更多统计分析</span>
+            <span>巡检报表</span>
+          </div>
+        </Card>
+        <Card>
+          <div className="adm-toolbar">
+            <b>类型数据概览</b>
+            <div className="adm-toolbar__right" style={{ gap: 12, fontSize: 12, color: '#6a7a96' }}>
+              <span>今日</span><span>本周</span><span>本月</span><span>全年</span>
+              <span>2026-12-10 ~ 2026-12-10</span>
+            </div>
+          </div>
+          <div className="pda-kpis">
+            {[['巡检类型', '22', '个'], ['巡检计划数', '0', '个'], ['巡检任务数', '0', '个']].map(([k, v, u]) => (
+              <div className="pda-kpi" key={k}>
+                <div><span>{k}</span><b>{v}</b><i>{u}</i></div>
+              </div>
+            ))}
+          </div>
+        </Card>
+        <div className="adm-office-charts">
+          <Card><div className="adm-toolbar"><b>各巡检任务类型分布情况</b></div><div className="pda-donut"><b>0个</b><span>任务数</span></div></Card>
+          <Card><div className="adm-toolbar"><b>各部门巡检任务分布情况</b></div><div className="pda-donut"><b>0个</b><span>任务数</span></div></Card>
+        </div>
+        <Card>
+          <div className="adm-toolbar"><b>巡检类型异常排名top10</b><span style={{ marginLeft: 'auto', fontSize: 11, color: '#9aa7bf' }}>单位：个</span></div>
+          <div className="adm-empty">暂无数据</div>
+        </Card>
+      </div>
     </AdminShell>
   )
 }

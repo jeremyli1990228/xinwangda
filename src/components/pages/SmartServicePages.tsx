@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useUi } from '../../ui/UiProvider'
 import { AdminShell, Crumb, EmptyArt, Pager, Table, link, useClock, type SideItem } from './AdminShell'
 import { Btn, Card, Field, Input, Select, Pills, regions } from './EntranceGuardSubPages'
@@ -88,6 +88,7 @@ function AlarmPage({ crumb, onBack }: { crumb: string; onBack: () => void }) {
 /* ========================================================= 智慧宿舍 */
 export function DormModule({ page: init }: { page: string }) {
   const [page, setPage] = useState(init || 'dashboard')
+  useEffect(() => setPage(init || 'dashboard'), [init])
   const onMenu = useServiceNav('dorm', setPage)
   const { notify } = useUi()
 
@@ -448,6 +449,7 @@ export function DormModule({ page: init }: { page: string }) {
 /* ========================================================= 智慧充电桩 */
 export function ChargingModule({ page: init }: { page: string }) {
   const [page, setPage] = useState(init || 'dashboard')
+  useEffect(() => setPage(init || 'dashboard'), [init])
   const onMenu = useServiceNav('charging', setPage)
   const { notify } = useUi()
 
@@ -587,6 +589,7 @@ export function ChargingModule({ page: init }: { page: string }) {
 /* ========================================================= 多媒体设备管理 */
 export function MediaModule({ page: init }: { page: string }) {
   const [page, setPage] = useState(init || 'dashboard')
+  useEffect(() => setPage(init || 'dashboard'), [init])
   const onMenu = useServiceNav('media', setPage)
   const { notify } = useUi()
 

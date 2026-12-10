@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { Ruler, Users } from 'lucide-react'
 import { useUi } from '../../ui/UiProvider'
 import { AdminShell, Crumb, Pager, Table, link, useClock, type SideItem } from './AdminShell'
@@ -75,6 +75,7 @@ const roomRows = [
 
 export default function SpaceManagePage({ page: init }: { page: string }) {
   const [page, setPage] = useState(init || 'dashboard')
+  useEffect(() => setPage(init || 'dashboard'), [init])
   const { closeView, notify, navigate } = useUi()
   const clock = useClock()
 

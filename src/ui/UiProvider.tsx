@@ -35,6 +35,7 @@ export type ViewState =
   | { name: 'media'; page: string }
   | { name: 'charging'; page: string }
   | { name: 'serviceSimple'; module: 'conference' | 'broadcast' | 'toilet' }
+  | { name: 'pda' }
 
 interface UiApi {
   notify: (msg: string) => void
@@ -62,6 +63,7 @@ export const useUi = () => useContext(UiContext)
 
 function parseHash(h: string): ViewState | null {
   if (h.indexOf('#/entrance-guard') === 0) return { name: 'entranceGuard' }
+  if (h === '#/pda') return { name: 'pda' }
   const m = h.match(/^#\/smartpass\/(visitor|parking|elevator)(?:\/([a-zA-Z]+))?$/)
   if (m) return { name: 'smartPass', module: m[1] as 'visitor' | 'parking' | 'elevator', page: m[2] || 'dashboard' }
   const hw = h.match(/^#\/hardware(?:\/([a-zA-Z]+))?$/)
@@ -132,6 +134,7 @@ export function UiProvider({ children }: { children: ReactNode }) {
     else if (next.name === 'media') window.location.hash = `#/media/${next.page}`
     else if (next.name === 'charging') window.location.hash = `#/charging/${next.page}`
     else if (next.name === 'serviceSimple') window.location.hash = `#/service/${next.module}`
+    else if (next.name === 'pda') window.location.hash = '#/pda'
     else if (next.name === 'todoList') window.location.hash = `#/todo/${next.tab}`
     else if (next.name === 'todoDetail') window.location.hash = `#/todoDetail/${next.id}`
   }, [])

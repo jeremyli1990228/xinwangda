@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useUi } from '../../ui/UiProvider'
 import {
   AdminShell,
@@ -67,6 +67,7 @@ const pageTitle: Record<string, string> = {
 
 export default function SmartCanteenPage({ page: init }: { page: string }) {
   const [page, setPage] = useState(init || 'dashboard')
+  useEffect(() => setPage(init || 'dashboard'), [init])
   const { closeView, notify, navigate } = useUi()
   const clock = useClock()
 

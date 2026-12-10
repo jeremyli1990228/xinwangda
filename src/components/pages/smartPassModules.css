@@ -248,7 +248,7 @@
   font-size: 10px;
 }
 .eg-right--park {
-  width: 160px;
+  width: 190px;
 }
 .eg-stats--park {
   grid-template-columns: 1fr 1fr;
@@ -353,6 +353,34 @@
 }
 .eg-mapwrap .eg-chip {
   width: 100px;
+}
+
+/* 各模块真实场景底图 */
+.eg-stage__map.eg-stage__map--visitor,
+.eg-stage__map.eg-stage__map--parking,
+.eg-stage__map.eg-stage__map--elevator {
+  background-size: auto 100%;
+  background-position: center center;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%);
+}
+.eg-stage__map.eg-stage__map--visitor {
+  background-image: url('../../assets/map-visitor.jpg');
+}
+.eg-stage__map.eg-stage__map--parking {
+  background-image: url('../../assets/map-parking.jpg');
+}
+.eg-stage__map.eg-stage__map--elevator {
+  background-image: url('../../assets/map-elevator.jpg');
+}
+.eg-stage__blur.eg-stage__blur--visitor {
+  background-image: url('../../assets/map-visitor.jpg');
+}
+.eg-stage__blur.eg-stage__blur--parking {
+  background-image: url('../../assets/map-parking.jpg');
+}
+.eg-stage__blur.eg-stage__blur--elevator {
+  background-image: url('../../assets/map-elevator.jpg');
 }
 
 /* 视频墙 */

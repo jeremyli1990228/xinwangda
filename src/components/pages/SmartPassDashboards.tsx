@@ -6,8 +6,8 @@ export type ModuleKey = 'visitor' | 'parking' | 'elevator'
 export function VisitorStage({ onOpen }: { onOpen: (p: string) => void }) {
   return (
     <>
-      <div className="eg-stage__blur" aria-hidden="true" />
-      <div className="eg-stage__map" aria-hidden="true" />
+      <div className="eg-stage__blur eg-stage__blur--visitor" aria-hidden="true" />
+      <div className="eg-stage__map eg-stage__map--visitor" aria-hidden="true" />
       <section className="eg-panels">
         <div className="eg-panel">
           <h3>今日概况</h3>
@@ -74,8 +74,8 @@ export function VisitorStage({ onOpen }: { onOpen: (p: string) => void }) {
 export function ParkingStage({ onOpen }: { onOpen: (p: string) => void }) {
   return (
     <>
-      <div className="eg-stage__blur" aria-hidden="true" />
-      <div className="eg-stage__map" aria-hidden="true" />
+      <div className="eg-stage__blur eg-stage__blur--parking" aria-hidden="true" />
+      <div className="eg-stage__map eg-stage__map--parking" aria-hidden="true" />
       <div className="eg-park-kpis">
         <div className="eg-park-kpi">
           <div><span>负二层车位</span><b>375</b><em>↑</em></div>
@@ -160,8 +160,8 @@ export function ParkingStage({ onOpen }: { onOpen: (p: string) => void }) {
 export function ElevatorStage({ onOpen }: { onOpen: (p: string) => void }) {
   return (
     <>
-      <div className="eg-stage__blur" aria-hidden="true" />
-      <div className="eg-mapwrap" />
+      <div className="eg-stage__blur eg-stage__blur--elevator" aria-hidden="true" />
+      <div className="eg-stage__map eg-stage__map--elevator" aria-hidden="true" />
       <section className="eg-panels">
         <div className="eg-panel">
           <h3>今日梯控</h3>

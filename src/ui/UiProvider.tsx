@@ -28,6 +28,9 @@ export type ViewState =
   | { name: 'smartCanteen'; page: string }
   | { name: 'security'; page: string }
   | { name: 'carbon'; page: string }
+  | { name: 'attendance'; page: string }
+  | { name: 'environment'; page: string }
+  | { name: 'vehicle'; page: string }
 
 interface UiApi {
   notify: (msg: string) => void
@@ -72,6 +75,12 @@ export function UiProvider({ children }: { children: ReactNode }) {
     if (se) return { name: 'security', page: se[1] || 'dashboard' }
     const cb = h.match(/^#\/carbon(?:\/([a-zA-Z]+))?$/)
     if (cb) return { name: 'carbon', page: cb[1] || 'dashboard' }
+    const at = h.match(/^#\/attendance(?:\/([a-zA-Z]+))?$/)
+    if (at) return { name: 'attendance', page: at[1] || 'dashboard' }
+    const ev = h.match(/^#\/environment(?:\/([a-zA-Z]+))?$/)
+    if (ev) return { name: 'environment', page: ev[1] || 'dashboard' }
+    const vh = h.match(/^#\/vehicle(?:\/([a-zA-Z]+))?$/)
+    if (vh) return { name: 'vehicle', page: vh[1] || 'dashboard' }
     const tl = h.match(/^#\/todo\/(all|alert|workorder|audit)$/)
     if (tl) return { name: 'todoList', tab: tl[1] as 'all' | 'alert' | 'workorder' | 'audit' }
     const td = h.match(/^#\/todoDetail\/([a-zA-Z0-9_-]+)$/)
@@ -101,6 +110,9 @@ export function UiProvider({ children }: { children: ReactNode }) {
     else if (next.name === 'smartCanteen') window.location.hash = `#/smartcanteen/${next.page}`
     else if (next.name === 'security') window.location.hash = `#/security/${next.page}`
     else if (next.name === 'carbon') window.location.hash = `#/carbon/${next.page}`
+    else if (next.name === 'attendance') window.location.hash = `#/attendance/${next.page}`
+    else if (next.name === 'environment') window.location.hash = `#/environment/${next.page}`
+    else if (next.name === 'vehicle') window.location.hash = `#/vehicle/${next.page}`
     else if (next.name === 'todoList') window.location.hash = `#/todo/${next.tab}`
     else if (next.name === 'todoDetail') window.location.hash = `#/todoDetail/${next.id}`
   }, [])

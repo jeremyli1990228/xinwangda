@@ -37,10 +37,10 @@ const appRoutes: Record<string, ViewState> = {
   a3: { name: 'hardware', page: 'dashboard' },
   a4: { name: 'todoList', tab: 'workorder' },
   a5: { name: 'hardware', page: 'dashboard' },
-  b1: { name: 'spaceManage', page: 'dashboard' },
+  b1: { name: 'attendance', page: 'dashboard' },
   b2: { name: 'spaceManage', page: 'dashboard' },
-  b3: { name: 'spaceManage', page: 'dashboard' },
-  b4: { name: 'spaceManage', page: 'dashboard' },
+  b3: { name: 'environment', page: 'dashboard' },
+  b4: { name: 'vehicle', page: 'dashboard' },
   b5: { name: 'spaceManage', page: 'dashboard' },
   c1: { name: 'smartCanteen', page: 'dashboard' },
   c2: { name: 'smartCanteen', page: 'dashboard' },
@@ -338,7 +338,7 @@ export default function Home17() {
       return
     }
     if (key === 'attendance') {
-      navigate({ name: 'spaceManage', page: 'dashboard' })
+      navigate({ name: 'attendance', page: 'dashboard' })
       return
     }
     if (key === 'meeting') {

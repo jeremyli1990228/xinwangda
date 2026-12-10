@@ -8,7 +8,7 @@ export type AdminTab = '智慧运营' | '智慧办公' | '智慧服务' | '数�
 
 export const adminTabs: AdminTab[] = ['智慧运营', '智慧办公', '智慧服务', '数智安全', '绿色低碳', '智慧通行', '人脸识别']
 
-export type SideItem = { key: string; label: string; expandable?: boolean }
+export type SideItem = { key: string; label: string; expandable?: boolean; char?: string }
 
 export function useClock() {
   const [now, setNow] = useState(() => new Date())
@@ -32,12 +32,14 @@ export function AdminShell({
   menu,
   active,
   onMenu,
+  rail,
   children
 }: {
   tab: AdminTab
   menu: SideItem[]
   active: string
   onMenu?: (key: string) => void
+  rail?: boolean
   children: ReactNode
 }) {
   const { closeView, navigate, notify } = useUi()
@@ -79,15 +81,17 @@ export function AdminShell({
       </header>
 
       <div className="eg-body">
-        <aside className="eg-side adm-side">
+        <aside className={`eg-side adm-side${rail ? ' adm-rail' : ''}`}>
+          {rail && <span className="adm-rail__collapse">‹</span>}
           {menu.map((m) => (
             <button
               key={m.key}
               className={`eg-side__item${m.key === active ? ' is-active' : ''}`}
+              title={m.label}
               onClick={() => onMenu?.(m.key)}
             >
-              <span>{m.label}</span>
-              {m.expandable && <ChevronDown size={12} strokeWidth={2} />}
+              <span>{rail ? m.char ?? m.label.slice(0, 1) : m.label}</span>
+              {!rail && m.expandable && <ChevronDown size={12} strokeWidth={2} />}
             </button>
           ))}
         </aside>

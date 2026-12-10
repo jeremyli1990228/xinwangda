@@ -10,6 +10,7 @@ import SpaceManagePage from './components/pages/SpaceManagePage'
 import SmartCanteenPage from './components/pages/SmartCanteenPage'
 import SecurityPage from './components/pages/SecurityPage'
 import CarbonPage from './components/pages/CarbonPage'
+import { AttendanceModule, EnvironmentModule, VehicleModule } from './components/pages/SmartOfficePages'
 
 export default function AppViews() {
   const { view } = useUi()
@@ -38,6 +39,12 @@ export default function AppViews() {
       return <SecurityPage page={view.page} />
     case 'carbon':
       return <CarbonPage page={view.page} />
+    case 'attendance':
+      return <AttendanceModule page={view.page} />
+    case 'environment':
+      return <EnvironmentModule page={view.page} />
+    case 'vehicle':
+      return <VehicleModule page={view.page} />
     default:
       return null
   }

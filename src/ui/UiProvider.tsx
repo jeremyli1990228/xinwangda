@@ -60,44 +60,47 @@ const UiContext = createContext<UiApi>({
 
 export const useUi = () => useContext(UiContext)
 
+function parseHash(h: string): ViewState | null {
+  if (h.indexOf('#/entrance-guard') === 0) return { name: 'entranceGuard' }
+  const m = h.match(/^#\/smartpass\/(visitor|parking|elevator)(?:\/([a-zA-Z]+))?$/)
+  if (m) return { name: 'smartPass', module: m[1] as 'visitor' | 'parking' | 'elevator', page: m[2] || 'dashboard' }
+  const hw = h.match(/^#\/hardware(?:\/([a-zA-Z]+))?$/)
+  if (hw) return { name: 'hardware', page: hw[1] || 'dashboard' }
+  const sp = h.match(/^#\/spacemanage(?:\/([a-zA-Z]+))?$/)
+  if (sp) return { name: 'spaceManage', page: sp[1] || 'dashboard' }
+  const sc = h.match(/^#\/smartcanteen(?:\/([a-zA-Z]+))?$/)
+  if (sc) return { name: 'smartCanteen', page: sc[1] || 'dashboard' }
+  const se = h.match(/^#\/security(?:\/([a-zA-Z]+))?$/)
+  if (se) return { name: 'security', page: se[1] || 'dashboard' }
+  const cb = h.match(/^#\/carbon(?:\/([a-zA-Z]+))?$/)
+  if (cb) return { name: 'carbon', page: cb[1] || 'dashboard' }
+  const at = h.match(/^#\/attendance(?:\/([a-zA-Z]+))?$/)
+  if (at) return { name: 'attendance', page: at[1] || 'dashboard' }
+  const ev = h.match(/^#\/environment(?:\/([a-zA-Z]+))?$/)
+  if (ev) return { name: 'environment', page: ev[1] || 'dashboard' }
+  const vh = h.match(/^#\/vehicle(?:\/([a-zA-Z]+))?$/)
+  if (vh) return { name: 'vehicle', page: vh[1] || 'dashboard' }
+  const dm = h.match(/^#\/dorm(?:\/([a-zA-Z]+))?$/)
+  if (dm) return { name: 'dorm', page: dm[1] || 'dashboard' }
+  const md = h.match(/^#\/media(?:\/([a-zA-Z]+))?$/)
+  if (md) return { name: 'media', page: md[1] || 'dashboard' }
+  const cg = h.match(/^#\/charging(?:\/([a-zA-Z]+))?$/)
+  if (cg) return { name: 'charging', page: cg[1] || 'dashboard' }
+  const ss = h.match(/^#\/service\/(conference|broadcast|toilet)$/)
+  if (ss) return { name: 'serviceSimple', module: ss[1] as 'conference' | 'broadcast' | 'toilet' }
+  const tl = h.match(/^#\/todo\/(all|alert|workorder|audit)$/)
+  if (tl) return { name: 'todoList', tab: tl[1] as 'all' | 'alert' | 'workorder' | 'audit' }
+  const td = h.match(/^#\/todoDetail\/([a-zA-Z0-9_-]+)$/)
+  if (td) return { name: 'todoDetail', id: td[1] }
+  return null
+}
+
 export function UiProvider({ children }: { children: ReactNode }) {
   const [toast, setToast] = useState<{ id: number; msg: string } | null>(null)
   const [detail, setDetail] = useState<DetailPayload | null>(null)
   const [view, setView] = useState<ViewState | null>(() => {
     if (typeof window === 'undefined') return null
-    const h = window.location.hash
-    if (h.indexOf('#/entrance-guard') === 0) return { name: 'entranceGuard' }
-    const m = h.match(/^#\/smartpass\/(visitor|parking|elevator)(?:\/([a-zA-Z]+))?$/)
-    if (m) return { name: 'smartPass', module: m[1] as 'visitor' | 'parking' | 'elevator', page: m[2] || 'dashboard' }
-    const hw = h.match(/^#\/hardware(?:\/([a-zA-Z]+))?$/)
-    if (hw) return { name: 'hardware', page: hw[1] || 'dashboard' }
-    const sp = h.match(/^#\/spacemanage(?:\/([a-zA-Z]+))?$/)
-    if (sp) return { name: 'spaceManage', page: sp[1] || 'dashboard' }
-    const sc = h.match(/^#\/smartcanteen(?:\/([a-zA-Z]+))?$/)
-    if (sc) return { name: 'smartCanteen', page: sc[1] || 'dashboard' }
-    const se = h.match(/^#\/security(?:\/([a-zA-Z]+))?$/)
-    if (se) return { name: 'security', page: se[1] || 'dashboard' }
-    const cb = h.match(/^#\/carbon(?:\/([a-zA-Z]+))?$/)
-    if (cb) return { name: 'carbon', page: cb[1] || 'dashboard' }
-    const at = h.match(/^#\/attendance(?:\/([a-zA-Z]+))?$/)
-    if (at) return { name: 'attendance', page: at[1] || 'dashboard' }
-    const ev = h.match(/^#\/environment(?:\/([a-zA-Z]+))?$/)
-    if (ev) return { name: 'environment', page: ev[1] || 'dashboard' }
-    const vh = h.match(/^#\/vehicle(?:\/([a-zA-Z]+))?$/)
-    if (vh) return { name: 'vehicle', page: vh[1] || 'dashboard' }
-    const dm = h.match(/^#\/dorm(?:\/([a-zA-Z]+))?$/)
-    if (dm) return { name: 'dorm', page: dm[1] || 'dashboard' }
-    const md = h.match(/^#\/media(?:\/([a-zA-Z]+))?$/)
-    if (md) return { name: 'media', page: md[1] || 'dashboard' }
-    const cg = h.match(/^#\/charging(?:\/([a-zA-Z]+))?$/)
-    if (cg) return { name: 'charging', page: cg[1] || 'dashboard' }
-    const ss = h.match(/^#\/service\/(conference|broadcast|toilet)$/)
-    if (ss) return { name: 'serviceSimple', module: ss[1] as 'conference' | 'broadcast' | 'toilet' }
-    const tl = h.match(/^#\/todo\/(all|alert|workorder|audit)$/)
-    if (tl) return { name: 'todoList', tab: tl[1] as 'all' | 'alert' | 'workorder' | 'audit' }
-    const td = h.match(/^#\/todoDetail\/([a-zA-Z0-9_-]+)$/)
-    if (td) return { name: 'todoDetail', id: td[1] }
-    return null
+    return parseHash(window.location.hash)
   })
   const [version, setVersion] = useState<VersionId>('v1')
   const versionRef = useRef<VersionId>('v1')
@@ -144,6 +147,15 @@ export function UiProvider({ children }: { children: ReactNode }) {
     setVersion(next)
     notify(next === 'v2' ? '已切换到 V2.0 方案版本' : '已切回 V1.0 标准版本')
   }, [notify])
+
+  useEffect(() => {
+    const onHash = () => {
+      setView(parseHash(window.location.hash))
+      setDetail(null)
+    }
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [])
 
   useEffect(() => {
     document.documentElement.dataset.ver = version

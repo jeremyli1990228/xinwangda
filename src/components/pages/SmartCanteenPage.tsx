@@ -60,16 +60,18 @@ const pageTitle: Record<string, string> = {
   kitchen: '明厨亮灶',
   error: '异常告警',
   complaint: '食堂投诉管理',
-  report: '食堂报表'
+  report: '食堂报表',
+  mess: '食堂管理',
+  inspect: '食堂巡检'
 }
 
 export default function SmartCanteenPage({ page: init }: { page: string }) {
   const [page, setPage] = useState(init || 'dashboard')
-  const { closeView, notify } = useUi()
+  const { closeView, notify, navigate } = useUi()
   const clock = useClock()
 
   const open = (key: string) => {
-    if (['device', 'messHall', 'cookbook', 'dining', 'population', 'kitchen', 'error', 'complaint', 'report'].includes(key)) {
+    if (['device', 'messHall', 'cookbook', 'dining', 'population', 'kitchen', 'error', 'complaint', 'report', 'mess', 'inspect'].includes(key)) {
       setPage(key)
     } else {
       notify('该功能暂未包含在本原型范围内')
@@ -78,7 +80,12 @@ export default function SmartCanteenPage({ page: init }: { page: string }) {
 
   const onMenu = (key: string) => {
     if (key === 'canteen') setPage('dashboard')
-    else notify(`正在打开「${menu.find((m) => m.key === key)?.label}」…`)
+    else if (key === 'dorm') navigate({ name: 'dorm', page: 'dashboard' })
+    else if (key === 'meeting') navigate({ name: 'serviceSimple', module: 'conference' })
+    else if (key === 'broadcast') navigate({ name: 'serviceSimple', module: 'broadcast' })
+    else if (key === 'media') navigate({ name: 'media', page: 'dashboard' })
+    else if (key === 'toilet') navigate({ name: 'serviceSimple', module: 'toilet' })
+    else if (key === 'charging') navigate({ name: 'charging', page: 'dashboard' })
   }
 
   const sub = page !== 'dashboard'
@@ -221,6 +228,8 @@ export default function SmartCanteenPage({ page: init }: { page: string }) {
         <div className="adm-light">
           {crumb}
           {page === 'device' && <DevicePage notify={notify} />}
+          {page === 'mess' && <CanteenListPage notify={notify} />}
+          {page === 'inspect' && <CanteenInspectPage notify={notify} />}
           {page === 'messHall' && <MessHallPage notify={notify} />}
           {page === 'cookbook' && <CookbookPage notify={notify} />}
           {page === 'dining' && <DiningPage notify={notify} />}
@@ -731,6 +740,50 @@ function ReportPage({ notify }: { notify: (m: string) => void }) {
           </tbody>
         </table>
       </div>
+      <Pager total={0} pageSize={10} pages={1} />
+    </Card>
+  )
+}
+
+/* ---------------- 食堂管理 ---------------- */
+function CanteenListPage({ notify }: { notify: (m: string) => void }) {
+  const names = ['总部智慧园区地下食堂', '石龙仔一食堂', '石龙仔二食堂一楼', '食堂二食堂二楼', '删除用1', '测试食堂啊1', '测试食堂2123', '测试', '第三阶段食堂', '0617测试食堂', '光明园区食堂']
+  return (
+    <Card>
+      <div className="eg2-filters eg2-filters--wrap">
+        <Field label="食堂名称："><Input placeholder="请输入" /></Field>
+        <div className="eg2-filters__btns">
+          <Btn onClick={() => notify('已重置查询条件')}>重 置</Btn>
+          <Btn kind="primary" onClick={() => notify('查询完成：共 11 个食堂')}>查 询</Btn>
+        </div>
+      </div>
+      <div className="adm-toolbar"><b>食堂列表</b><div className="adm-toolbar__right"><Btn kind="primary" onClick={() => notify('新增食堂')}>新 增</Btn></div></div>
+      <Table
+        cols={[{ label: '序号', width: '56px' }, { label: '食堂名称', width: 'minmax(220px,2fr)' }, { label: '食堂类型', width: '140px' }, { label: '负责人', width: '120px' }, { label: '更新时间', width: '180px' }, { label: '操作', width: '150px' }]}
+        rows={names.map((n, i) => [String(i + 1), n, '园区食堂', '管理员', '2026-06-17 17:07:57', <span className="adm-ops">{link('编辑', () => notify('编辑食堂'))}{link('删除', () => notify('删除食堂'), true)}</span>])}
+      />
+      <Pager total={11} pageSize={10} pages={2} />
+    </Card>
+  )
+}
+
+/* ---------------- 食堂巡检 ---------------- */
+function CanteenInspectPage({ notify }: { notify: (m: string) => void }) {
+  return (
+    <Card>
+      <div className="eg2-tabs">
+        {['巡检任务', '巡检记录'].map((t, i) => <button key={t} className={`eg2-tab${i === 0 ? ' is-active' : ''}`}>{t}</button>)}
+      </div>
+      <div className="eg2-filters eg2-filters--wrap">
+        <Field label="任务名称："><Input placeholder="请输入" /></Field>
+        <Field label="食堂："><Select /></Field>
+        <div className="eg2-filters__btns"><Btn onClick={() => notify('已重置查询条件')}>重 置</Btn><Btn kind="primary" onClick={() => notify('查询完成：暂无巡检任务')}>查 询</Btn></div>
+      </div>
+      <div className="adm-toolbar"><b>巡检列表</b><div className="adm-toolbar__right"><Btn kind="primary" onClick={() => notify('新增巡检任务')}>新 增</Btn></div></div>
+      <Table
+        cols={[{ label: '序号', width: '56px' }, { label: '任务名称', width: 'minmax(220px,2fr)' }, { label: '食堂', width: '180px' }, { label: '巡检人', width: '110px' }, { label: '状态', width: '100px' }, { label: '计划时间', width: '170px' }, { label: '操作', width: '90px' }]}
+        rows={[]}
+      />
       <Pager total={0} pageSize={10} pages={1} />
     </Card>
   )

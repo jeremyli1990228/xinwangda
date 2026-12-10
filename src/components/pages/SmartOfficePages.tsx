@@ -15,7 +15,7 @@ const officeMenu: SideItem[] = [
 const floors = ['全部']
 
 function useOfficeNav(active: string, setPage: (p: string) => void) {
-  const { navigate, notify } = useUi()
+  const { navigate } = useUi()
   return (key: string) => {
     if (key === active) {
       setPage('dashboard')
@@ -25,7 +25,7 @@ function useOfficeNav(active: string, setPage: (p: string) => void) {
     else if (key === 'attendance') navigate({ name: 'attendance', page: 'dashboard' })
     else if (key === 'environment') navigate({ name: 'environment', page: 'dashboard' })
     else if (key === 'vehicle') navigate({ name: 'vehicle', page: 'dashboard' })
-    else notify('「测试中文」暂未包含在本原型范围内')
+    else if (key === 'test') navigate({ name: 'spaceManage', page: 'test' })
   }
 }
 

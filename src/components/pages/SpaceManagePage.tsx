@@ -75,18 +75,30 @@ const roomRows = [
 
 export default function SpaceManagePage({ page: init }: { page: string }) {
   const [page, setPage] = useState(init || 'dashboard')
-  const { closeView, notify } = useUi()
+  const { closeView, notify, navigate } = useUi()
   const clock = useClock()
 
   const onMenu = (key: string) => {
     if (key === 'space') setPage('dashboard')
-    else notify(`正在打开「${menu.find((m) => m.key === key)?.label}」…`)
+    else if (key === 'attendance') navigate({ name: 'attendance', page: 'dashboard' })
+    else if (key === 'env') navigate({ name: 'environment', page: 'dashboard' })
+    else if (key === 'vehicle') navigate({ name: 'vehicle', page: 'dashboard' })
+    else if (key === 'cnTest') setPage('test')
   }
 
   return (
-    <AdminShell tab="智慧办公" menu={menu} active="space" onMenu={onMenu}>
+    <AdminShell tab="智慧办公" menu={menu} active="space" onMenu={onMenu} lightNav>
       {page === 'room' ? (
         <RoomPage onBack={() => setPage('dashboard')} closeView={closeView} notify={notify} />
+      ) : page === 'test' ? (
+        <div className="adm-light">
+          <Crumb items={[{ label: '首页', onClick: closeView }, { label: '测试中文', onClick: () => setPage('dashboard') }]} />
+          <Card>
+            <div className="adm-toolbar"><b>测试中文</b><div className="adm-toolbar__right"><Btn kind="primary" onClick={() => notify('新增测试数据')}>新 增</Btn></div></div>
+            <Table cols={['序号', '名称', '状态', '更新时间'].map((l) => ({ label: l, width: l === '序号' ? '60px' : 'minmax(0,1fr)' }))} rows={[]} />
+            <Pager total={0} pageSize={10} pages={1} />
+          </Card>
+        </div>
       ) : (
         <div className="adm-main">
           <div className="adm-sub">
@@ -100,9 +112,6 @@ export default function SpaceManagePage({ page: init }: { page: string }) {
                 <input placeholder="搜索房间 / 部门" />
               </label>
               <span className="eg-clock">{clock.time}</span>
-              <button className="adm-hbtn" onClick={() => setPage('room')}>
-                房间信息维护
-              </button>
             </div>
           </div>
 
@@ -110,6 +119,14 @@ export default function SpaceManagePage({ page: init }: { page: string }) {
             <div className="adm-mapblur" aria-hidden="true" />
             <div className="adm-map" aria-hidden="true" />
             <div className="adm-mapshade" aria-hidden="true" />
+            <button className="adm-float-btn" onClick={() => setPage('room')}>
+              房间信息维护
+            </button>
+            <div className="adm-chip adm-chip--info" style={{ left: '33%', top: '1%' }}>
+              <span className="adm-chip__label">2#</span>
+              <span className="adm-chip__line">房间数<b>5</b>(间)</span>
+              <span className="adm-chip__line">工位数<b>10/23</b>(空闲/总数)</span>
+            </div>
 
             <section className="eg-panels">
               <div className="eg-panel">

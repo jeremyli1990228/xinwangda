@@ -418,7 +418,27 @@ export function DormModule({ page: init }: { page: string }) {
       )
     }
 
-    // device page (fallback)
+    // device page
+    if (page === 'device') {
+      return (
+        <Light crumb="智慧宿舍" onBack={() => setPage('dashboard')}>
+          <Card>
+            <div className="eg2-region"><span className="eg2-region__label">一级区域：</span><Pills list={regions} /></div>
+            <div className="eg2-region"><span className="eg2-region__label">二级区域：</span><Pills list={['全部', '楼栋']} /></div>
+            <div className="eg2-filters eg2-filters--wrap">
+              <Field label="设备编号："><Input placeholder="请输入" /></Field>
+              <Field label="设备名称："><Input placeholder="请输入" /></Field>
+              <Field label="设备状态："><Select /></Field>
+              <div className="eg2-filters__btns"><Btn onClick={() => notify('已重置')}>重 置</Btn><Btn kind="primary" onClick={() => notify('查询完成')}>查 询</Btn></div>
+            </div>
+            <div className="eg2-toolbar"><span>设备数量 <b>525</b> 个 <em>|</em> 在线<b>0</b>个 离线<b>525</b>个</span></div>
+            <Table minWidth={980} cols={['序号', '设备编号', '设备名称', '设备类型', '设备位置', '设备状态', '操作'].map((l) => ({ label: l, width: l === '序号' ? '50px' : l === '操作' ? '130px' : 'minmax(0,1fr)' }))} rows={[]} />
+            <Pager total={525} pageSize={10} pages={53} />
+          </Card>
+        </Light>
+      )
+    }
+
     return <AlarmPage crumb="智慧宿舍" onBack={() => setPage('dashboard')} />
   })()
 
@@ -622,18 +642,18 @@ export function MediaModule({ page: init }: { page: string }) {
 /* ========================================================= 会议室 / 广播 / 厕所（原型暂无数据页） */
 export function ServiceSimpleModule({ module }: { module: 'conference' | 'broadcast' | 'toilet' }) {
   const [, setPage] = useState('dashboard')
+  const { closeView } = useUi()
   const onMenu = useServiceNav(module === 'conference' ? 'conf' : module === 'broadcast' ? 'broadcast' : 'toilet', setPage)
   const title = module === 'conference' ? '智慧会议室' : module === 'broadcast' ? '广播系统' : '智慧厕所'
   return (
     <AdminShell tab="智慧服务" menu={serviceMenu} active={module === 'conference' ? 'conf' : module === 'broadcast' ? 'broadcast' : 'toilet'} onMenu={onMenu}>
-      <Stage title={title}>
-        <section className="eg-panels">
-          <div className="eg-panel">
-            <h3>{title}</h3>
-            <EmptyArt tone="dark" text="UAT 暂无该模块数据页面" />
-          </div>
-        </section>
-      </Stage>
+      <div className="adm-light">
+        <Crumb items={[{ label: '首页', onClick: closeView }, { label: title }]} />
+        <Card>
+          <div className="adm-toolbar"><b>{title}</b></div>
+          <div className="adm-empty">暂无数据</div>
+        </Card>
+      </div>
     </AdminShell>
   )
 }

@@ -1406,6 +1406,70 @@
   font-size: 13px;
 }
 
+/* 智慧办公：白色展开侧栏 */
+.adm-nav-light {
+  position: relative;
+  padding-top: 34px !important;
+  background: #fff !important;
+  border-right: 1px solid #e6ecf8;
+}
+.adm-nav-light .eg-side__item {
+  height: 40px;
+  justify-content: flex-start;
+  padding: 0 12px;
+  color: #41536d;
+  font-size: 12.5px;
+  line-height: 1.25;
+  text-align: left;
+  border-left: 3px solid transparent;
+}
+.adm-nav-light .eg-side__item:hover {
+  background: #f4f8ff;
+  color: #2f6df2;
+}
+.adm-nav-light .eg-side__item.is-active {
+  background: #eef4ff;
+  color: #2f6df2;
+  border-left-color: #2f6df2;
+  font-weight: 600;
+  box-shadow: none;
+}
+.adm-nav-collapse {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #f1f5fb;
+  color: #7b8aa5;
+  font-size: 12px;
+}
+
+/* 空间管理：右侧悬浮「房间信息维护」 */
+.adm-float-btn {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  z-index: 5;
+  height: 30px;
+  padding: 0 18px;
+  border: 1px solid rgba(255, 140, 90, 0.85);
+  border-radius: 3px;
+  background: linear-gradient(180deg, #2f6df2, #1f56d0);
+  color: #fff;
+  font-size: 12px;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  box-shadow: 0 0 14px rgba(255, 120, 60, 0.45), inset 0 0 10px rgba(120, 180, 255, 0.3);
+}
+.adm-float-btn:hover {
+  background: linear-gradient(180deg, #3b7dff, #2665e0);
+}
+
 /* 智慧办公：园区底图 */
 .adm-map--office {
   background-image: url('../../assets/map-office.jpg');

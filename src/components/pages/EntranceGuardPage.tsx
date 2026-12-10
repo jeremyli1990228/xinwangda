@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { useMemo, useState } from 'react'
 import { useUi } from '../../ui/UiProvider'
 import {
   BlackAlarmPage,
@@ -11,93 +11,12 @@ import {
 } from './EntranceGuardSubPages'
 import './entranceGuard.css'
 
-/* ---------- 等距园区地图（示意，按真实页面风格绘制） ---------- */
-const K = 21
-const CX = 0.866
-const OX = 500
-const OY = 150
-
-function P(x: number, y: number, z: number): [number, number] {
-  return [OX + (x - y) * CX * K, OY + (x + y) * 0.5 * K - z * K]
-}
-
-function Box({ gx, gy, sx, sy, h, tone }: { gx: number; gy: number; sx: number; sy: number; h: number; tone: 'a' | 'b' }) {
-  const near = [P(gx, gy + sy, h), P(gx + sx, gy + sy, h), P(gx + sx, gy + sy, 0), P(gx, gy + sy, 0)]
-  const right = [P(gx + sx, gy, h), P(gx + sx, gy + sy, h), P(gx + sx, gy + sy, 0), P(gx + sx, gy, 0)]
-  const top = [P(gx, gy, h), P(gx + sx, gy, h), P(gx + sx, gy + sy, h), P(gx, gy + sy, h)]
-  const floors = Math.max(3, Math.round(h / 1.1))
-  const lines: ReactNode[] = []
-  for (let k = 1; k < floors; k++) {
-    const z = (h * k) / floors
-    const a = P(gx, gy + sy, z)
-    const b = P(gx + sx, gy + sy, z)
-    const c = P(gx + sx, gy, z)
-    const d = P(gx + sx, gy + sy, z)
-    lines.push(<line key={`f${k}a`} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke="#8fd6ff" strokeOpacity=".22" strokeWidth=".7" />)
-    lines.push(<line key={`f${k}b`} x1={c[0]} y1={c[1]} x2={d[0]} y2={d[1]} stroke="#8fd6ff" strokeOpacity=".16" strokeWidth=".7" />)
-  }
-  const leftFace = tone === 'a' ? '#0f3f78' : '#123566'
-  const rightFace = tone === 'a' ? '#1e64b4' : '#1a4f95'
-  return (
-    <g>
-      <polygon points={near.map((p) => p.join(',')).join(' ')} fill={leftFace} />
-      <polygon points={right.map((p) => p.join(',')).join(' ')} fill={rightFace} />
-      <polygon points={top.map((p) => p.join(',')).join(' ')} fill="#bfe6ff" stroke="#eaf7ff" strokeOpacity=".7" strokeWidth="1" />
-      {lines}
-      <line x1={P(gx + sx, gy + sy, h)[0]} y1={P(gx + sx, gy + sy, h)[1]} x2={P(gx + sx, gy + sy, 0)[0]} y2={P(gx + sx, gy + sy, 0)[1]} stroke="#9fe2ff" strokeOpacity=".7" />
-    </g>
-  )
-}
-
-function CityMap() {
-  const ground = [P(0, 0, 0), P(20, 0, 0), P(20, 20, 0), P(0, 20, 0)]
-  const grid: ReactNode[] = []
-  for (let i = 1; i < 20; i++) {
-    const a = P(i, 0, 0)
-    const b = P(i, 20, 0)
-    const c = P(0, i, 0)
-    const d = P(20, i, 0)
-    grid.push(<line key={`gx${i}`} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke="#2f7fd8" strokeOpacity=".18" strokeWidth=".8" />)
-    grid.push(<line key={`gy${i}`} x1={c[0]} y1={c[1]} x2={d[0]} y2={d[1]} stroke="#2f7fd8" strokeOpacity=".18" strokeWidth=".8" />)
-  }
-  return (
-    <svg className="eg-map__svg" viewBox="0 0 1000 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <defs>
-        <radialGradient id="egGlow">
-          <stop offset="0" stopColor="#2f8bff" stopOpacity=".45" />
-          <stop offset="1" stopColor="#2f8bff" stopOpacity="0" />
-        </radialGradient>
-        <linearGradient id="egGround" x1="0" y1="0" x2=".7" y2="1">
-          <stop offset="0" stopColor="#0d3a74" />
-          <stop offset="1" stopColor="#071e42" />
-        </linearGradient>
-      </defs>
-      <rect width="1000" height="640" fill="#04142e" />
-      <ellipse cx="520" cy="360" rx="420" ry="220" fill="url(#egGlow)" />
-      <polygon points={ground.map((p) => p.join(',')).join(' ')} fill="url(#egGround)" stroke="#3b8fe8" strokeOpacity=".35" />
-      {grid}
-      <Box gx={2} gy={2} sx={3} sy={3} h={7} tone="b" />
-      <Box gx={1} gy={8} sx={3} sy={3} h={4} tone="b" />
-      <Box gx={12} gy={2} sx={3} sy={3} h={6} tone="b" />
-      <Box gx={13} gy={8} sx={3} sy={3} h={3} tone="b" />
-      <Box gx={6} gy={6} sx={5} sy={5} h={11} tone="a" />
-      <Box gx={8} gy={12} sx={3} sy={3} h={2.4} tone="b" />
-      <polygon points={[P(0, 11, 0), P(20, 11, 0), P(20, 12.4, 0), P(0, 12.4, 0)].map((p) => p.join(',')).join(' ')} fill="#0a2b57" opacity=".8" />
-    </svg>
-  )
-}
+/* ---------- 园区三维地图（截图底图） ---------- */
 
 /* ---------- 数据（与真实页面当前值一致） ---------- */
 const sideMenus = ['智慧门禁', '智慧访客', '智慧停车', '智慧梯控']
 const headerTabs = ['智慧运营', '智慧办公', '智慧服务', '数智安全', '绿色低碳', '智慧通行', '人脸识别']
-const chips = [
-  { label: '2#', v: [0, 0, 104], x: '47%', y: '8%' },
-  { label: '3#', v: [0, 0, 20], x: '60%', y: '22%' },
-  { label: '4#', v: [0, 0, 0], x: '76%', y: '24%' },
-  { label: '1#', v: [0, 0, 0], x: '49%', y: '56%' },
-  { label: '地下楼层', v: [0, 0, 0], x: '65%', y: '51%' },
-  { label: '出入通道', v: [0, 0, 0], x: '66%', y: '60%' }
-]
+const chips: { label: string; v: number[]; x: string; y: string }[] = []
 const actions: { label: string; view: EgView }[] = [
   { label: '设备管理', view: 'deviceManage' },
   { label: '黑名单', view: 'blacklist' },
@@ -200,7 +119,7 @@ export default function EntranceGuardPage() {
             </aside>
 
             <main className="eg-stage">
-              <CityMap />
+              <div className="eg-stage__map" aria-hidden="true" />
 
               <div className="eg-chips">
                 {chips.map((c) => (

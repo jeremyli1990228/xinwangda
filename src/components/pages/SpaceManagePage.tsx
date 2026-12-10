@@ -87,7 +87,7 @@ export default function SpaceManagePage({ page: init }: { page: string }) {
   }
 
   return (
-    <AdminShell tab="智慧办公" menu={menu} active="space" onMenu={onMenu} lightNav>
+    <AdminShell tab="智慧办公" menu={menu} active={page === 'test' ? 'cnTest' : 'space'} onMenu={onMenu} lightNav>
       {page === 'room' ? (
         <RoomPage onBack={() => setPage('dashboard')} closeView={closeView} notify={notify} />
       ) : page === 'test' ? (

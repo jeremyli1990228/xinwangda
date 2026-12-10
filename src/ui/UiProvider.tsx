@@ -31,6 +31,10 @@ export type ViewState =
   | { name: 'attendance'; page: string }
   | { name: 'environment'; page: string }
   | { name: 'vehicle'; page: string }
+  | { name: 'dorm'; page: string }
+  | { name: 'media'; page: string }
+  | { name: 'charging'; page: string }
+  | { name: 'serviceSimple'; module: 'conference' | 'broadcast' | 'toilet' }
 
 interface UiApi {
   notify: (msg: string) => void
@@ -81,6 +85,14 @@ export function UiProvider({ children }: { children: ReactNode }) {
     if (ev) return { name: 'environment', page: ev[1] || 'dashboard' }
     const vh = h.match(/^#\/vehicle(?:\/([a-zA-Z]+))?$/)
     if (vh) return { name: 'vehicle', page: vh[1] || 'dashboard' }
+    const dm = h.match(/^#\/dorm(?:\/([a-zA-Z]+))?$/)
+    if (dm) return { name: 'dorm', page: dm[1] || 'dashboard' }
+    const md = h.match(/^#\/media(?:\/([a-zA-Z]+))?$/)
+    if (md) return { name: 'media', page: md[1] || 'dashboard' }
+    const cg = h.match(/^#\/charging(?:\/([a-zA-Z]+))?$/)
+    if (cg) return { name: 'charging', page: cg[1] || 'dashboard' }
+    const ss = h.match(/^#\/service\/(conference|broadcast|toilet)$/)
+    if (ss) return { name: 'serviceSimple', module: ss[1] as 'conference' | 'broadcast' | 'toilet' }
     const tl = h.match(/^#\/todo\/(all|alert|workorder|audit)$/)
     if (tl) return { name: 'todoList', tab: tl[1] as 'all' | 'alert' | 'workorder' | 'audit' }
     const td = h.match(/^#\/todoDetail\/([a-zA-Z0-9_-]+)$/)
@@ -113,6 +125,10 @@ export function UiProvider({ children }: { children: ReactNode }) {
     else if (next.name === 'attendance') window.location.hash = `#/attendance/${next.page}`
     else if (next.name === 'environment') window.location.hash = `#/environment/${next.page}`
     else if (next.name === 'vehicle') window.location.hash = `#/vehicle/${next.page}`
+    else if (next.name === 'dorm') window.location.hash = `#/dorm/${next.page}`
+    else if (next.name === 'media') window.location.hash = `#/media/${next.page}`
+    else if (next.name === 'charging') window.location.hash = `#/charging/${next.page}`
+    else if (next.name === 'serviceSimple') window.location.hash = `#/service/${next.module}`
     else if (next.name === 'todoList') window.location.hash = `#/todo/${next.tab}`
     else if (next.name === 'todoDetail') window.location.hash = `#/todoDetail/${next.id}`
   }, [])

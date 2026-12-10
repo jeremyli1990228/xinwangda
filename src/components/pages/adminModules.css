@@ -1542,3 +1542,16 @@
   .adm-rank-split { gap: 10px; }
 }
 
+
+.adm-compact { padding-bottom: 6px; }
+.adm-compact h3 { margin-bottom: 6px; padding: 5px 22px; }
+.adm-compact .adm-stat4 { margin-bottom: 5px; }
+.adm-compact .adm-kpi6 { gap: 5px; }
+
+
+.adm-gender { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 5px; color: #a9c8ee; font-size: 9.5px; }
+.adm-gender span { display: flex; align-items: center; gap: 3px; }
+.adm-gender i { width: 5px; height: 5px; border-radius: 50%; background: #4d9bff; }
+.adm-gender span:nth-child(2) i { background: #ff9a62; }
+.adm-gender b { color: #fff; }
+

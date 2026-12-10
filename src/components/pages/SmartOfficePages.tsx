@@ -314,7 +314,7 @@ export function AttendanceModule({ page: init }: { page: string }) {
   })()
 
   return (
-    <AdminShell tab="智慧办公" menu={officeMenu} active="attendance" onMenu={onMenu} rail>
+    <AdminShell tab="智慧办公" menu={officeMenu} active="attendance" onMenu={onMenu} lightNav>
       {body}
     </AdminShell>
   )
@@ -788,7 +788,7 @@ export function EnvironmentModule({ page: init }: { page: string }) {
   })()
 
   return (
-    <AdminShell tab="智慧办公" menu={officeMenu} active="environment" onMenu={onMenu} rail>
+    <AdminShell tab="智慧办公" menu={officeMenu} active="environment" onMenu={onMenu} lightNav>
       {body}
     </AdminShell>
   )
@@ -992,7 +992,7 @@ export function VehicleModule({ page: init }: { page: string }) {
   })()
 
   return (
-    <AdminShell tab="智慧办公" menu={officeMenu} active="vehicle" onMenu={onMenu} rail>
+    <AdminShell tab="智慧办公" menu={officeMenu} active="vehicle" onMenu={onMenu} lightNav>
       {body}
     </AdminShell>
   )

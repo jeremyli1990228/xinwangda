@@ -472,6 +472,17 @@
   color: #8a99af;
   border: 1px solid #e3e9f2;
 }
+.iot-tag--orange {
+  background: #fff7e8;
+  color: #f5a623;
+  border: 1px solid #ffe0b2;
+}
+.iot-filtercard {
+  padding: 14px 16px;
+}
+.iot-filtercard .iot-toolbar {
+  margin-bottom: 0;
+}
 .iot-ops {
   display: flex;
   gap: 10px;

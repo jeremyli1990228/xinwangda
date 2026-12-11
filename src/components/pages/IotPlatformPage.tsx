@@ -10,6 +10,7 @@ import {
   Youtube,
   FileText,
   ArrowLeftRight,
+  ArrowLeft,
   ShieldCheck,
   Settings,
   ChevronDown,
@@ -27,10 +28,12 @@ import {
   Play,
   Camera,
   Maximize,
-  Volume2
+  Volume2,
+  Upload,
+  Eye
 } from 'lucide-react'
 import { useUi } from '../../ui/UiProvider'
-import { IotCheckTree, IotField, IotInput, IotModal, IotSelect, IotTabs, IotTextarea } from './iotWidgets'
+import { IotCheckTree, IotDrawer, IotField, IotInput, IotModal, IotSelect, IotTabs, IotTextarea } from './iotWidgets'
 import { iotListSpecs, type ListSpec } from './iotSpecs'
 import './iot.css'
 
@@ -178,6 +181,8 @@ export default function IotPlatformPage({ page: init }: { page: string }) {
         <DeviceInstance />
       ) : page === 'deviceCategory' ? (
         <CategoryPage />
+      ) : page === 'deviceProduct' ? (
+        <ProductPage />
       ) : page === 'deviceSpace' ? (
         <SpacePage />
       ) : page === 'systemRegion' ? (
@@ -1162,6 +1167,641 @@ function CategoryPage() {
             <IotField label="描述"><IotTextarea rows={3} value={form.desc} onChange={(e) => setForm({ ...form, desc: e.target.value })} placeholder="请输入描述" /></IotField>
           </div>
         )}
+      </IotModal>
+      <ToastBox msg={toast} />
+    </div>
+  )
+}
+
+/* ========================================================= 产品管理 */
+type Product = {
+  id: string
+  name: string
+  category: string
+  org: string
+  gatewayType: string
+  deviceType: string
+  gatewayService: string
+  downService: string
+  desc: string
+  status: '已启用' | '未启用'
+  online: string
+  total: string
+  industrial?: boolean
+}
+
+const productSeed: Product[] = [
+  { id: '2125847922267504641', name: '测试1126-门禁1', category: '测试20261126-01', org: '测试数据小组', gatewayType: 'HTTP 服务端', deviceType: '网关子设备', gatewayService: '大华-人脸识别-石龙仔网关', downService: '测试httpserver', desc: 'sasddasd', status: '已启用', online: '0', total: '3' },
+  { id: '2119731837225082881', name: '通动环', category: '动环设备', org: '信息中心', gatewayType: 'MQTT 服务端', deviceType: '直连设备', gatewayService: 'MQTT服务', downService: '', desc: '', status: '已启用', online: '87', total: '87' },
+  { id: '2117046735128080385', name: '617测试设备', category: '测试分类', org: '测试数据小组', gatewayType: 'MQTT 服务端', deviceType: '网关设备', gatewayService: 'MQTT服务', downService: '', desc: '', status: '未启用', online: '-', total: '0', industrial: true },
+  { id: '2108623974527180802', name: '测试数据', category: '安防设备', org: '测试数据小组', gatewayType: 'MQTT 服务端', deviceType: '直连设备', gatewayService: 'MQTT服务', downService: '', desc: '', status: '已启用', online: '0', total: '1' },
+  { id: '2106755199766757378', name: '汉王-人脸识别-石龙仔设备', category: '安防设备', org: '信息中心', gatewayType: 'MQTT 服务端', deviceType: '网关子设备', gatewayService: '汉王网关', downService: '', desc: '', status: '已启用', online: '0', total: '1' },
+  { id: '2106755087180439554', name: '汉王-人脸识别-石龙仔网关', category: '安防设备', org: '信息中心', gatewayType: 'MQTT 服务端', deviceType: '网关设备', gatewayService: '汉王网关', downService: '', desc: '', status: '已启用', online: '0', total: '1' },
+  { id: '2106754585617690626', name: '盛视-人脸识别-石龙仔设备', category: '安防设备', org: '信息中心', gatewayType: 'MQTT 服务端', deviceType: '网关子设备', gatewayService: '盛视网关', downService: '', desc: '', status: '已启用', online: '0', total: '2' },
+  { id: '2106754473874161666', name: '盛视-人脸识别-石龙仔网关', category: '安防设备', org: '信息中心', gatewayType: 'MQTT 服务端', deviceType: '网关设备', gatewayService: '盛视网关', downService: '', desc: '', status: '已启用', online: '0', total: '1' }
+]
+
+function ProductCardIcon() {
+  return (
+    <span className="iot-productcard__icon">
+      <span className="iot-dotlogo"><i /><i /><i /><i /></span>
+    </span>
+  )
+}
+
+function ProductPage() {
+  const { toast, show } = useToast()
+  const [products, setProducts] = useState<Product[]>(productSeed)
+  const [view, setView] = useState<'list' | 'add' | 'detail'>('list')
+  const [selectedId, setSelectedId] = useState('')
+  const [name, setName] = useState('')
+  const [cat, setCat] = useState('')
+  const [devType, setDevType] = useState('')
+  const [more, setMore] = useState(false)
+  const [pageNo, setPageNo] = useState(1)
+
+  const selected = products.find((p) => p.id === selectedId) || null
+
+  if (view === 'add') {
+    return (
+      <ProductAdd
+        onBack={() => setView('list')}
+        onSave={(p) => {
+          setProducts([p, ...products])
+          setView('list')
+          show('保存成功')
+        }}
+      />
+    )
+  }
+
+  if (view === 'detail' && selected) {
+    return (
+      <ProductDetail
+        product={selected}
+        onBack={() => setView('list')}
+        onChange={(p) => setProducts(products.map((x) => (x.id === p.id ? p : x)))}
+      />
+    )
+  }
+
+  const filtered = products.filter(
+    (p) =>
+      (!name || p.name.includes(name)) &&
+      (!cat || p.category === cat) &&
+      (!devType || p.deviceType === devType)
+  )
+
+  return (
+    <div className="iot-page">
+      <div className="iot-card iot-filtercard">
+        <div className="iot-toolbar iot-toolbar--wrap">
+          <div className="iot-toolbar__left">
+            <IotInput className="iot-input iot-input--sm" placeholder="产品名称" value={name} onChange={(e) => setName(e.target.value)} />
+            <IotSelect className="iot-input iot-input--sm" options={['测试20261126-01', '动环设备', '测试分类', '安防设备']} placeholder="产品分类" value={cat} onChange={(e) => setCat(e.target.value)} />
+            <IotSelect className="iot-input iot-input--sm" options={['直连设备', '网关子设备', '网关设备', '级联设备']} placeholder="设备类型" value={devType} onChange={(e) => setDevType(e.target.value)} />
+            <button className="iot-btn iot-btn--primary" onClick={() => show('查询完成')}>查 询</button>
+            <button className="iot-btn" onClick={() => { setName(''); setCat(''); setDevType(''); show('已重置') }}>重 置</button>
+            <button className="iot-linkbtn" onClick={() => setMore(!more)}>展开 {more ? 'up' : 'down'}</button>
+          </div>
+        </div>
+        {more && (
+          <div className="iot-toolbar iot-toolbar--wrap" style={{ marginTop: 10 }}>
+            <div className="iot-toolbar__left">
+              <IotSelect className="iot-input iot-input--sm" options={['MQTT 服务端', 'HTTP 服务端', 'TCP 服务端']} placeholder="网关接入类型" />
+              <IotSelect className="iot-input iot-input--sm" options={['已启用', '未启用']} placeholder="状态" />
+            </div>
+          </div>
+        )}
+      </div>
+
+      <div className="iot-card">
+        <div className="iot-toolbar">
+          <div className="iot-toolbar__left" />
+          <div className="iot-toolbar__right">
+            <button className="iot-btn iot-btn--primary" onClick={() => setView('add')}><Plus size={13} /> 新增</button>
+            <button className="iot-btn" onClick={() => show('导出任务已创建，文件生成中...')}>导 出</button>
+          </div>
+        </div>
+
+        <div className="iot-productgrid">
+          {filtered.map((p) => (
+            <div className="iot-productcard" key={p.id} onClick={() => { setSelectedId(p.id); setView('detail') }}>
+              <span className="iot-productcard__grip">⠿</span>
+              <span className={`iot-productcard__status iot-tag ${p.status === '已启用' ? 'iot-tag--green' : 'iot-tag--orange'}`}>{p.status}</span>
+              <ProductCardIcon />
+              <b title={p.name}>{p.name}</b>
+              <div className="iot-productcard__count">
+                <a onClick={(e) => { e.stopPropagation(); show(`查看「${p.name}」下的设备`) }}>{p.online}</a>
+                <span> / {p.total}</span>
+              </div>
+              <span className="iot-productcard__type">{p.deviceType}</span>
+            </div>
+          ))}
+        </div>
+
+        <div className="iot-pager">
+          <span>共 138 条记录 第 {pageNo}/18页</span>
+          <button disabled={pageNo <= 1} onClick={() => setPageNo(pageNo - 1)}>‹</button>
+          {[1, 2, 3, 4, 5].map((n) => (
+            <button key={n} className={pageNo === n ? 'is-active' : ''} onClick={() => setPageNo(n)}>{n}</button>
+          ))}
+          <span>•••</span>
+          <button className={pageNo === 18 ? 'is-active' : ''} onClick={() => setPageNo(18)}>18</button>
+          <button disabled={pageNo >= 18} onClick={() => setPageNo(pageNo + 1)}>›</button>
+          <select><option>8 条/页</option></select>
+        </div>
+      </div>
+      <ToastBox msg={toast} />
+    </div>
+  )
+}
+
+function ProductAdd({ onBack, onSave }: { onBack: () => void; onSave: (p: Product) => void }) {
+  const { toast, show } = useToast()
+  const [askBack, setAskBack] = useState(false)
+  const [form, setForm] = useState({
+    name: '',
+    org: '',
+    category: '',
+    gatewayType: '',
+    gatewayService: '',
+    downService: '',
+    deviceType: '',
+    desc: ''
+  })
+
+  const save = () => {
+    if (form.name.trim().length < 3) { show('产品名称不少于3个字符'); return }
+    if (!form.org) { show('请选择所属机构'); return }
+    if (!form.category) { show('请选择产品分类'); return }
+    if (!form.gatewayType) { show('网关接入类型必选'); return }
+    if (!form.deviceType) { show('请选择设备类型'); return }
+    onSave({
+      id: String(Date.now()),
+      name: form.name,
+      category: form.category,
+      org: form.org,
+      gatewayType: form.gatewayType,
+      deviceType: form.deviceType,
+      gatewayService: form.gatewayService,
+      downService: form.downService,
+      desc: form.desc,
+      status: '未启用',
+      online: '0',
+      total: '0'
+    })
+  }
+
+  return (
+    <div className="iot-page">
+      <div className="iot-card">
+        <div className="iot-pd__head">
+          <button className="iot-iconbtn" onClick={() => setAskBack(true)}><ArrowLeft size={16} /></button>
+          <b className="iot-pd__name">添加产品</b>
+        </div>
+        <div className="iot-pd__panel">
+          <div className="iot-pd__formgrid">
+            <IotField label="产品名称" required><IotInput value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="请输入产品名称" /></IotField>
+            <IotField label="所属机构" required><IotSelect options={['测试数据小组', '信息中心', '安全部门', '行政部门']} placeholder="请选择所属机构" value={form.org} onChange={(e) => setForm({ ...form, org: e.target.value })} /></IotField>
+            <IotField label="产品分类" required><IotSelect options={['测试20261126-01', '动环设备', '测试分类', '安防设备', '能耗设备', '视频设备']} placeholder="请选择产品分类" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} /></IotField>
+            <IotField label="网关接入类型" required><IotSelect options={['MQTT 服务端', 'HTTP 服务端', 'TCP 服务端', '自定义']} placeholder="请选择网关接入类型" value={form.gatewayType} onChange={(e) => setForm({ ...form, gatewayType: e.target.value })} /></IotField>
+            <IotField label="网关服务"><IotInput value={form.gatewayService} onChange={(e) => setForm({ ...form, gatewayService: e.target.value })} placeholder="请选择网关服务" /></IotField>
+            <IotField label="下行网关服务"><IotInput value={form.downService} onChange={(e) => setForm({ ...form, downService: e.target.value })} placeholder="请选择下行网关服务" /></IotField>
+            <IotField label="设备类型" required><IotSelect options={['直连设备', '网关子设备', '网关设备', '级联设备']} placeholder="请选择设备类型" value={form.deviceType} onChange={(e) => setForm({ ...form, deviceType: e.target.value })} /></IotField>
+            <IotField label="说明" wide><IotTextarea rows={3} maxLength={100} value={form.desc} onChange={(e) => setForm({ ...form, desc: e.target.value })} placeholder="请输入说明" /></IotField>
+            <IotField label="图标" wide>
+              <div className="iot-inline">
+                <div className="iot-pd__icon"><Box size={20} /></div>
+                <button className="iot-btn" onClick={() => show('上传成功')}><Upload size={13} /> 更换图片</button>
+              </div>
+            </IotField>
+          </div>
+          <div className="iot-form__btns">
+            <button className="iot-btn" onClick={() => setAskBack(true)}>返 回</button>
+            <button className="iot-btn iot-btn--primary" onClick={save}>保 存</button>
+          </div>
+        </div>
+      </div>
+
+      <IotModal open={askBack} title="提示" width={420} onClose={() => setAskBack(false)}
+        footer={<>
+          <button className="iot-btn" onClick={() => setAskBack(false)}>取消</button>
+          <button className="iot-btn iot-btn--primary" onClick={onBack}>确定</button>
+        </>}
+      >
+        <p className="iot-confirm-text">信息未保存，是否返回页面？</p>
+      </IotModal>
+      <ToastBox msg={toast} />
+    </div>
+  )
+}
+
+type PropRow = { id: string; name: string; type: string; readonly: string; desc: string }
+type FuncRow = { id: string; name: string; async: string; desc: string; inputs: string[]; outputs: string[] }
+type EventRow = { id: string; name: string; level: string; type: string; desc: string }
+type TagRow = { id: string; name: string; type: string; desc: string }
+
+function ProductDetail({
+  product,
+  onBack,
+  onChange
+}: {
+  product: Product
+  onBack: () => void
+  onChange: (p: Product) => void
+}) {
+  const { toast, show } = useToast()
+  const [tab, setTab] = useState('产品信息')
+  const [modelTab, setModelTab] = useState('属性定义')
+  const [editing, setEditing] = useState(false)
+  const [form, setForm] = useState({ ...product })
+  const [askStatus, setAskStatus] = useState(false)
+  const [askReset, setAskReset] = useState(false)
+  const [jsonOpen, setJsonOpen] = useState(false)
+  const [devicesOpen, setDevicesOpen] = useState(false)
+  const [importOpen, setImportOpen] = useState(false)
+  const [mqttOpen, setMqttOpen] = useState(false)
+  const [mapOpen, setMapOpen] = useState(false)
+  const [drawer, setDrawer] = useState<null | { kind: 'prop' | 'func' | 'event' | 'tag'; title: string; idx?: number }>(null)
+  const [propForm, setPropForm] = useState({ id: '', name: '', type: 'string', readonly: '否', desc: '' })
+  const [funcForm, setFuncForm] = useState({ id: '', name: '', async: '是', desc: '', inputs: [] as string[], outputs: [] as string[] })
+  const [eventForm, setEventForm] = useState({ id: '', name: '', level: '普通', type: 'string', desc: '' })
+  const [tagForm, setTagForm] = useState({ id: '', name: '', type: 'string', desc: '' })
+  const [props, setProps] = useState<PropRow[]>([{ id: 'cpu', name: 'cpu1', type: 'string', readonly: '否', desc: '' }])
+  const [funcs, setFuncs] = useState<FuncRow[]>([{ id: 'add_face', name: '添加人脸', async: '是', desc: '而我若', inputs: [], outputs: [] }])
+  const [events, setEvents] = useState<EventRow[]>([
+    { id: 'snap_info', name: '抓拍事件', level: '普通', type: 'string', desc: '上报抓拍事件内容123' },
+    { id: 'alarm_info', name: '告警事件', level: '普通', type: 'string', desc: '告警事件' }
+  ])
+  const [tags, setTags] = useState<TagRow[]>([])
+
+  const saveInfo = () => {
+    onChange({ ...form })
+    setEditing(false)
+    show('保存成功')
+  }
+
+  const openDrawer = (kind: 'prop' | 'func' | 'event' | 'tag', idx?: number) => {
+    if (kind === 'prop') {
+      const r = idx !== undefined ? props[idx] : { id: '', name: '', type: 'string', readonly: '否', desc: '' }
+      setPropForm({ ...r })
+    }
+    if (kind === 'func') {
+      const r = idx !== undefined ? funcs[idx] : { id: '', name: '', async: '是', desc: '', inputs: [], outputs: [] }
+      setFuncForm({ ...r, inputs: [...r.inputs], outputs: [...r.outputs] })
+    }
+    if (kind === 'event') {
+      const r = idx !== undefined ? events[idx] : { id: '', name: '', level: '普通', type: 'string', desc: '' }
+      setEventForm({ ...r })
+    }
+    if (kind === 'tag') {
+      const r = idx !== undefined ? tags[idx] : { id: '', name: '', type: 'string', desc: '' }
+      setTagForm({ ...r })
+    }
+    setDrawer({ kind, title: `${idx !== undefined ? '编辑' : '添加'}${kind === 'prop' ? '属性' : kind === 'func' ? '功能定义' : kind === 'event' ? '事件定义' : '标签定义'}`, idx })
+  }
+
+  const saveDrawer = () => {
+    if (!drawer) return
+    if (drawer.kind === 'prop') {
+      if (!propForm.id.trim() || !propForm.name.trim()) { show('属性标识和名称为必填项'); return }
+      const next = props.slice()
+      if (drawer.idx !== undefined) next[drawer.idx] = propForm
+      else next.push(propForm)
+      setProps(next)
+    } else if (drawer.kind === 'func') {
+      if (!funcForm.id.trim() || !funcForm.name.trim()) { show('功能标识和名称为必填项'); return }
+      const next = funcs.slice()
+      if (drawer.idx !== undefined) next[drawer.idx] = funcForm
+      else next.push(funcForm)
+      setFuncs(next)
+    } else if (drawer.kind === 'event') {
+      if (!eventForm.id.trim() || !eventForm.name.trim()) { show('事件标识和名称为必填项'); return }
+      const next = events.slice()
+      if (drawer.idx !== undefined) next[drawer.idx] = eventForm
+      else next.push(eventForm)
+      setEvents(next)
+    } else {
+      if (!tagForm.id.trim() || !tagForm.name.trim()) { show('标签标识和名称为必填项'); return }
+      const next = tags.slice()
+      if (drawer.idx !== undefined) next[drawer.idx] = tagForm
+      else next.push(tagForm)
+      setTags(next)
+    }
+    setDrawer(null)
+    show('保存成功')
+  }
+
+  const delModel = (kind: string, idx: number) => {
+    if (kind === 'prop') setProps(props.filter((_, i) => i !== idx))
+    if (kind === 'func') setFuncs(funcs.filter((_, i) => i !== idx))
+    if (kind === 'event') setEvents(events.filter((_, i) => i !== idx))
+    if (kind === 'tag') setTags(tags.filter((_, i) => i !== idx))
+    show('删除成功')
+  }
+
+  const modelRows =
+    modelTab === '属性定义' ? props : modelTab === '功能定义' ? funcs : modelTab === '事件定义' ? events : tags
+
+  return (
+    <div className="iot-page">
+      <div className="iot-card iot-pd">
+        <div className="iot-pd__head">
+          <button className="iot-iconbtn" onClick={onBack}><ArrowLeft size={16} /></button>
+          <div className="iot-pd__icon"><span className="iot-dotlogo"><i /><i /><i /><i /></span></div>
+          <div className="iot-pd__title">
+            <div>
+              <b>{product.name}</b>
+              <span className={`iot-tag ${product.status === '已启用' ? 'iot-tag--green' : 'iot-tag--orange'}`}>{product.status}</span>
+            </div>
+            <span className="iot-pd__count">{product.total} (个) <a onClick={() => setDevicesOpen(true)}><Eye size={13} /></a></span>
+          </div>
+          <div className="iot-pd__actions">
+            {product.gatewayType === 'MQTT 服务端' && <button className="iot-btn" onClick={() => setMqttOpen(true)}>配 置</button>}
+            <button className="iot-btn iot-btn--primary" onClick={() => setAskStatus(true)}>{product.status === '已启用' ? '停 用' : '启 用'}</button>
+          </div>
+        </div>
+
+        <div className="iot-pd__tabs">
+          {['产品信息', '物模型', ...(product.industrial ? ['物模型映射'] : [])].map((t) => (
+            <button key={t} className={tab === t ? 'is-active' : ''} onClick={() => setTab(t)}>{t}</button>
+          ))}
+        </div>
+
+        {tab === '产品信息' && (
+          <div className="iot-pd__panel">
+            <div className="iot-pd__formgrid">
+              <IotField label="产品ID"><IotInput disabled value={product.id} /></IotField>
+              <IotField label="产品名称"><IotInput disabled={!editing} value={editing ? form.name : product.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></IotField>
+              <IotField label="产品分类">
+                {editing ? <IotSelect options={['测试20261126-01', '动环设备', '测试分类', '安防设备']} value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} /> : <IotInput disabled value={product.category} />}
+              </IotField>
+              <IotField label="所属机构">
+                {editing ? <IotSelect options={['测试数据小组', '信息中心', '安全部门']} value={form.org} onChange={(e) => setForm({ ...form, org: e.target.value })} /> : <IotInput disabled value={product.org} />}
+              </IotField>
+              <IotField label="设备类型">
+                {editing ? <IotSelect options={['直连设备', '网关子设备', '网关设备', '级联设备']} value={form.deviceType} onChange={(e) => setForm({ ...form, deviceType: e.target.value })} /> : <IotInput disabled value={product.deviceType} />}
+              </IotField>
+              <IotField label="网关接入类型">
+                {editing ? <IotSelect options={['MQTT 服务端', 'HTTP 服务端', 'TCP 服务端']} value={form.gatewayType} onChange={(e) => setForm({ ...form, gatewayType: e.target.value })} /> : <IotInput disabled value={product.gatewayType} />}
+              </IotField>
+              <IotField label="网关服务"><IotInput disabled={!editing} value={editing ? form.gatewayService : product.gatewayService} onChange={(e) => setForm({ ...form, gatewayService: e.target.value })} /></IotField>
+              <IotField label="下行网关服务"><IotInput disabled={!editing} value={editing ? form.downService : product.downService} onChange={(e) => setForm({ ...form, downService: e.target.value })} /></IotField>
+              <IotField label="说明" wide><IotTextarea rows={2} disabled={!editing} maxLength={100} value={editing ? form.desc : product.desc} onChange={(e) => setForm({ ...form, desc: e.target.value })} /></IotField>
+              <IotField label="图标" wide>
+                <div className="iot-inline">
+                  <div className="iot-pd__icon"><Box size={18} /></div>
+                  <button className="iot-btn" onClick={() => show('上传成功')}><Upload size={13} /> 更换图片</button>
+                </div>
+              </IotField>
+            </div>
+            <div className="iot-form__btns">
+              {editing ? (
+                <>
+                  <button className="iot-btn iot-btn--primary" onClick={saveInfo}>保 存</button>
+                  <button className="iot-btn" onClick={() => { setForm({ ...product }); setEditing(false) }}>取 消</button>
+                </>
+              ) : (
+                <button className="iot-btn iot-btn--primary" onClick={() => { setForm({ ...product }); setEditing(true) }}>编 辑</button>
+              )}
+            </div>
+          </div>
+        )}
+
+        {tab === '物模型' && (
+          <div className="iot-pd__panel">
+            <div className="iot-pd__modelbar">
+              <div className="iot-pd__subtabs">
+                {['属性定义', '功能定义', '事件定义', '标签定义'].map((t) => (
+                  <button key={t} className={modelTab === t ? 'is-active' : ''} onClick={() => setModelTab(t)}>{t}</button>
+                ))}
+              </div>
+              <div className="iot-pd__modeltools">
+                <button className="iot-btn" onClick={() => setAskReset(true)}>重置设备物模型</button>
+                <button className="iot-btn" onClick={() => setImportOpen(true)}>快速导入</button>
+                <button className="iot-btn" onClick={() => setJsonOpen(true)}>查看物模型</button>
+              </div>
+            </div>
+
+            <div className="iot-pd__modelhead">
+              <b>{modelTab}</b>
+              <button className="iot-btn iot-btn--primary" onClick={() => openDrawer(modelTab === '属性定义' ? 'prop' : modelTab === '功能定义' ? 'func' : modelTab === '事件定义' ? 'event' : 'tag')}><Plus size={13} /> 新增</button>
+            </div>
+
+            <table className="iot-table">
+              <thead>
+                {modelTab === '属性定义' ? (
+                  <tr><th>属性标识</th><th>属性名称</th><th>数据类型</th><th>是否只读</th><th>说明</th><th style={{ width: 130 }}>操作</th></tr>
+                ) : modelTab === '功能定义' ? (
+                  <tr><th>功能标识</th><th>名称</th><th>是否异步</th><th>描述</th><th style={{ width: 130 }}>操作</th></tr>
+                ) : modelTab === '事件定义' ? (
+                  <tr><th>事件标识</th><th>名称</th><th>事件级别</th><th>描述</th><th style={{ width: 130 }}>操作</th></tr>
+                ) : (
+                  <tr><th>标签标识</th><th>名称</th><th>数据类型</th><th>描述</th><th style={{ width: 130 }}>操作</th></tr>
+                )}
+              </thead>
+              <tbody>
+                {modelRows.length === 0 ? (
+                  <tr><td colSpan={6}><div className="iot-empty">暂无数据</div></td></tr>
+                ) : modelTab === '属性定义' ? props.map((r, i) => (
+                  <tr key={r.id + i}><td>{r.id}</td><td>{r.name}</td><td>{r.type}</td><td>{r.readonly}</td><td>{r.desc}</td>
+                    <td className="iot-ops"><a onClick={() => openDrawer('prop', i)}>编辑</a><a onClick={() => delModel('prop', i)}>删除</a></td></tr>
+                )) : modelTab === '功能定义' ? funcs.map((r, i) => (
+                  <tr key={r.id + i}><td>{r.id}</td><td>{r.name}</td><td>{r.async}</td><td>{r.desc}</td>
+                    <td className="iot-ops"><a onClick={() => openDrawer('func', i)}>编辑</a><a onClick={() => delModel('func', i)}>删除</a></td></tr>
+                )) : modelTab === '事件定义' ? events.map((r, i) => (
+                  <tr key={r.id + i}><td>{r.id}</td><td>{r.name}</td><td>{r.level}</td><td>{r.desc}</td>
+                    <td className="iot-ops"><a onClick={() => openDrawer('event', i)}>编辑</a><a onClick={() => delModel('event', i)}>删除</a></td></tr>
+                )) : tags.map((r, i) => (
+                  <tr key={r.id + i}><td>{r.id}</td><td>{r.name}</td><td>{r.type}</td><td>{r.desc}</td>
+                    <td className="iot-ops"><a onClick={() => openDrawer('tag', i)}>编辑</a><a onClick={() => delModel('tag', i)}>删除</a></td></tr>
+                ))}
+              </tbody>
+            </table>
+            <div className="iot-pager">
+              <span>共 {modelRows.length} 条记录 第 1/1页</span>
+              <button disabled>‹</button><button className="is-active">1</button><button disabled>›</button>
+            </div>
+          </div>
+        )}
+
+        {tab === '物模型映射' && (
+          <div className="iot-pd__panel">
+            <div className="iot-toolbar">
+              <div className="iot-toolbar__left">
+                <button className="iot-btn" onClick={() => show('编辑配置')}>编辑配置</button>
+              </div>
+              <div className="iot-toolbar__right">
+                <button className="iot-btn iot-btn--primary" onClick={() => setMapOpen(true)}>批量映射</button>
+              </div>
+            </div>
+            <table className="iot-table">
+              <thead><tr><th>物模型类型</th><th>采集器名称</th><th>变量名称</th><th>属性/事件名称</th><th>属性/事件标识</th><th style={{ width: 100 }}>操作</th></tr></thead>
+              <tbody><tr><td colSpan={6}><div className="iot-empty">暂无数据</div></td></tr></tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      <IotModal open={askStatus} title="提示" width={420} onClose={() => setAskStatus(false)}
+        footer={<>
+          <button className="iot-btn" onClick={() => setAskStatus(false)}>取消</button>
+          <button className="iot-btn iot-btn--primary" onClick={() => {
+            onChange({ ...product, status: product.status === '已启用' ? '未启用' : '已启用' })
+            setAskStatus(false)
+            show('操作成功')
+          }}>确定</button>
+        </>}
+      >
+        <p className="iot-confirm-text">{product.status === '已启用' ? '确认停用？' : '确认启用？'}</p>
+      </IotModal>
+
+      <IotModal open={askReset} title="提示" width={420} onClose={() => setAskReset(false)}
+        footer={<>
+          <button className="iot-btn" onClick={() => setAskReset(false)}>取消</button>
+          <button className="iot-btn iot-btn--primary" onClick={() => { setAskReset(false); show('重置成功') }}>确定</button>
+        </>}
+      >
+        <p className="iot-confirm-text">确认重置设备物模型？</p>
+      </IotModal>
+
+      <IotModal open={jsonOpen} title="查看物模型" width={720} onClose={() => setJsonOpen(false)}
+        footer={<button className="iot-btn iot-btn--primary" onClick={() => setJsonOpen(false)}>关闭</button>}
+      >
+        <pre className="iot-code">{JSON.stringify({ properties: props, functions: funcs, events: events, tags: tags }, null, 2)}</pre>
+      </IotModal>
+
+      <IotModal open={importOpen} title="快速导入" width={560} onClose={() => setImportOpen(false)}
+        footer={<>
+          <button className="iot-btn" onClick={() => setImportOpen(false)}>关闭</button>
+          <button className="iot-btn iot-btn--primary" onClick={() => { setImportOpen(false); show('保存成功') }}>保存</button>
+        </>}
+      >
+        <div className="iot-uploadbox"><p>将文件拖到此处，或点击上传</p><span>支持 JSON 格式物模型文件</span></div>
+      </IotModal>
+
+      <IotModal open={mqttOpen} title="MQTT认证配置" width={480} onClose={() => setMqttOpen(false)}
+        footer={<>
+          <button className="iot-btn" onClick={() => setMqttOpen(false)}>关闭</button>
+          <button className="iot-btn iot-btn--primary" onClick={() => { setMqttOpen(false); show('保存成功') }}>保存</button>
+        </>}
+      >
+        <div className="iot-form-grid iot-form-grid--single">
+          <IotField label="MQTT用户名"><IotInput placeholder="请输入MQTT用户名" /></IotField>
+          <IotField label="MQTT密码"><IotInput type="password" placeholder="请输入MQTT密码" /></IotField>
+        </div>
+      </IotModal>
+
+      <IotModal open={mapOpen} title="批量映射" width={880} onClose={() => setMapOpen(false)}
+        footer={<>
+          <button className="iot-btn" onClick={() => setMapOpen(false)}>取消</button>
+          <button className="iot-btn iot-btn--primary" onClick={() => { setMapOpen(false); show('保存成功') }}>确定</button>
+        </>}
+      >
+        <div className="iot-maplayout-inner">
+          <div className="iot-maptree">
+            <b>通道</b>
+            {['test', '安科瑞电表'].map((c) => <div key={c} className="iot-maptree__node">{c}</div>)}
+          </div>
+          <div className="iot-mapbody">
+            <button className="iot-btn" onClick={() => show('请选中属性定义或事件定义后选择对应变量！')}>添加到属性</button>
+            <b>属性定义</b>
+            <table className="iot-table"><thead><tr><th>采集器</th><th>变量名称</th><th>操作</th></tr></thead><tbody><tr><td colSpan={3}><div className="iot-empty">暂无数据</div></td></tr></tbody></table>
+            <button className="iot-btn" onClick={() => show('请选中属性定义或事件定义后选择对应变量！')}>添加到事件</button>
+            <b>事件定义</b>
+            <table className="iot-table"><thead><tr><th>采集器</th><th>变量名称</th><th>操作</th></tr></thead><tbody><tr><td colSpan={3}><div className="iot-empty">暂无数据</div></td></tr></tbody></table>
+          </div>
+        </div>
+      </IotModal>
+
+      <IotDrawer open={!!drawer} title={drawer?.title || ''} width={720} onClose={() => setDrawer(null)}
+        footer={<button className="iot-btn iot-btn--primary" onClick={saveDrawer}>保 存</button>}
+      >
+        {drawer?.kind === 'prop' && (
+          <div className="iot-form-grid iot-form-grid--single">
+            <IotField label="属性标识" required><IotInput value={propForm.id} onChange={(e) => setPropForm({ ...propForm, id: e.target.value })} placeholder="请输入属性标识" /></IotField>
+            <IotField label="属性名称" required><IotInput value={propForm.name} onChange={(e) => setPropForm({ ...propForm, name: e.target.value })} placeholder="请输入属性名称" /></IotField>
+            <IotField label="数据类型"><IotSelect options={['string', 'int', 'float', 'double', 'bool', 'enum']} value={propForm.type} onChange={(e) => setPropForm({ ...propForm, type: e.target.value })} /></IotField>
+            <IotField label="是否只读">
+              <div className="iot-radio-row">
+                {['是', '否'].map((v) => (
+                  <label key={v}><input type="radio" checked={propForm.readonly === v} onChange={() => setPropForm({ ...propForm, readonly: v })} />{v}</label>
+                ))}
+              </div>
+            </IotField>
+            <IotField label="描述"><IotTextarea rows={4} value={propForm.desc} onChange={(e) => setPropForm({ ...propForm, desc: e.target.value })} /></IotField>
+          </div>
+        )}
+        {drawer?.kind === 'func' && (
+          <div className="iot-form-grid iot-form-grid--single">
+            <IotField label="功能标识" required><IotInput value={funcForm.id} onChange={(e) => setFuncForm({ ...funcForm, id: e.target.value })} placeholder="请输入功能标识" /></IotField>
+            <IotField label="功能名称" required><IotInput value={funcForm.name} onChange={(e) => setFuncForm({ ...funcForm, name: e.target.value })} placeholder="请输入功能名称" /></IotField>
+            <IotField label="是否异步">
+              <div className="iot-radio-row">
+                {['是', '否'].map((v) => (
+                  <label key={v}><input type="radio" checked={funcForm.async === v} onChange={() => setFuncForm({ ...funcForm, async: v })} />{v}</label>
+                ))}
+              </div>
+            </IotField>
+            <IotField label="输入参数">
+              <div className="iot-params">
+                {funcForm.inputs.map((p, i) => (
+                  <div className="iot-params__row" key={i}><IotInput value={p} onChange={(e) => { const n = funcForm.inputs.slice(); n[i] = e.target.value; setFuncForm({ ...funcForm, inputs: n }) }} /><button className="iot-linkbtn" onClick={() => setFuncForm({ ...funcForm, inputs: funcForm.inputs.filter((_, k) => k !== i) })}>删除</button></div>
+                ))}
+                <button className="iot-btn" onClick={() => setFuncForm({ ...funcForm, inputs: [...funcForm.inputs, ''] })}><Plus size={12} /> 添加参数</button>
+              </div>
+            </IotField>
+            <IotField label="输出参数">
+              <div className="iot-params">
+                {funcForm.outputs.map((p, i) => (
+                  <div className="iot-params__row" key={i}><IotInput value={p} onChange={(e) => { const n = funcForm.outputs.slice(); n[i] = e.target.value; setFuncForm({ ...funcForm, outputs: n }) }} /><button className="iot-linkbtn" onClick={() => setFuncForm({ ...funcForm, outputs: funcForm.outputs.filter((_, k) => k !== i) })}>删除</button></div>
+                ))}
+                <button className="iot-btn" onClick={() => setFuncForm({ ...funcForm, outputs: [...funcForm.outputs, ''] })}><Plus size={12} /> 添加参数</button>
+              </div>
+            </IotField>
+            <IotField label="描述"><IotTextarea rows={3} value={funcForm.desc} onChange={(e) => setFuncForm({ ...funcForm, desc: e.target.value })} /></IotField>
+          </div>
+        )}
+        {drawer?.kind === 'event' && (
+          <div className="iot-form-grid iot-form-grid--single">
+            <IotField label="事件标识" required><IotInput value={eventForm.id} onChange={(e) => setEventForm({ ...eventForm, id: e.target.value })} placeholder="请输入事件标识" /></IotField>
+            <IotField label="事件名称" required><IotInput value={eventForm.name} onChange={(e) => setEventForm({ ...eventForm, name: e.target.value })} placeholder="请输入事件名称" /></IotField>
+            <IotField label="事件级别">
+              <div className="iot-radio-row">
+                {['普通', '警告', '紧急'].map((v) => (
+                  <label key={v}><input type="radio" checked={eventForm.level === v} onChange={() => setEventForm({ ...eventForm, level: v })} />{v}</label>
+                ))}
+              </div>
+            </IotField>
+            <IotField label="数据类型"><IotSelect options={['string', 'int', 'float', 'double', 'bool']} value={eventForm.type} onChange={(e) => setEventForm({ ...eventForm, type: e.target.value })} /></IotField>
+            <IotField label="描述"><IotTextarea rows={4} value={eventForm.desc} onChange={(e) => setEventForm({ ...eventForm, desc: e.target.value })} /></IotField>
+          </div>
+        )}
+        {drawer?.kind === 'tag' && (
+          <div className="iot-form-grid iot-form-grid--single">
+            <IotField label="标签标识" required><IotInput value={tagForm.id} onChange={(e) => setTagForm({ ...tagForm, id: e.target.value })} placeholder="请输入标签标识" /></IotField>
+            <IotField label="标签名称" required><IotInput value={tagForm.name} onChange={(e) => setTagForm({ ...tagForm, name: e.target.value })} placeholder="请输入标签名称" /></IotField>
+            <IotField label="数据类型"><IotSelect options={['string', 'int', 'float', 'bool']} value={tagForm.type} onChange={(e) => setTagForm({ ...tagForm, type: e.target.value })} /></IotField>
+            <IotField label="描述"><IotTextarea rows={4} value={tagForm.desc} onChange={(e) => setTagForm({ ...tagForm, desc: e.target.value })} /></IotField>
+          </div>
+        )}
+      </IotDrawer>
+
+      <IotModal open={devicesOpen} title={`${product.name} - 设备列表`} width={680} onClose={() => setDevicesOpen(false)}
+        footer={<button className="iot-btn iot-btn--primary" onClick={() => setDevicesOpen(false)}>关闭</button>}
+      >
+        <table className="iot-table">
+          <thead><tr><th>设备CODE</th><th>设备名称</th><th>状态</th><th style={{ width: 90 }}>操作</th></tr></thead>
+          <tbody>
+            {groupDevices.map((d) => (
+              <tr key={d['设备CODE']}>
+                <td>{d['设备CODE']}</td><td>{d['名称']}</td><td><StatusTag value={d['状态']} /></td>
+                <td className="iot-ops"><a onClick={() => show('查看设备详情')}>详情</a></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </IotModal>
       <ToastBox msg={toast} />
     </div>

@@ -41,6 +41,48 @@ export function IotModal({
   )
 }
 
+export function IotDrawer({
+  open,
+  title,
+  width = 720,
+  onClose,
+  footer,
+  children
+}: {
+  open: boolean
+  title: string
+  width?: number
+  onClose: () => void
+  footer?: ReactNode
+  children: ReactNode
+}) {
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open, onClose])
+  if (!open) return null
+  return (
+    <div className="iot-drawer-mask" onClick={onClose}>
+      <div className="iot-drawer" style={{ width }} onClick={(e) => e.stopPropagation()}>
+        <header className="iot-drawer__head">
+          <b>{title}</b>
+          <div className="iot-drawer__tools">
+            {footer}
+            <button className="iot-modal__close" onClick={onClose} aria-label="关闭">
+              <X size={16} />
+            </button>
+          </div>
+        </header>
+        <div className="iot-drawer__body">{children}</div>
+      </div>
+    </div>
+  )
+}
+
 export function IotField({
   label,
   required,

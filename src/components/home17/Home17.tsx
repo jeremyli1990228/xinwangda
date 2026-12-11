@@ -436,15 +436,14 @@ export default function Home17() {
           {appCategories.map((c) => (
             <button
               key={c.id}
-              className={`nav__item${cat === c.id ? ' is-active' : ''}`}
+              className={`nav__item${c.id === 'biz' ? ' is-active' : ''}`}
               onClick={() => {
                 if (c.id === 'biz') {
-                  setCat('biz')
-                  setFreqPage(0)
-                  navigate({ name: 'hardware', page: 'dashboard' })
+                  notify('当前已在业务中心')
                   return
                 }
-                switchCat(c.id)
+                const hash = c.id === 'iot' ? '#/iot/workplace' : c.id === 'screen' ? '#/screen' : '#/asset'
+                window.open(`${window.location.origin}${window.location.pathname}${hash}`, '_blank', 'noopener')
               }}
             >
               {c.name}

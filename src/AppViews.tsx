@@ -15,6 +15,7 @@ import { CockpitModule, WorkOrderModule } from './components/pages/SmartOperatio
 import { DormModule, ChargingModule, MediaModule, ServiceSimpleModule } from './components/pages/SmartServicePages'
 import FaceRecognitionPage from './components/pages/FaceRecognitionPage'
 import IotPlatformPage from './components/pages/IotPlatformPage'
+import { AssetCenterPage, ScreenCenterPage } from './components/pages/CenterPages'
 
 export default function AppViews() {
   const { view } = useUi()
@@ -67,6 +68,10 @@ export default function AppViews() {
       return <FaceRecognitionPage page={view.page} />
     case 'iot':
       return <IotPlatformPage page={view.page} />
+    case 'screen':
+      return <ScreenCenterPage />
+    case 'asset':
+      return <AssetCenterPage />
     default:
       return null
   }

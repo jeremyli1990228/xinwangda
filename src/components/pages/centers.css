@@ -1,0 +1,435 @@
+/* 运营大屏 / 数据资产中心 */
+.cscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow-y: auto;
+  background: radial-gradient(120% 90% at 50% 0%, #0b2a57 0%, #04122b 60%, #030c1e 100%);
+  color: #cfe3ff;
+  font-family: 'PingFang SC', 'Microsoft YaHei', Arial, sans-serif;
+}
+.cscreen__head {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  height: 62px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  background: linear-gradient(180deg, rgba(11, 42, 87, 0.96), rgba(5, 18, 40, 0.86));
+  border-bottom: 1px solid rgba(74, 163, 255, 0.25);
+  backdrop-filter: blur(6px);
+}
+.cscreen__brand {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+}
+.cscreen__brand b {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: #eaf4ff;
+  text-shadow: 0 0 18px rgba(74, 163, 255, 0.55);
+}
+.cscreen__brand span {
+  font-size: 12px;
+  color: rgba(160, 197, 240, 0.8);
+}
+.cscreen__right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.cscreen__clock {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: rgba(190, 216, 247, 0.9);
+}
+.cscreen__back {
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+  border: 1px solid rgba(74, 163, 255, 0.45);
+  border-radius: 4px;
+  background: rgba(74, 163, 255, 0.1);
+  color: #bcd9ff;
+  font-size: 12px;
+  cursor: pointer;
+}
+.cscreen__back:hover {
+  background: rgba(74, 163, 255, 0.24);
+  color: #fff;
+}
+.cscreen__body {
+  padding: 16px 24px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.cscreen-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.cscreen-kpi {
+  position: relative;
+  overflow: hidden;
+  padding: 16px 18px;
+  border-radius: 6px;
+  border: 1px solid rgba(74, 163, 255, 0.28);
+  background: linear-gradient(180deg, rgba(21, 64, 124, 0.5), rgba(8, 28, 60, 0.55));
+}
+.cscreen-kpi span {
+  display: block;
+  font-size: 12px;
+  color: rgba(160, 197, 240, 0.85);
+}
+.cscreen-kpi b {
+  display: block;
+  margin-top: 8px;
+  font-size: 26px;
+  line-height: 1;
+  font-weight: 700;
+  color: #eaf4ff;
+  font-variant-numeric: tabular-nums;
+}
+.cscreen-kpi b i {
+  margin-left: 4px;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+  color: rgba(160, 197, 240, 0.8);
+}
+.cscreen-kpi__glow {
+  position: absolute;
+  right: -26px;
+  bottom: -34px;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(74, 163, 255, 0.35), transparent 70%);
+}
+.cscreen-panels {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr;
+  gap: 14px;
+}
+.cscreen-panel {
+  padding: 14px 16px 16px;
+  border-radius: 6px;
+  border: 1px solid rgba(74, 163, 255, 0.22);
+  background: rgba(9, 32, 66, 0.6);
+}
+.cscreen-panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.cscreen-panel__head b {
+  position: relative;
+  padding-left: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #eaf4ff;
+}
+.cscreen-panel__head b::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 2px;
+  bottom: 2px;
+  width: 3px;
+  border-radius: 2px;
+  background: #4aa3ff;
+}
+.cscreen-panel__unit {
+  font-size: 11px;
+  color: rgba(160, 197, 240, 0.7);
+}
+.cscreen-chart svg {
+  display: block;
+  width: 100%;
+  height: 150px;
+}
+.cscreen-chart__axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  font-size: 11px;
+  color: rgba(160, 197, 240, 0.7);
+}
+.cscreen-bars,
+.cscreen-regions {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.cscreen-bars li,
+.cscreen-regions li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+}
+.cscreen-bars__name {
+  width: 34px;
+  flex: none;
+  color: rgba(190, 216, 247, 0.9);
+}
+.cscreen-bars__track,
+.cscreen-regions__track {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(74, 163, 255, 0.14);
+  overflow: hidden;
+}
+.cscreen-bars__track i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+}
+.cscreen-bars li b {
+  width: 18px;
+  text-align: right;
+  font-weight: 600;
+  color: #eaf4ff;
+}
+.cscreen-regions li span:first-child {
+  width: 76px;
+  flex: none;
+  color: rgba(190, 216, 247, 0.9);
+}
+.cscreen-regions__track i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #22d3ee, #4aa3ff);
+}
+.cscreen-regions li b {
+  width: 38px;
+  text-align: right;
+  font-weight: 600;
+  color: #eaf4ff;
+}
+.cscreen-events {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+.cscreen-events li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: 4px;
+  background: rgba(74, 163, 255, 0.08);
+  border: 1px solid rgba(74, 163, 255, 0.14);
+}
+.cscreen-events__time {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: rgba(160, 197, 240, 0.75);
+}
+.cscreen-events__place {
+  font-size: 12px;
+  color: rgba(190, 216, 247, 0.85);
+}
+.cscreen-events__text {
+  font-size: 13px;
+  color: #eaf4ff;
+}
+.cscreen-events__tag {
+  align-self: flex-start;
+  margin-top: 2px;
+  padding: 1px 7px;
+  border-radius: 9px;
+  font-size: 11px;
+  font-style: normal;
+}
+.cscreen-events__tag.is-warn {
+  background: rgba(255, 181, 71, 0.16);
+  color: #ffb547;
+}
+.cscreen-events__tag.is-ok {
+  background: rgba(95, 242, 182, 0.14);
+  color: #5ff2b6;
+}
+
+/* ------------------------- 数据资产中心 ------------------------- */
+.casset {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow-y: auto;
+  background: #f0f2f5;
+  color: #333;
+  font-family: 'PingFang SC', 'Microsoft YaHei', Arial, sans-serif;
+}
+.casset__head {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  background: #fff;
+  border-bottom: 1px solid #eceff3;
+}
+.casset__brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #1f6feb;
+}
+.casset__brand b {
+  font-size: 17px;
+  color: #1f2d3d;
+}
+.casset__back {
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+  border: 1px solid #d8dfe8;
+  border-radius: 4px;
+  background: #fff;
+  color: #5a6b82;
+  font-size: 12px;
+  cursor: pointer;
+}
+.casset__back:hover {
+  border-color: #1f6feb;
+  color: #1f6feb;
+}
+.casset__body {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px 20px 24px;
+}
+.casset-side {
+  width: 184px;
+  flex: none;
+  padding: 6px;
+  border-radius: 6px;
+  background: #fff;
+  border: 1px solid #eceff3;
+}
+.casset-side__item {
+  width: 100%;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #4a5a70;
+  font-size: 13px;
+  cursor: pointer;
+  text-align: left;
+}
+.casset-side__item:hover {
+  background: #f5f8ff;
+  color: #1f6feb;
+}
+.casset-side__item.is-active {
+  background: #eaf2ff;
+  color: #1f6feb;
+  font-weight: 600;
+}
+.casset-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.casset-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.casset-kpi {
+  padding: 16px 18px;
+  border-radius: 6px;
+  background: #fff;
+  border: 1px solid #eceff3;
+}
+.casset-kpi span {
+  font-size: 12px;
+  color: #7b8a9e;
+}
+.casset-kpi b {
+  display: block;
+  margin-top: 8px;
+  font-size: 24px;
+  line-height: 1;
+  color: #1f2d3d;
+  font-variant-numeric: tabular-nums;
+}
+.casset-kpi b i {
+  margin-left: 4px;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+  color: #7b8a9e;
+}
+.casset-card {
+  border-radius: 6px;
+  background: #fff;
+  border: 1px solid #eceff3;
+}
+.casset-card__head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 14px 18px;
+  border-bottom: 1px solid #f2f4f7;
+}
+.casset-card__head b {
+  font-size: 14px;
+  color: #1f2d3d;
+}
+.casset-card__head span {
+  font-size: 12px;
+  color: #9aa7b8;
+}
+.casset-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 68px 20px 76px;
+  color: #9aa7b8;
+}
+.casset-empty svg {
+  color: #c8d4e4;
+}
+.casset-empty b {
+  font-size: 14px;
+  font-weight: 500;
+  color: #7b8a9e;
+}
+.casset-empty span {
+  max-width: 440px;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.7;
+}

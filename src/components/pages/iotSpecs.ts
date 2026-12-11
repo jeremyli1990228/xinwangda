@@ -45,7 +45,7 @@ const rowCfgs: Record<string, ListSpec> = {
   },
   deviceProduct: {
     title: '产品管理',
-    filters: [{ label: '产品名称' }, { label: '产品分类', type: 'select', options: ['暖通设备', '安防设备', '能耗设备', '视频设备'] }],
+    filters: [{ label: '产品名称' }, { label: '产品分类', type: 'select', options: ['暖通设备', '安防设备', '能耗设备', '视频设备'] }, { label: '设备类型', type: 'select', options: ['直连设备', '网关子设备', '网关设备', '级联设备'] }],
     columns: ['产品名称', '产品分类', '设备类型', '网关服务', '厂家', '所属机构', '状态'],
     rows: [
       ['大华视频监控', '视频设备', '直连设备', '大华视频网关', '大华', '欣旺达', '已启用'],
@@ -77,8 +77,8 @@ const rowCfgs: Record<string, ListSpec> = {
       ['MQTT接入网关', 'GW-1002', '大华消防火灾报警设备', '在线', '2025-11-18 14:30:00'],
       ['边缘网关-食堂', 'GW-1003', '海威视-门禁产品', '离线', '2025-10-09 10:05:00']
     ],
-    ops: ['编辑', '禁用', '删除'],
-    form: [f('网关名称', { required: true }), f('网关编号', { required: true }), f('所属产品', { type: 'select', options: ['大华视频监控', '大华消防火灾报警设备', '海威视-门禁产品', '森森水表'] }), f('说明', { type: 'textarea', wide: true })]
+    ops: ['启用', '禁用', '删除'],
+    noAdd: true
   },
   networkCertificate: {
     title: '证书管理',
@@ -128,7 +128,7 @@ const rowCfgs: Record<string, ListSpec> = {
   },
   networkGateway: {
     title: '网关服务',
-    filters: [{ label: '网关服务' }, { label: '网关状态', type: 'select', options: ['未启动', '已启动'] }],
+    filters: [{ label: '网关服务' }, { label: '网络组件/通道/插件', type: 'select', options: ['网络组件', '通道', '插件'] }, { label: '网关状态', type: 'select', options: ['未启动', '已启动'] }],
     columns: ['名称', '类型', '通道', '插件', '状态'],
     rows: [
       ['MQTT服务-1', 'MQTT服务', '通道1', '安科瑞mudbus-tcp插件', '已启动'],
@@ -201,6 +201,7 @@ const rowCfgs: Record<string, ListSpec> = {
       ['场景联动-下班模式', '场景联动', '已停止', '2025-02-08 11:30:41']
     ],
     ops: ['查看', '日志', '编辑', '删除'],
+    batch: true,
     form: [f('名称', { required: true, placeholder: '请输入实例名称' }), f('规则类型', { type: 'select', options: ['设备告警', '规则编排', '场景联动'] }), f('说明', { type: 'textarea', wide: true })]
   },
   eventLevel: {

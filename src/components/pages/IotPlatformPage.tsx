@@ -965,21 +965,25 @@ function GatewayPage() {
     )
   }
 
+  const filteredGateways = gateways.filter((g) => !applied || g.name.includes(applied))
+
   return (
     <div className="iot-page">
       <div className="iot-card iot-filtercard">
         <div className="iot-toolbar iot-toolbar--compact">
           <div className="iot-toolbar__left">
             <span className="iot-filter-label">网关名称：</span>
-            <IotInput className="iot-input iot-input--sm" value={keyword} onChange={(e) => setKeyword(e.target.value)} />
-            <button className="iot-iconbtn" onClick={() => setApplied(keyword)}><Search size={15} /></button>
-            <button className="iot-iconbtn" onClick={() => { setKeyword(''); setApplied(''); show('刷新成功') }}><RefreshCw size={15} /></button>
+            <IotInput className="iot-input iot-input--sm iot-input--gwsearch" value={keyword} onChange={(e) => setKeyword(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') setApplied(keyword) }} />
+            <button className="iot-iconbtn iot-gwsearch__btn" onClick={() => setApplied(keyword)}><Search size={15} /></button>
+            <button className="iot-iconbtn iot-gwsearch__reload" onClick={() => { setKeyword(''); setApplied(''); show('刷新成功') }}><RefreshCw size={15} /></button>
           </div>
         </div>
       </div>
 
       <div className="iot-gwgrid">
-        {gateways.filter((g) => !applied || g.name.includes(applied)).map((g) => (
+        {filteredGateways.length === 0 ? (
+          <div className="iot-empty iot-gwgrid__empty">暂无数据</div>
+        ) : filteredGateways.map((g) => (
           <GatewayCard
             key={g.id}
             gateway={g}
@@ -1088,6 +1092,8 @@ function GatewayDetail({ gateway, onBack }: { gateway: Gateway; onBack: () => vo
   })
   const [mqttOpen, setMqttOpen] = useState(false)
   const [tagOpen, setTagOpen] = useState(false)
+  const [productOpen, setProductOpen] = useState(false)
+  const [execOpen, setExecOpen] = useState(false)
   const [tag, setTag] = useState('')
   const [diagnosing, setDiagnosing] = useState(false)
 
@@ -1108,7 +1114,7 @@ function GatewayDetail({ gateway, onBack }: { gateway: Gateway; onBack: () => vo
               CODE: {gateway.name}
               <i className="iot-gd__dot" />
               产品：{info.product}
-              <a onClick={() => show('查看该产品')}><Eye size={13} /></a>
+              <a onClick={() => setProductOpen(true)}><Eye size={13} /></a>
             </span>
           </div>
           <button className="iot-iconbtn" onClick={() => show('刷新成功')}><RefreshCw size={16} /></button>
@@ -1195,7 +1201,7 @@ function GatewayDetail({ gateway, onBack }: { gateway: Gateway; onBack: () => vo
             <table className="iot-table">
               <thead><tr><th>功能标识</th><th>功能名称</th><th>是否异步</th><th>说明</th><th style={{ width: 90 }}>操作</th></tr></thead>
               <tbody>
-                <tr><td>reboot</td><td>设备重启</td><td>是</td><td>远程重启网关设备</td><td className="iot-ops"><a onClick={() => show('执行成功，请稍后查看设备状态')}>执行</a></td></tr>
+                <tr><td>reboot</td><td>设备重启</td><td>是</td><td>远程重启网关设备</td><td className="iot-ops"><a onClick={() => setExecOpen(true)}>执行</a></td></tr>
               </tbody>
             </table>
           </div>
@@ -1242,6 +1248,26 @@ function GatewayDetail({ gateway, onBack }: { gateway: Gateway; onBack: () => vo
         </>}
       >
         <IotField label="标签" wide><IotInput value={tag} onChange={(e) => setTag(e.target.value)} placeholder="请输入标签" /></IotField>
+      </IotModal>
+
+      <IotModal open={productOpen} title="产品信息" width={560} onClose={() => setProductOpen(false)}
+        footer={<button className="iot-btn iot-btn--primary" onClick={() => setProductOpen(false)}>关闭</button>}
+      >
+        <div className="iot-form-grid iot-form-grid--single">
+          <IotField label="产品名称"><IotInput disabled value={info.product} /></IotField>
+          <IotField label="产品分类"><IotInput disabled value="安防设备" /></IotField>
+          <IotField label="设备类型"><IotInput disabled value={info.deviceType} /></IotField>
+          <IotField label="网关接入类型"><IotInput disabled value="MQTT 服务端" /></IotField>
+        </div>
+      </IotModal>
+
+      <IotModal open={execOpen} title="执行功能" width={460} onClose={() => setExecOpen(false)}
+        footer={<>
+          <button className="iot-btn" onClick={() => setExecOpen(false)}>取消</button>
+          <button className="iot-btn iot-btn--primary" onClick={() => { setExecOpen(false); show('执行成功，请稍后查看设备状态') }}>执行</button>
+        </>}
+      >
+        <p className="iot-confirm-text">功能：设备重启（是否异步：是）</p>
       </IotModal>
       <ToastBox msg={toast} />
     </div>

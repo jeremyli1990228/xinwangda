@@ -1665,13 +1665,7 @@ select.iot-input { padding-right: 6px; }
   margin-bottom: 8px;
 }
 .iot-gwcard__icon {
-  width: 30px;
-  height: 30px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 4px;
-  background: #eef4ff;
+  flex: none;
   color: #1a6efb;
 }
 .iot-gwcard__titles {
@@ -1769,9 +1763,15 @@ select.iot-input { padding-right: 6px; }
 .iot-gwcard__pager {
   display: flex;
   align-items: center;
-  justify-content: center;
   gap: 3px;
   margin-top: 8px;
+}
+.iot-gwcard__pages {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
 }
 .iot-gwcard__pager button {
   min-width: 22px;
@@ -1862,11 +1862,10 @@ select.iot-input { padding-right: 6px; }
   white-space: pre-line;
   min-height: 90px;
 }
-@media (max-width: 1440px) {
+@media (max-width: 1150px) {
   .iot-gwgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .iot-gd__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-@media (max-width: 1200px) {
-  .iot-gwgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .iot-gd__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+  .iot-gwgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

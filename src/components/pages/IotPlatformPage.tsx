@@ -19,6 +19,7 @@ import {
   RefreshCw,
   Bell,
   Server,
+  Router,
   HardDrive,
   Video,
   Wifi,
@@ -939,11 +940,11 @@ const gatewaySeed: Gateway[] = [
       ...Array.from({ length: 60 }, (_, i) => `1栋电表${16 + i}`)
     ])
   },
-  { id: '1834078971017302025', name: '1G16', status: '启用', devices: makeDevices(['12P01-1', '12P02-1', '12P04-1', '12P04-2', '12P04-3', '12P04-4']) },
-  { id: '1834078971017302026', name: '1G20', status: '启用', devices: makeDevices(['12P03-1', '15P01-1', '15P02-1', '15P03-1', '15P04-1', '15P04-2']) },
+  { id: '1834078971017302025', name: '1G16', status: '启用', devices: makeDevices(['12P01-1', '12P02-1', '12P04-1', '12P04-2', '12P04-3', '12P04-4', ...Array.from({ length: 12 }, (_, i) => `12P${String(5 + i).padStart(2, '0')}-1`)]) },
+  { id: '1834078971017302026', name: '1G20', status: '启用', devices: makeDevices(['12P03-1', '15P01-1', '15P02-1', '15P03-1', '15P04-1', '15P04-2', ...Array.from({ length: 6 }, (_, i) => `15P${String(5 + i).padStart(2, '0')}-1`)]) },
   { id: '1834078971017302027', name: '2G01', status: '启用', devices: makeDevices(['3栋3F电表33AP1', '3栋3F电表33AL1', '3栋3F电表33XFKX2', '3栋4F电表4ZAP', '3栋4F电表34AP1', '3栋4F电表34AL1']) },
   { id: '1834078971017302028', name: '2G05', status: '启用', devices: makeDevices(['3栋5F电表5ZAP', '3栋7F电表7ZAP', '3栋6F电表6ZAP', '22P01-1', '22P02-1', '22P03-1']) },
-  { id: '1834078971017302029', name: '2G09', status: '启用', devices: makeDevices(['24P01-1', '24P02-1', '24P03-1', '24P03-2', '24P03-3', '24P03-4']) }
+  { id: '1834078971017302029', name: '2G09', status: '启用', devices: makeDevices(['24P01-1', '24P02-1', '24P03-1', '24P03-2', '24P03-3', '24P03-4', ...Array.from({ length: 12 }, (_, i) => `24P${String(4 + i).padStart(2, '0')}-1`)]) }
 ]
 
 function GatewayPage() {
@@ -1018,7 +1019,7 @@ function GatewayCard({
   return (
     <section className="iot-gwcard">
       <div className="iot-gwcard__head">
-        <span className="iot-gwcard__icon"><Server size={18} /></span>
+        <Router size={20} className="iot-gwcard__icon" />
         <span className="iot-gwcard__titles">
           <em>{gateway.name}</em>
           <a onClick={onOpen}>{gateway.name}</a>
@@ -1045,18 +1046,24 @@ function GatewayCard({
           </div>
         ))}
       </div>
-      <div className="iot-gwcard__pager">
-        <button disabled={page <= 1} onClick={() => setPage(page - 1)}>‹</button>
-        {Array.from({ length: Math.min(pages, 5) }, (_, i) => i + 1).map((n) => (
-          <button key={n} className={page === n ? 'is-active' : ''} onClick={() => setPage(n)}>{n}</button>
-        ))}
-        {pages > 5 && <span>•••</span>}
-        {pages > 5 && <button className={page === pages ? 'is-active' : ''} onClick={() => setPage(pages)}>{pages}</button>}
-        <button disabled={page >= pages} onClick={() => setPage(page + 1)}>›</button>
-        <select value={size} onChange={(e) => { setSize(Number(e.target.value)); setPage(1) }}>
-          {[6, 12, 24].map((n) => <option key={n} value={n}>{n} 条/页</option>)}
-        </select>
-      </div>
+      {pages > 1 && (
+        <div className="iot-gwcard__pager">
+          <button disabled={page <= 1} onClick={() => setPage(page - 1)}>‹</button>
+          <span className="iot-gwcard__pages">
+            {Array.from({ length: Math.min(pages, 5) }, (_, i) => i + 1).map((n) => (
+              <button key={n} className={page === n ? 'is-active' : ''} onClick={() => setPage(n)}>{n}</button>
+            ))}
+            {pages > 5 && <span>•••</span>}
+            {pages > 5 && <button className={page === pages ? 'is-active' : ''} onClick={() => setPage(pages)}>{pages}</button>}
+          </span>
+          <button disabled={page >= pages} onClick={() => setPage(page + 1)}>›</button>
+          {pages > 5 && (
+            <select value={size} onChange={(e) => { setSize(Number(e.target.value)); setPage(1) }}>
+              {[6, 12, 24].map((n) => <option key={n} value={n}>{n} 条/页</option>)}
+            </select>
+          )}
+        </div>
+      )}
     </section>
   )
 }

@@ -187,6 +187,8 @@ export default function IotPlatformPage({ page: init }: { page: string }) {
         <SpacePage />
       ) : page === 'systemRegion' ? (
         <RegionPage />
+      ) : page === 'deviceGateway' ? (
+        <GatewayPage />
       ) : page === 'deviceLocation' ? (
         <DeviceLocation />
       ) : page === 'networkDashboard' ? (
@@ -912,6 +914,320 @@ function DeviceInstance() {
             <span>支持 .xlsx 格式，单次最多 1000 条</span>
           </div>
         )}
+      </IotModal>
+      <ToastBox msg={toast} />
+    </div>
+  )
+}
+
+/* ========================================================= 网关 */
+type GwDevice = { code: string; name: string; status: '在线' | '离线'; disabled: boolean }
+type Gateway = { id: string; name: string; status: '启用' | '未启用'; devices: GwDevice[] }
+
+const makeDevices = (names: string[]): GwDevice[] =>
+  names.map((n) => ({ code: n, name: n, status: '离线', disabled: false }))
+
+const gatewaySeed: Gateway[] = [
+  { id: '1834078971017302022', name: '1G01', status: '启用', devices: makeDevices(['1G03', '1G04', '1G05', '1G06', '测试门禁12', '测试门禁21', '测试门禁22', '测试门禁23']) },
+  { id: '1834078971017302023', name: '1G07', status: '启用', devices: makeDevices(['1G09', '1G10', '1G11']) },
+  {
+    id: '1834078971017302024',
+    name: '1G12',
+    status: '启用',
+    devices: makeDevices([
+      '1栋4F电表4KTAP3', '1栋2F电表12ZAP1', '1栋2F电表12ZAP2', '1栋4F电表14ZAL3', '1栋2F电表12ZAL1', '1栋5F电表15ZAP1',
+      ...Array.from({ length: 60 }, (_, i) => `1栋电表${16 + i}`)
+    ])
+  },
+  { id: '1834078971017302025', name: '1G16', status: '启用', devices: makeDevices(['12P01-1', '12P02-1', '12P04-1', '12P04-2', '12P04-3', '12P04-4']) },
+  { id: '1834078971017302026', name: '1G20', status: '启用', devices: makeDevices(['12P03-1', '15P01-1', '15P02-1', '15P03-1', '15P04-1', '15P04-2']) },
+  { id: '1834078971017302027', name: '2G01', status: '启用', devices: makeDevices(['3栋3F电表33AP1', '3栋3F电表33AL1', '3栋3F电表33XFKX2', '3栋4F电表4ZAP', '3栋4F电表34AP1', '3栋4F电表34AL1']) },
+  { id: '1834078971017302028', name: '2G05', status: '启用', devices: makeDevices(['3栋5F电表5ZAP', '3栋7F电表7ZAP', '3栋6F电表6ZAP', '22P01-1', '22P02-1', '22P03-1']) },
+  { id: '1834078971017302029', name: '2G09', status: '启用', devices: makeDevices(['24P01-1', '24P02-1', '24P03-1', '24P03-2', '24P03-3', '24P03-4']) }
+]
+
+function GatewayPage() {
+  const { toast, show } = useToast()
+  const [gateways, setGateways] = useState<Gateway[]>(gatewaySeed)
+  const [keyword, setKeyword] = useState('')
+  const [applied, setApplied] = useState('')
+  const [detailId, setDetailId] = useState('')
+
+  const detail = gateways.find((g) => g.id === detailId)
+
+  if (detail) {
+    return (
+      <GatewayDetail
+        gateway={detail}
+        onBack={() => setDetailId('')}
+      />
+    )
+  }
+
+  return (
+    <div className="iot-page">
+      <div className="iot-card iot-filtercard">
+        <div className="iot-toolbar iot-toolbar--compact">
+          <div className="iot-toolbar__left">
+            <span className="iot-filter-label">网关名称：</span>
+            <IotInput className="iot-input iot-input--sm" value={keyword} onChange={(e) => setKeyword(e.target.value)} />
+            <button className="iot-iconbtn" onClick={() => setApplied(keyword)}><Search size={15} /></button>
+            <button className="iot-iconbtn" onClick={() => { setKeyword(''); setApplied(''); show('刷新成功') }}><RefreshCw size={15} /></button>
+          </div>
+        </div>
+      </div>
+
+      <div className="iot-gwgrid">
+        {gateways.filter((g) => !applied || g.name.includes(applied)).map((g) => (
+          <GatewayCard
+            key={g.id}
+            gateway={g}
+            onOpen={() => setDetailId(g.id)}
+            onToggleDevice={(code, disabled) => {
+              const next = gateways.map((x) =>
+                x.id === g.id
+                  ? { ...x, devices: x.devices.map((d) => (d.code === code ? { ...d, disabled } : d)) }
+                  : x
+              )
+              setGateways(next)
+              show(disabled ? '操作成功' : '操作成功')
+            }}
+          />
+        ))}
+      </div>
+      <ToastBox msg={toast} />
+    </div>
+  )
+}
+
+function GatewayCard({
+  gateway,
+  onOpen,
+  onToggleDevice
+}: {
+  gateway: Gateway
+  onOpen: () => void
+  onToggleDevice: (code: string, disabled: boolean) => void
+}) {
+  const [page, setPage] = useState(1)
+  const [size, setSize] = useState(6)
+  const [confirm, setConfirm] = useState<string | null>(null)
+  const pages = Math.max(1, Math.ceil(gateway.devices.length / size))
+  const list = gateway.devices.slice((page - 1) * size, page * size)
+
+  return (
+    <section className="iot-gwcard">
+      <div className="iot-gwcard__head">
+        <span className="iot-gwcard__icon"><Server size={18} /></span>
+        <span className="iot-gwcard__name"><a onClick={onOpen}>{gateway.name}</a></span>
+        <span className={`iot-gwcard__status iot-tag ${gateway.status === '启用' ? 'iot-tag--green' : 'iot-tag--gray'}`}>{gateway.status}</span>
+      </div>
+      <div className="iot-gwcard__devices">
+        {list.map((d) => (
+          <div className="iot-gwdev" key={d.code}>
+            <span className={`iot-gwdev__dot${d.status === '在线' ? ' is-on' : ''}`} />
+            <span className="iot-gwdev__name">{d.name}</span>
+            <span className="iot-gwdev__status">{d.disabled ? '已禁用' : d.status}</span>
+            <a className="iot-gwdev__act" onClick={() => setConfirm(confirm === d.code ? null : d.code)}>{d.disabled ? '启用' : '禁用'}</a>
+            {confirm === d.code && (
+              <div className="iot-popconfirm">
+                <span>{d.disabled ? '确认启用？' : '确认禁用设备？'}</span>
+                <button onClick={() => setConfirm(null)}>取 消</button>
+                <button className="is-primary" onClick={() => { onToggleDevice(d.code, !d.disabled); setConfirm(null) }}>确 定</button>
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+      <div className="iot-gwcard__pager">
+        <button disabled={page <= 1} onClick={() => setPage(page - 1)}>‹</button>
+        {Array.from({ length: Math.min(pages, 5) }, (_, i) => i + 1).map((n) => (
+          <button key={n} className={page === n ? 'is-active' : ''} onClick={() => setPage(n)}>{n}</button>
+        ))}
+        {pages > 5 && <span>•••</span>}
+        {pages > 5 && <button className={page === pages ? 'is-active' : ''} onClick={() => setPage(pages)}>{pages}</button>}
+        <button disabled={page >= pages} onClick={() => setPage(page + 1)}>›</button>
+        <select value={size} onChange={(e) => { setSize(Number(e.target.value)); setPage(1) }}>
+          {[6, 12, 24].map((n) => <option key={n} value={n}>{n} 条/页</option>)}
+        </select>
+      </div>
+    </section>
+  )
+}
+
+function GatewayDetail({ gateway, onBack }: { gateway: Gateway; onBack: () => void }) {
+  const { toast, show } = useToast()
+  const [tab, setTab] = useState('实例信息')
+  const [editing, setEditing] = useState(false)
+  const [info, setInfo] = useState({
+    product: '安科瑞子表',
+    deviceType: '网关子设备',
+    access: '插件接入',
+    network: '',
+    gatewayService: '安科瑞电表网关',
+    bindGateway: '1G01',
+    created: '2024-09-12 11:57:57',
+    lastOnline: '2026-04-30 09:32:21',
+    park: '总部智慧园区-地下楼层-B1',
+    coordinate: '',
+    location: '地下楼层-B1',
+    desc: '2#高压离心空压机'
+  })
+  const [mqttOpen, setMqttOpen] = useState(false)
+  const [tagOpen, setTagOpen] = useState(false)
+  const [tag, setTag] = useState('')
+  const [diagnosing, setDiagnosing] = useState(false)
+
+  const status = gateway.devices[0]?.status || '离线'
+
+  return (
+    <div className="iot-page">
+      <div className="iot-card iot-pd">
+        <div className="iot-pd__head">
+          <button className="iot-iconbtn" onClick={onBack}><ArrowLeft size={16} /></button>
+          <div className="iot-pd__icon"><span className="iot-dotlogo"><i /><i /><i /><i /></span></div>
+          <div className="iot-pd__title">
+            <div>
+              <b>{gateway.name}</b>
+              <span className={`iot-tag ${status === '在线' ? 'iot-tag--green' : 'iot-tag--orange'}`}>{status}</span>
+            </div>
+            <span className="iot-gd__meta">
+              CODE: {gateway.name}
+              <i className="iot-gd__dot" />
+              产品：{info.product}
+              <a onClick={() => show('查看该产品')}><Eye size={13} /></a>
+            </span>
+          </div>
+          <button className="iot-iconbtn" onClick={() => show('刷新成功')}><RefreshCw size={16} /></button>
+        </div>
+
+        <div className="iot-pd__tabs">
+          {['实例信息', '运行状态', '物模型', '设备功能', '日志管理', '设备诊断'].map((t) => (
+            <button key={t} className={tab === t ? 'is-active' : ''} onClick={() => setTab(t)}>{t}</button>
+          ))}
+        </div>
+
+        {tab === '实例信息' && (
+          <div className="iot-pd__panel">
+            <h4 className="iot-subtitle">设备信息</h4>
+            <div className="iot-gd__grid">
+              {[
+                ['产品名称', info.product], ['设备类型', info.deviceType], ['接入方式', info.access], ['网络组件', info.network],
+                ['网关服务', info.gatewayService], ['绑定网关', info.bindGateway], ['创建时间', info.created], ['最后上线时间', info.lastOnline],
+                ['所属园区', info.park], ['坐标', info.coordinate], ['设备位置', info.location]
+              ].map(([k, v]) => (
+                <div className="iot-gd__field" key={k}>
+                  <span>{k}</span>
+                  {editing && (k === '设备类型' || k === '所属园区' || k === '设备位置' || k === '绑定网关') ? (
+                    <IotInput value={v} onChange={(e) => setInfo({ ...info, [k === '设备类型' ? 'deviceType' : k === '所属园区' ? 'park' : k === '设备位置' ? 'location' : 'bindGateway']: e.target.value })} />
+                  ) : (
+                    <IotInput disabled value={v} />
+                  )}
+                </div>
+              ))}
+              <div className="iot-gd__field iot-gd__field--wide">
+                <span>说明</span>
+                {editing ? <IotInput value={info.desc} onChange={(e) => setInfo({ ...info, desc: e.target.value })} /> : <IotInput disabled value={info.desc} />}
+              </div>
+            </div>
+            <div className="iot-form__btns">
+              {editing ? (
+                <>
+                  <button className="iot-btn iot-btn--primary" onClick={() => { setEditing(false); show('保存成功') }}>保 存</button>
+                  <button className="iot-btn" onClick={() => setEditing(false)}>取 消</button>
+                </>
+              ) : (
+                <button className="iot-btn iot-btn--primary" onClick={() => setEditing(true)}>编 辑</button>
+              )}
+            </div>
+
+            <div className="iot-gd__sectionhead"><h4 className="iot-subtitle">配置</h4><a onClick={() => setMqttOpen(true)}>编辑</a></div>
+            <div className="iot-gd__configrow">
+              <IotInput disabled value="username" />
+              <IotInput disabled value="password" />
+            </div>
+
+            <div className="iot-gd__sectionhead"><h4 className="iot-subtitle">标签</h4><a onClick={() => setTagOpen(true)}>编辑</a></div>
+            <div className="iot-gd__tags">{tag ? <span className="iot-tag iot-tag--gray">{tag}</span> : <span className="iot-muted">暂无标签</span>}</div>
+          </div>
+        )}
+
+        {tab === '运行状态' && (
+          <div className="iot-pd__panel">
+            <table className="iot-table">
+              <thead><tr><th>属性</th><th>值</th><th>更新时间</th></tr></thead>
+              <tbody>
+                <tr><td>设备状态</td><td><StatusTag value={status} /></td><td>2026-04-30 09:32:21</td></tr>
+                <tr><td>信号强度</td><td>-</td><td>2026-04-30 09:32:21</td></tr>
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        {tab === '物模型' && (
+          <div className="iot-pd__panel">
+            <table className="iot-table">
+              <thead><tr><th>属性标识</th><th>属性名称</th><th>数据类型</th><th>当前值</th></tr></thead>
+              <tbody>
+                <tr><td>voltage_a</td><td>A相电压</td><td>float</td><td>-</td></tr>
+                <tr><td>current_a</td><td>A相电流</td><td>float</td><td>-</td></tr>
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        {tab === '设备功能' && (
+          <div className="iot-pd__panel">
+            <table className="iot-table">
+              <thead><tr><th>功能标识</th><th>功能名称</th><th>是否异步</th><th>说明</th><th style={{ width: 90 }}>操作</th></tr></thead>
+              <tbody>
+                <tr><td>reboot</td><td>设备重启</td><td>是</td><td>远程重启网关设备</td><td className="iot-ops"><a onClick={() => show('执行成功，请稍后查看设备状态')}>执行</a></td></tr>
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        {tab === '日志管理' && (
+          <div className="iot-pd__panel">
+            <table className="iot-table">
+              <thead><tr><th>时间</th><th>类型</th><th>内容</th></tr></thead>
+              <tbody>
+                <tr><td>2026-04-30 09:32:21</td><td>上线</td><td>设备上线成功</td></tr>
+                <tr><td>2026-04-29 18:20:03</td><td>离线</td><td>设备心跳超时</td></tr>
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        {tab === '设备诊断' && (
+          <div className="iot-pd__panel">
+            <div className="iot-inline">
+              <button className="iot-btn iot-btn--primary" onClick={() => { setDiagnosing(true); show('诊断中...') }}>开始诊断</button>
+            </div>
+            <div className="iot-gd__diag">{diagnosing ? '网络连通性：正常\n平台接入：正常\n设备心跳：异常\n建议检查设备网络与网关配置。' : '点击“开始诊断”检测设备状态'}</div>
+          </div>
+        )}
+      </div>
+
+      <IotModal open={mqttOpen} title="MQTT认证配置" width={480} onClose={() => setMqttOpen(false)}
+        footer={<>
+          <button className="iot-btn" onClick={() => setMqttOpen(false)}>关闭</button>
+          <button className="iot-btn iot-btn--primary" onClick={() => { setMqttOpen(false); show('保存成功') }}>保存</button>
+        </>}
+      >
+        <div className="iot-form-grid iot-form-grid--single">
+          <IotField label="MQTT用户名"><IotInput placeholder="请输入MQTT用户名" /></IotField>
+          <IotField label="MQTT密码"><IotInput type="password" placeholder="请输入MQTT密码" /></IotField>
+        </div>
+      </IotModal>
+
+      <IotModal open={tagOpen} title="编辑标签" width={420} onClose={() => setTagOpen(false)}
+        footer={<>
+          <button className="iot-btn" onClick={() => setTagOpen(false)}>取消</button>
+          <button className="iot-btn iot-btn--primary" onClick={() => { setTagOpen(false); show('保存成功') }}>确定</button>
+        </>}
+      >
+        <IotField label="标签" wide><IotInput value={tag} onChange={(e) => setTag(e.target.value)} placeholder="请输入标签" /></IotField>
       </IotModal>
       <ToastBox msg={toast} />
     </div>

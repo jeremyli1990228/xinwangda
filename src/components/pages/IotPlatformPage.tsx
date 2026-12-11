@@ -923,16 +923,17 @@ function DeviceInstance() {
 
 /* ========================================================= 网关 */
 type GwDevice = { code: string; name: string; status: '在线' | '离线'; disabled: boolean }
-type Gateway = { id: string; name: string; status: '启用' | '未启用'; devices: GwDevice[] }
+type Gateway = { id: string; code: string; name: string; status: '启用' | '禁用'; devices: GwDevice[] }
 
-const makeDevices = (names: string[]): GwDevice[] =>
-  names.map((n) => ({ code: n, name: n, status: '离线', disabled: false }))
+const makeDevices = (names: string[], status: '在线' | '离线' = '离线'): GwDevice[] =>
+  names.map((n) => ({ code: n, name: n, status, disabled: false }))
 
 const gatewaySeed: Gateway[] = [
-  { id: '1834078971017302022', name: '1G01', status: '启用', devices: makeDevices(['1G03', '1G04', '1G05', '1G06', '测试门禁12', '测试门禁21', '测试门禁22', '测试门禁23']) },
-  { id: '1834078971017302023', name: '1G07', status: '启用', devices: makeDevices(['1G09', '1G10', '1G11']) },
+  { id: '1834078971017302022', code: '1G01', name: '1G01', status: '启用', devices: makeDevices(['1G03', '1G04', '1G05', '1G06', '测试门禁12', '测试门禁21', '测试门禁22', '测试门禁23']) },
+  { id: '1834078971017302023', code: '1G07', name: '1G07', status: '启用', devices: makeDevices(['1G09', '1G10', '1G11']) },
   {
     id: '1834078971017302024',
+    code: '1G12',
     name: '1G12',
     status: '启用',
     devices: makeDevices([
@@ -940,11 +941,21 @@ const gatewaySeed: Gateway[] = [
       ...Array.from({ length: 60 }, (_, i) => `1栋电表${16 + i}`)
     ])
   },
-  { id: '1834078971017302025', name: '1G16', status: '启用', devices: makeDevices(['12P01-1', '12P02-1', '12P04-1', '12P04-2', '12P04-3', '12P04-4', ...Array.from({ length: 12 }, (_, i) => `12P${String(5 + i).padStart(2, '0')}-1`)]) },
-  { id: '1834078971017302026', name: '1G20', status: '启用', devices: makeDevices(['12P03-1', '15P01-1', '15P02-1', '15P03-1', '15P04-1', '15P04-2', ...Array.from({ length: 6 }, (_, i) => `15P${String(5 + i).padStart(2, '0')}-1`)]) },
-  { id: '1834078971017302027', name: '2G01', status: '启用', devices: makeDevices(['3栋3F电表33AP1', '3栋3F电表33AL1', '3栋3F电表33XFKX2', '3栋4F电表4ZAP', '3栋4F电表34AP1', '3栋4F电表34AL1']) },
-  { id: '1834078971017302028', name: '2G05', status: '启用', devices: makeDevices(['3栋5F电表5ZAP', '3栋7F电表7ZAP', '3栋6F电表6ZAP', '22P01-1', '22P02-1', '22P03-1']) },
-  { id: '1834078971017302029', name: '2G09', status: '启用', devices: makeDevices(['24P01-1', '24P02-1', '24P03-1', '24P03-2', '24P03-3', '24P03-4', ...Array.from({ length: 12 }, (_, i) => `24P${String(4 + i).padStart(2, '0')}-1`)]) }
+  { id: '1834078971017302025', code: '1G16', name: '1G16', status: '启用', devices: makeDevices(['12P01-1', '12P02-1', '12P04-1', '12P04-2', '12P04-3', '12P04-4', ...Array.from({ length: 12 }, (_, i) => `12P${String(5 + i).padStart(2, '0')}-1`)]) },
+  { id: '1834078971017302026', code: '1G20', name: '1G20', status: '启用', devices: makeDevices(['12P03-1', '15P01-1', '15P02-1', '15P03-1', '15P04-1', '15P04-2', ...Array.from({ length: 18 }, (_, i) => `15P${String(5 + i).padStart(2, '0')}-1`)]) },
+  { id: '1834078971017302027', code: '2G01', name: '2G01', status: '启用', devices: makeDevices(['3栋3F电表33AP1', '3栋3F电表33AL1', '3栋3F电表33XFKX2', '3栋4F电表4ZAP', '3栋4F电表34AP1', '3栋4F电表34AL1', ...Array.from({ length: 48 }, (_, i) => `2G01-设备${i + 1}`)]) },
+  { id: '1834078971017302028', code: '2G05', name: '2G05', status: '启用', devices: makeDevices(['3栋5F电表5ZAP', '3栋7F电表7ZAP', '3栋6F电表6ZAP', '22P01-1', '22P02-1', '22P03-1', ...Array.from({ length: 150 }, (_, i) => `2G05-设备${i + 1}`)]) },
+  { id: '1834078971017302029', code: '2G09', name: '2G09', status: '启用', devices: makeDevices(['24P01-1', '24P02-1', '24P03-1', '24P03-2', '24P03-3', '24P03-4', ...Array.from({ length: 12 }, (_, i) => `24P${String(4 + i).padStart(2, '0')}-1`)]) },
+  { id: '1834078971017302030', code: 'HWD-GATEWAY0001', name: '海威达01网关服务', status: '禁用', devices: makeDevices(['测试人脸设备234HWD', 'Test_HWD0509', '光明招商科技园C区5栋7楼-2勤'], '在线') },
+  { id: '1834078971017302031', code: 'YTLF-GATEWAY0001', name: '云天励飞01网关服务', status: '禁用', devices: [
+    ...makeDevices(['智慧园区14楼测试机', '云天14楼测试机2号'], '离线'),
+    ...makeDevices(['云天14楼测试机3号'], '在线'),
+    ...makeDevices(['云天14楼测试机2号'], '离线'),
+    ...makeDevices(['云天14楼测试机2号'], '在线')
+  ] },
+  { id: '1834078971017302032', code: 'MAXVISION-GATEWAY0001', name: '盛视01网关服务', status: '禁用', devices: makeDevices(['盛视11F测试机', '盛视14楼测试机'], '在线') },
+  { id: '1834078971017302033', code: 'HIK-GATEWAY0001', name: '海康01网关服务', status: '禁用', devices: makeDevices(['山东-再生材料1号门禁'], '在线') },
+  { id: '1834078971017302034', code: 'HANVON-GATEWAY0001', name: '汉王01网关服务', status: '禁用', devices: makeDevices(['11楼汉王测试设备'], '在线') }
 ]
 
 function GatewayPage() {
@@ -953,6 +964,9 @@ function GatewayPage() {
   const [keyword, setKeyword] = useState('')
   const [applied, setApplied] = useState('')
   const [detailId, setDetailId] = useState('')
+  const [page, setPage] = useState(1)
+  const [size, setSize] = useState(8)
+  const [jump, setJump] = useState('')
 
   const detail = gateways.find((g) => g.id === detailId)
 
@@ -965,7 +979,14 @@ function GatewayPage() {
     )
   }
 
-  const filteredGateways = gateways.filter((g) => !applied || g.name.includes(applied))
+  const filteredGateways = gateways.filter((g) => !applied || g.code.includes(applied) || g.name.includes(applied))
+  const pages = Math.max(1, Math.ceil(filteredGateways.length / size))
+  const pageCards = filteredGateways.slice((page - 1) * size, page * size)
+
+  const goPage = (n: number) => {
+    setPage(Math.min(Math.max(1, n), pages))
+    setJump('')
+  }
 
   return (
     <div className="iot-page">
@@ -973,32 +994,53 @@ function GatewayPage() {
         <div className="iot-toolbar iot-toolbar--compact">
           <div className="iot-toolbar__left">
             <span className="iot-filter-label">网关名称：</span>
-            <IotInput className="iot-input iot-input--sm iot-input--gwsearch" value={keyword} onChange={(e) => setKeyword(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') setApplied(keyword) }} />
-            <button className="iot-iconbtn iot-gwsearch__btn" onClick={() => setApplied(keyword)}><Search size={15} /></button>
-            <button className="iot-iconbtn iot-gwsearch__reload" onClick={() => { setKeyword(''); setApplied(''); show('刷新成功') }}><RefreshCw size={15} /></button>
+            <IotInput className="iot-input iot-input--sm iot-input--gwsearch" value={keyword} onChange={(e) => setKeyword(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { setApplied(keyword); setPage(1) } }} />
+            <button className="iot-iconbtn iot-gwsearch__btn" onClick={() => { setApplied(keyword); setPage(1) }}><Search size={15} /></button>
+            <button className="iot-iconbtn iot-gwsearch__reload" onClick={() => { setKeyword(''); setApplied(''); setPage(1); show('刷新成功') }}><RefreshCw size={15} /></button>
           </div>
         </div>
       </div>
 
       <div className="iot-gwgrid">
-        {filteredGateways.length === 0 ? (
+        {pageCards.length === 0 ? (
           <div className="iot-empty iot-gwgrid__empty">暂无数据</div>
-        ) : filteredGateways.map((g) => (
+        ) : pageCards.map((g) => (
           <GatewayCard
             key={g.id}
             gateway={g}
             onOpen={() => setDetailId(g.id)}
             onToggleDevice={(code, disabled) => {
-              const next = gateways.map((x) =>
+              setGateways(gateways.map((x) =>
                 x.id === g.id
                   ? { ...x, devices: x.devices.map((d) => (d.code === code ? { ...d, disabled } : d)) }
                   : x
-              )
-              setGateways(next)
-              show(disabled ? '操作成功' : '操作成功')
+              ))
+              show('操作成功')
+            }}
+            onRemoveDevice={(code) => {
+              setGateways(gateways.map((x) =>
+                x.id === g.id ? { ...x, devices: x.devices.filter((d) => d.code !== code) } : x
+              ))
+              show('删除成功')
             }}
           />
         ))}
+      </div>
+
+      <div className="iot-gwpager">
+        <span>共 {filteredGateways.length} 条记录</span>
+        <span>第 {page}/{pages}页</span>
+        <button disabled={page <= 1} onClick={() => goPage(page - 1)}>‹</button>
+        {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
+          <button key={n} className={page === n ? 'is-active' : ''} onClick={() => goPage(n)}>{n}</button>
+        ))}
+        <button disabled={page >= pages} onClick={() => goPage(page + 1)}>›</button>
+        <select value={size} onChange={(e) => { setSize(Number(e.target.value)); setPage(1) }}>
+          {[8, 16, 24].map((n) => <option key={n} value={n}>{n} 条/页</option>)}
+        </select>
+        <span>跳至</span>
+        <input className="iot-gwpager__jump" value={jump} onChange={(e) => setJump(e.target.value.replace(/\D/g, ''))} onKeyDown={(e) => { if (e.key === 'Enter' && jump) goPage(Number(jump)) }} />
+        <span>页</span>
       </div>
       <ToastBox msg={toast} />
     </div>
@@ -1008,11 +1050,13 @@ function GatewayPage() {
 function GatewayCard({
   gateway,
   onOpen,
-  onToggleDevice
+  onToggleDevice,
+  onRemoveDevice
 }: {
   gateway: Gateway
   onOpen: () => void
   onToggleDevice: (code: string, disabled: boolean) => void
+  onRemoveDevice: (code: string) => void
 }) {
   const [page, setPage] = useState(1)
   const [size, setSize] = useState(6)
@@ -1025,30 +1069,37 @@ function GatewayCard({
       <div className="iot-gwcard__head">
         <Router size={20} className="iot-gwcard__icon" />
         <span className="iot-gwcard__titles">
-          <em>{gateway.name}</em>
+          <em>{gateway.code}</em>
           <a onClick={onOpen}>{gateway.name}</a>
         </span>
-        <span className={`iot-gwcard__status iot-tag ${gateway.status === '启用' ? 'iot-tag--green' : 'iot-tag--gray'}`}>{gateway.status}</span>
+        <span className={`iot-gwcard__status iot-tag ${gateway.status === '启用' ? 'iot-tag--green' : 'iot-tag--red'}`}>{gateway.status}</span>
       </div>
       <div className="iot-gwcard__devices">
-        {list.map((d) => (
-          <div className="iot-gwdev" key={d.code}>
-            <Box size={12} className="iot-gwdev__icon" />
-            <span className="iot-gwdev__name">{d.name}</span>
-            <span className="iot-gwdev__status">
-              <i className={`iot-gwdev__dot${d.status === '在线' && !d.disabled ? ' is-on' : ''}`} />
-              {d.disabled ? '禁用' : d.status}
-            </span>
-            <a className="iot-gwdev__act" onClick={() => setConfirm(confirm === d.code ? null : d.code)}>{d.disabled ? '启用' : '禁用'}</a>
-            {confirm === d.code && (
-              <div className="iot-popconfirm">
-                <span>{d.disabled ? '确认启用？' : '确认禁用设备？'}</span>
-                <button onClick={() => setConfirm(null)}>取 消</button>
-                <button className="is-primary" onClick={() => { onToggleDevice(d.code, !d.disabled); setConfirm(null) }}>确 定</button>
-              </div>
-            )}
-          </div>
-        ))}
+        {list.map((d) => {
+          const action = d.disabled ? '启用' : gateway.status === '禁用' ? '删除' : '禁用'
+          return (
+            <div className="iot-gwdev" key={d.code}>
+              <Box size={12} className="iot-gwdev__icon" />
+              <span className="iot-gwdev__name">{d.name}</span>
+              <span className="iot-gwdev__status">
+                <i className={`iot-gwdev__dot${d.status === '在线' && !d.disabled ? ' is-on' : d.disabled ? ' is-off' : ''}`} />
+                {d.disabled ? '禁用' : d.status}
+              </span>
+              <a className="iot-gwdev__act" onClick={() => setConfirm(confirm === d.code ? null : d.code)}>{action}</a>
+              {confirm === d.code && (
+                <div className="iot-popconfirm">
+                  <span>{action === '启用' ? '确认启用？' : action === '删除' ? '确认删除？' : '确认禁用设备？'}</span>
+                  <button onClick={() => setConfirm(null)}>取 消</button>
+                  <button className="is-primary" onClick={() => {
+                    if (action === '删除') onRemoveDevice(d.code)
+                    else onToggleDevice(d.code, !d.disabled)
+                    setConfirm(null)
+                  }}>确 定</button>
+                </div>
+              )}
+            </div>
+          )
+        })}
       </div>
       {pages > 1 && (
         <div className="iot-gwcard__pager">
@@ -1081,8 +1132,8 @@ function GatewayDetail({ gateway, onBack }: { gateway: Gateway; onBack: () => vo
     deviceType: '网关子设备',
     access: '插件接入',
     network: '',
-    gatewayService: '安科瑞电表网关',
-    bindGateway: '1G01',
+    gatewayService: gateway.name,
+    bindGateway: gateway.code,
     created: '2024-09-12 11:57:57',
     lastOnline: '2026-04-30 09:32:21',
     park: '总部智慧园区-地下楼层-B1',
@@ -1111,7 +1162,7 @@ function GatewayDetail({ gateway, onBack }: { gateway: Gateway; onBack: () => vo
               <span className={`iot-tag ${status === '在线' ? 'iot-tag--green' : 'iot-tag--orange'}`}>{status}</span>
             </div>
             <span className="iot-gd__meta">
-              CODE: {gateway.name}
+              CODE: {gateway.code}
               <i className="iot-gd__dot" />
               产品：{info.product}
               <a onClick={() => setProductOpen(true)}><Eye size={13} /></a>

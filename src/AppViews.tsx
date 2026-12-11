@@ -13,6 +13,7 @@ import CarbonPage from './components/pages/CarbonPage'
 import { AttendanceModule, EnvironmentModule, VehicleModule, PdaPage } from './components/pages/SmartOfficePages'
 import { CockpitModule, WorkOrderModule } from './components/pages/SmartOperationsPages'
 import { DormModule, ChargingModule, MediaModule, ServiceSimpleModule } from './components/pages/SmartServicePages'
+import FaceRecognitionPage from './components/pages/FaceRecognitionPage'
 
 export default function AppViews() {
   const { view } = useUi()
@@ -61,6 +62,8 @@ export default function AppViews() {
       return <CockpitModule page={view.page} />
     case 'workorder':
       return <WorkOrderModule page={view.page} />
+    case 'face':
+      return <FaceRecognitionPage page={view.page} />
     default:
       return null
   }

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+﻿import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import {
   ChevronDown,
@@ -50,28 +50,28 @@ const appRoutes: Record<string, ViewState> = {
   c6: { name: 'serviceSimple', module: 'toilet' },
   c7: { name: 'charging', page: 'dashboard' },
   d1: { name: 'security', page: 'dashboard' },
-  d2: { name: 'security', page: 'dashboard' },
-  d3: { name: 'security', page: 'dashboard' },
-  d4: { name: 'security', page: 'dashboard' },
-  d5: { name: 'security', page: 'dashboard' },
-  d6: { name: 'security', page: 'dashboard' },
+  d2: { name: 'security', page: 'patrol' },
+  d3: { name: 'security', page: 'fire' },
+  d4: { name: 'security', page: 'emergencyEvent' },
+  d5: { name: 'security', page: 'rfid' },
+  d6: { name: 'security', page: 'personRecognition' },
   e1: { name: 'carbon', page: 'dashboard' },
-  e2: { name: 'carbon', page: 'dashboard' },
-  e3: { name: 'carbon', page: 'dashboard' },
-  e4: { name: 'carbon', page: 'dashboard' },
-  e5: { name: 'carbon', page: 'dashboard' },
-  e6: { name: 'carbon', page: 'dashboard' },
+  e2: { name: 'carbon', page: 'energy' },
+  e3: { name: 'carbon', page: 'env' },
+  e4: { name: 'carbon', page: 'monitor' },
+  e5: { name: 'carbon', page: 'lighting' },
+  e6: { name: 'carbon', page: 'facility' },
   f1: { name: 'entranceGuard' },
   f2: { name: 'smartPass', module: 'visitor', page: 'dashboard' },
   f3: { name: 'smartPass', module: 'parking', page: 'dashboard' },
   f4: { name: 'smartPass', module: 'elevator', page: 'dashboard' },
-  h1: { name: 'entranceGuard' },
-  h2: { name: 'entranceGuard' },
-  h3: { name: 'spaceManage', page: 'dashboard' },
-  h4: { name: 'entranceGuard' },
-  h5: { name: 'security', page: 'device' },
-  h6: { name: 'entranceGuard' },
-  h7: { name: 'smartPass', module: 'visitor', page: 'dashboard' },
+  h1: { name: 'face', page: 'overview' },
+  h2: { name: 'face', page: 'recordInternal' },
+  h3: { name: 'face', page: 'attendance' },
+  h4: { name: 'face', page: 'personInternal' },
+  h5: { name: 'face', page: 'deviceList' },
+  h6: { name: 'face', page: 'accessAuth' },
+  h7: { name: 'face', page: 'visitorList' },
   i1: { name: 'hardware', page: 'dashboard' },
   i2: { name: 'security', page: 'device' },
   i3: { name: 'hardware', page: 'dashboard' },
@@ -885,3 +885,4 @@ function AppGroupView({ group, onOpen }: { group: AppGroup; onOpen: (a: AppItem)
     </div>
   )
 }
+

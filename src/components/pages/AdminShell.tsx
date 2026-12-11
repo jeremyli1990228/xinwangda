@@ -86,7 +86,8 @@ export function AdminShell({
     else if (t === '数智安全') navigate({ name: 'security', page: 'dashboard' })
     else if (t === '绿色低碳') navigate({ name: 'carbon', page: 'dashboard' })
     else if (t === '智慧通行') navigate({ name: 'entranceGuard' })
-    else notify('人脸识别模块暂未在本原型范围内')
+    else if (t === '人脸识别') navigate({ name: 'face', page: 'overview' })
+    else notify('该模块暂未包含在本原型范围内')
   }
 
   return (

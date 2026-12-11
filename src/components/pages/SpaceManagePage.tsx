@@ -80,11 +80,11 @@ export default function SpaceManagePage({ page: init }: { page: string }) {
   const clock = useClock()
 
   const onMenu = (key: string) => {
-    if (key === 'space') setPage('dashboard')
+    if (key === 'space') navigate({ name: 'spaceManage', page: 'dashboard' })
     else if (key === 'attendance') navigate({ name: 'attendance', page: 'dashboard' })
     else if (key === 'env') navigate({ name: 'environment', page: 'dashboard' })
     else if (key === 'vehicle') navigate({ name: 'vehicle', page: 'dashboard' })
-    else if (key === 'cnTest') setPage('test')
+    else if (key === 'cnTest') navigate({ name: 'spaceManage', page: 'test' })
   }
 
   return (

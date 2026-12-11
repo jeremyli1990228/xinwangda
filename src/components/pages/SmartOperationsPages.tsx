@@ -27,6 +27,7 @@ const keyRoute: Record<string, ViewState> = {
   training: { name: 'cockpit', page: 'training/l' },
   logistics: { name: 'cockpit', page: 'logistics' },
   manage: { name: 'cockpit', page: 'manage' },
+  english: { name: 'hardware', page: 'english' },
   hr: { name: 'cockpit', page: 'hr' },
   audit: { name: 'cockpit', page: 'audit' },
   woType: { name: 'workorder', page: 'typeManagement' },
@@ -38,11 +39,10 @@ const keyRoute: Record<string, ViewState> = {
 }
 
 export function useOpsMenu() {
-  const { navigate, notify } = useUi()
+  const { navigate } = useUi()
   return (key: string) => {
     if (key === 'cockpit') navigate({ name: 'cockpit', page: 'training/l' })
     else if (key === 'workorder') navigate({ name: 'workorder', page: 'typeManagement' })
-    else if (key === 'english') notify('「测试英文」暂未开放')
     else if (keyRoute[key]) navigate(keyRoute[key])
   }
 }

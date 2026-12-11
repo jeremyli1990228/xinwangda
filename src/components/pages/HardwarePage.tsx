@@ -25,8 +25,16 @@ export default function HardwarePage({ page: init }: { page: string }) {
         <SystemList onBack={() => navigate({ name: 'hardware', page: 'dashboard' })} />
       ) : page === 'warning' ? (
         <WarningList onBack={() => navigate({ name: 'hardware', page: 'dashboard' })} />
-      ) : (
+      ) : page === 'msg' ? (
         <MsgList onBack={() => navigate({ name: 'hardware', page: 'dashboard' })} />
+      ) : (
+        <div className="adm-light">
+          <Crumb items={[{ label: '首页', onClick: closeView }, { label: page === 'english' ? '测试英文' : '物联中心' }]} />
+          <Card>
+            <div className="adm-toolbar"><b>{page === 'english' ? '测试英文' : '物联中心'}</b></div>
+            <EmptyArt text={page === 'english' ? '暂无数据' : '物联中心模块将于下一阶段复刻'} />
+          </Card>
+        </div>
       )}
     </AdminShell>
   )

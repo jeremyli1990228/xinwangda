@@ -32,16 +32,35 @@ import '../../styles/home17.css'
 type Selection = Record<string, string[]>
 
 const appRoutes: Record<string, ViewState> = {
+  s1: { name: 'security', page: 'dashboard' },
+  s2: { name: 'security', page: 'fire' },
+  s3: { name: 'security', page: 'patrol' },
+  s4: { name: 'security', page: 'emergencyEvent' },
+  s5: { name: 'face', page: 'overview' },
+  s6: { name: 'vehicle', page: 'dashboard' },
+  s7: { name: 'cockpit', page: 'logistics' },
+  s8: { name: 'carbon', page: 'dashboard' },
+  s9: { name: 'carbon', page: 'energy' },
+  s10: { name: 'carbon', page: 'monitor' },
+  s11: { name: 'carbon', page: 'monitor' },
+  s12: { name: 'carbon', page: 'energy' },
+  s13: { name: 'carbon', page: 'monitor' },
+  s14: { name: 'smartPass', module: 'elevator', page: 'dashboard' },
+  s15: { name: 'carbon', page: 'lighting' },
+  s16: { name: 'carbon', page: 'env' },
+  s17: { name: 'serviceSimple', module: 'conference' },
+  s18: { name: 'smartCanteen', page: 'dashboard' },
+  s19: { name: 'carbon', page: 'facility' },
   a1: { name: 'hardware', page: 'dashboard' },
   a2: { name: 'cockpit', page: 'training/l' },
-  a3: { name: 'hardware', page: 'dashboard' },
+  a3: { name: 'hardware', page: 'english' },
   a4: { name: 'workorder', page: 'typeManagement' },
   a5: { name: 'pda' },
   b1: { name: 'attendance', page: 'dashboard' },
   b2: { name: 'spaceManage', page: 'dashboard' },
   b3: { name: 'environment', page: 'dashboard' },
   b4: { name: 'vehicle', page: 'dashboard' },
-  b5: { name: 'spaceManage', page: 'dashboard' },
+  b5: { name: 'spaceManage', page: 'test' },
   c1: { name: 'smartCanteen', page: 'dashboard' },
   c2: { name: 'dorm', page: 'dashboard' },
   c3: { name: 'serviceSimple', module: 'conference' },
@@ -72,16 +91,16 @@ const appRoutes: Record<string, ViewState> = {
   h5: { name: 'face', page: 'deviceList' },
   h6: { name: 'face', page: 'accessAuth' },
   h7: { name: 'face', page: 'visitorList' },
-  i1: { name: 'hardware', page: 'dashboard' },
-  i2: { name: 'security', page: 'device' },
-  i3: { name: 'hardware', page: 'dashboard' },
-  i4: { name: 'hardware', page: 'dashboard' },
-  i5: { name: 'hardware', page: 'dashboard' },
-  i6: { name: 'hardware', page: 'dashboard' },
-  i7: { name: 'hardware', page: 'dashboard' },
-  i8: { name: 'hardware', page: 'dashboard' },
-  i9: { name: 'hardware', page: 'dashboard' },
-  i10: { name: 'hardware', page: 'dashboard' }
+  i1: { name: 'hardware', page: 'iot' },
+  i2: { name: 'hardware', page: 'iot' },
+  i3: { name: 'hardware', page: 'iot' },
+  i4: { name: 'hardware', page: 'iot' },
+  i5: { name: 'hardware', page: 'iot' },
+  i6: { name: 'hardware', page: 'iot' },
+  i7: { name: 'hardware', page: 'iot' },
+  i8: { name: 'hardware', page: 'iot' },
+  i9: { name: 'hardware', page: 'iot' },
+  i10: { name: 'hardware', page: 'iot' }
 }
 
 const buildSelection = (): Selection => {
@@ -342,7 +361,7 @@ export default function Home17() {
       return
     }
     if (key === 'meeting') {
-      navigate({ name: 'smartCanteen', page: 'dashboard' })
+      navigate({ name: 'serviceSimple', module: 'conference' })
       return
     }
     if (key === 'inspect') {
@@ -354,7 +373,7 @@ export default function Home17() {
       return
     }
     if (key === 'energy') {
-      navigate({ name: 'carbon', page: 'dashboard' })
+      navigate({ name: 'carbon', page: 'energy' })
       return
     }
     if (key === 'security') {

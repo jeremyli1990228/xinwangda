@@ -6,7 +6,7 @@ import { todoTabs } from '../../data/todos'
 
 export default function TodoListPage({ initialTab }: { initialTab: TodoTabId }) {
   const { todos } = useData()
-  const { navigate, closeView, notify } = useUi()
+  const { navigate, closeView } = useUi()
   const [tab, setTab] = useState<TodoTabId>(initialTab)
 
   const counts: Record<TodoTabId, number> = {
@@ -19,7 +19,7 @@ export default function TodoListPage({ initialTab }: { initialTab: TodoTabId }) 
 
   const open = (id: string, type: string) => {
     if (type === 'workorder') {
-      notify('工单待办详情暂未开放')
+      navigate({ name: 'workorder', page: 'handleWorkOrder' })
       return
     }
     navigate({ name: 'todoDetail', id })

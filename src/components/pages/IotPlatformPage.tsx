@@ -1019,15 +1019,21 @@ function GatewayCard({
     <section className="iot-gwcard">
       <div className="iot-gwcard__head">
         <span className="iot-gwcard__icon"><Server size={18} /></span>
-        <span className="iot-gwcard__name"><a onClick={onOpen}>{gateway.name}</a></span>
+        <span className="iot-gwcard__titles">
+          <em>{gateway.name}</em>
+          <a onClick={onOpen}>{gateway.name}</a>
+        </span>
         <span className={`iot-gwcard__status iot-tag ${gateway.status === '启用' ? 'iot-tag--green' : 'iot-tag--gray'}`}>{gateway.status}</span>
       </div>
       <div className="iot-gwcard__devices">
         {list.map((d) => (
           <div className="iot-gwdev" key={d.code}>
-            <span className={`iot-gwdev__dot${d.status === '在线' ? ' is-on' : ''}`} />
+            <Box size={12} className="iot-gwdev__icon" />
             <span className="iot-gwdev__name">{d.name}</span>
-            <span className="iot-gwdev__status">{d.disabled ? '已禁用' : d.status}</span>
+            <span className="iot-gwdev__status">
+              <i className={`iot-gwdev__dot${d.status === '在线' && !d.disabled ? ' is-on' : ''}`} />
+              {d.disabled ? '禁用' : d.status}
+            </span>
             <a className="iot-gwdev__act" onClick={() => setConfirm(confirm === d.code ? null : d.code)}>{d.disabled ? '启用' : '禁用'}</a>
             {confirm === d.code && (
               <div className="iot-popconfirm">
@@ -1142,6 +1148,7 @@ function GatewayDetail({ gateway, onBack }: { gateway: Gateway; onBack: () => vo
             </div>
 
             <div className="iot-gd__sectionhead"><h4 className="iot-subtitle">配置</h4><a onClick={() => setMqttOpen(true)}>编辑</a></div>
+            <p className="iot-gd__configtitle">MQTT认证配置</p>
             <div className="iot-gd__configrow">
               <IotInput disabled value="username" />
               <IotInput disabled value="password" />

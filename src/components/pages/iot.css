@@ -1674,6 +1674,23 @@ select.iot-input { padding-right: 6px; }
   background: #eef4ff;
   color: #1a6efb;
 }
+.iot-gwcard__titles {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  line-height: 1.2;
+}
+.iot-gwcard__titles em {
+  font-style: normal;
+  font-size: 11px;
+  color: #9aa7bf;
+}
+.iot-gwcard__titles a {
+  font-size: 13px;
+  font-weight: 600;
+  color: #1a6efb;
+  cursor: pointer;
+}
 .iot-gwcard__name {
   font-size: 13px;
   font-weight: 600;
@@ -1692,12 +1709,14 @@ select.iot-input { padding-right: 6px; }
   font-size: 12.5px;
   border-bottom: 1px dashed #f5f7fa;
 }
+.iot-gwdev__icon { flex: none; color: #7aa7e8; }
 .iot-gwdev__dot {
   width: 6px;
   height: 6px;
-  flex: none;
   border-radius: 50%;
   background: #f5a623;
+  display: inline-block;
+  margin-right: 5px;
 }
 .iot-gwdev__dot.is-on { background: #22b573; }
 .iot-gwdev__name {
@@ -1708,7 +1727,12 @@ select.iot-input { padding-right: 6px; }
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.iot-gwdev__status { color: #8a99af; font-size: 12px; }
+.iot-gwdev__status {
+  display: inline-flex;
+  align-items: center;
+  color: #8a99af;
+  font-size: 12px;
+}
 .iot-gwdev__act { color: #1a6efb; font-size: 12px; cursor: pointer; }
 .iot-popconfirm {
   position: absolute;
@@ -1820,6 +1844,11 @@ select.iot-input { padding-right: 6px; }
   grid-template-columns: 1fr 1fr;
   gap: 16px;
   margin-top: 10px;
+}
+.iot-gd__configtitle {
+  margin: 10px 0 0;
+  color: #5a6b82;
+  font-size: 12.5px;
 }
 .iot-gd__diag {
   margin-top: 14px;

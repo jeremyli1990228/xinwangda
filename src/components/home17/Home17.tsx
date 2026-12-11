@@ -91,16 +91,16 @@ const appRoutes: Record<string, ViewState> = {
   h5: { name: 'face', page: 'deviceList' },
   h6: { name: 'face', page: 'accessAuth' },
   h7: { name: 'face', page: 'visitorList' },
-  i1: { name: 'hardware', page: 'iot' },
-  i2: { name: 'hardware', page: 'iot' },
-  i3: { name: 'hardware', page: 'iot' },
-  i4: { name: 'hardware', page: 'iot' },
-  i5: { name: 'hardware', page: 'iot' },
-  i6: { name: 'hardware', page: 'iot' },
-  i7: { name: 'hardware', page: 'iot' },
-  i8: { name: 'hardware', page: 'iot' },
-  i9: { name: 'hardware', page: 'iot' },
-  i10: { name: 'hardware', page: 'iot' }
+  i1: { name: 'iot', page: 'workplace' },
+  i2: { name: 'iot', page: 'deviceInstance' },
+  i3: { name: 'iot', page: 'networkDashboard' },
+  i4: { name: 'iot', page: 'eventConfig' },
+  i5: { name: 'iot', page: 'dataChannel' },
+  i6: { name: 'iot', page: 'noticeConfig' },
+  i7: { name: 'iot', page: 'gatewayConfig' },
+  i8: { name: 'iot', page: 'logApi' },
+  i9: { name: 'iot', page: 'dataSource' },
+  i10: { name: 'iot', page: 'profile' }
 }
 
 const buildSelection = (): Selection => {

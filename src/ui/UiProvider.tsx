@@ -39,6 +39,7 @@ export type ViewState =
   | { name: 'cockpit'; page: string }
   | { name: 'workorder'; page: string }
   | { name: 'face'; page: string }
+  | { name: 'iot'; page: string }
 
 interface UiApi {
   notify: (msg: string) => void
@@ -73,6 +74,8 @@ function parseHash(h: string): ViewState | null {
   if (wo) return { name: 'workorder', page: wo[1] }
   const fc = h.match(/^#\/face\/([a-zA-Z]+)$/)
   if (fc) return { name: 'face', page: fc[1] }
+  const it = h.match(/^#\/iot\/([a-zA-Z]+)$/)
+  if (it) return { name: 'iot', page: it[1] }
   const m = h.match(/^#\/smartpass\/(visitor|parking|elevator)(?:\/([a-zA-Z]+))?$/)
   if (m) return { name: 'smartPass', module: m[1] as 'visitor' | 'parking' | 'elevator', page: m[2] || 'dashboard' }
   const hw = h.match(/^#\/hardware(?:\/([a-zA-Z]+))?$/)
@@ -147,6 +150,7 @@ export function UiProvider({ children }: { children: ReactNode }) {
     else if (next.name === 'cockpit') window.location.hash = `#/cockpit/${next.page}`
     else if (next.name === 'workorder') window.location.hash = `#/workorder/${next.page}`
     else if (next.name === 'face') window.location.hash = `#/face/${next.page}`
+    else if (next.name === 'iot') window.location.hash = `#/iot/${next.page}`
     else if (next.name === 'todoList') window.location.hash = `#/todo/${next.tab}`
     else if (next.name === 'todoDetail') window.location.hash = `#/todoDetail/${next.id}`
   }, [])

@@ -14,6 +14,7 @@ import { AttendanceModule, EnvironmentModule, VehicleModule, PdaPage } from './c
 import { CockpitModule, WorkOrderModule } from './components/pages/SmartOperationsPages'
 import { DormModule, ChargingModule, MediaModule, ServiceSimpleModule } from './components/pages/SmartServicePages'
 import FaceRecognitionPage from './components/pages/FaceRecognitionPage'
+import IotPlatformPage from './components/pages/IotPlatformPage'
 
 export default function AppViews() {
   const { view } = useUi()
@@ -64,6 +65,8 @@ export default function AppViews() {
       return <WorkOrderModule page={view.page} />
     case 'face':
       return <FaceRecognitionPage page={view.page} />
+    case 'iot':
+      return <IotPlatformPage page={view.page} />
     default:
       return null
   }

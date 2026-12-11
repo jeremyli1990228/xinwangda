@@ -1286,6 +1286,151 @@ select.iot-input { padding-right: 6px; }
 }
 .iot-typetabs button:hover { color: #1a6efb; }
 .iot-typetabs button.is-active { background: #1a6efb; color: #fff; }
+/* 网络组件 */
+.iot-typetabs--plain {
+  border-bottom: 0;
+  margin-bottom: 6px;
+  padding-bottom: 4px;
+  gap: 26px;
+  flex-wrap: wrap;
+}
+.iot-typetabs--plain button { height: 24px; padding: 0; }
+.iot-typetabs--plain button.is-active { background: transparent; color: #1a6efb; font-weight: 500; }
+.iot-netfilter { padding: 20px 20px 24px; }
+.iot-netfilter .iot-typetabs--plain { margin-bottom: 20px; }
+.iot-netbar { display: flex; align-items: center; gap: 10px; }
+.iot-netbar__label { margin-left: 38px; color: #5a6b82; font-size: 13px; }
+.iot-netbar__input { width: 170px; }
+.iot-netgrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+.iot-netcard {
+  position: relative;
+  background: #fff;
+  border-radius: 4px;
+  padding: 10px 12px 18px;
+  min-height: 196px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+.iot-netcard:hover { box-shadow: 0 4px 14px rgba(15, 28, 46, 0.1); }
+.iot-netcard__head { display: flex; align-items: flex-start; justify-content: space-between; }
+.iot-netcard__handle {
+  display: grid;
+  grid-template-columns: repeat(2, 3px);
+  gap: 3px;
+  padding: 3px 2px;
+  cursor: move;
+}
+.iot-netcard__handle i { width: 3px; height: 3px; border-radius: 1px; background: #c9d6e8; }
+.iot-netcard__status {
+  height: 20px;
+  line-height: 18px;
+  padding: 0 6px;
+  border-radius: 2px;
+  font-size: 11px;
+}
+.iot-netcard__status.is-on { color: #22b573; border: 1px solid #b7e8d2; }
+.iot-netcard__status.is-off { color: #f5222d; border: 1px solid #ffccc7; }
+.iot-netcard__body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 6px;
+}
+.iot-netcard__icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 10px;
+  background: #edf1fe;
+  display: grid;
+  grid-template-columns: repeat(2, 10px);
+  gap: 4px;
+  place-content: center;
+}
+.iot-netcard__icon i { width: 10px; height: 10px; border-radius: 3px; }
+.iot-netcard__icon i:nth-child(1) { background: #3f7cf4; }
+.iot-netcard__icon i:nth-child(2) { background: #8fb4f9; }
+.iot-netcard__icon i:nth-child(3) { background: #b7cffb; }
+.iot-netcard__icon i:nth-child(4) { background: #5b93f6; }
+.iot-netcard__name {
+  margin-top: 12px;
+  max-width: 100%;
+  font-size: 13px;
+  color: #333;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.iot-netcard__count { margin: 8px 0 10px; font-size: 14px; color: #333; }
+.iot-netcard__count a { color: #1a6efb; cursor: pointer; }
+.iot-netcard__protocol {
+  display: inline-block;
+  padding: 1px 8px;
+  border: 1px solid #b7d3ff;
+  border-radius: 2px;
+  color: #1a6efb;
+  font-size: 11px;
+}
+.iot-netmenu {
+  position: absolute;
+  left: -2px;
+  top: 38px;
+  z-index: 6;
+  width: 58px;
+  padding: 5px 0;
+  background: #fff;
+  border-radius: 3px;
+  box-shadow: 0 4px 16px rgba(15, 28, 46, 0.18);
+  display: none;
+}
+.iot-netcard:hover .iot-netmenu { display: block; }
+.iot-netmenu button {
+  display: block;
+  width: 100%;
+  height: 26px;
+  border: 0;
+  background: transparent;
+  color: #1a6efb;
+  font-size: 12px;
+  cursor: pointer;
+}
+.iot-netmenu button:hover { background: #f2f7ff; }
+.iot-netpop {
+  position: absolute;
+  left: 8px;
+  top: 40px;
+  z-index: 9;
+  width: 176px;
+  padding: 12px;
+  background: #fff;
+  border-radius: 4px;
+  box-shadow: 0 6px 20px rgba(15, 28, 46, 0.2);
+  font-size: 12.5px;
+  color: #333;
+}
+.iot-netpop p { margin: 0; }
+.iot-netpop__btns { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+.iot-netpop__btns button {
+  height: 24px;
+  padding: 0 10px;
+  border: 1px solid #e6ebf3;
+  border-radius: 3px;
+  background: #fff;
+  color: #5a6b82;
+  font-size: 12px;
+  cursor: pointer;
+}
+.iot-netpop__btns button.is-primary { border-color: #1a6efb; background: #1a6efb; color: #fff; }
+.iot-inline--fill .iot-input { flex: 1; }
+.iot-netpager { margin-top: 2px; }
+@media (max-width: 1280px) {
+  .iot-netgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+  .iot-netgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 .iot-dashrow {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

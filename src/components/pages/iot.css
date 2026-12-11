@@ -2283,3 +2283,8 @@ select.iot-input { padding-right: 6px; }
 .iot-radio-inline { display: inline-flex; align-items: center; gap: 4px; margin-right: 16px; }
 .iot-check-list--row { flex-direction: row; gap: 26px; flex-wrap: wrap; }
 .iot-player--video { min-height: 420px; }
+.iot-btn--text { border-color: transparent; background: transparent; color: #1a6efb; }
+.iot-btn--text:hover { background: #f2f7ff; }
+.iot-modal__tabline { display: flex; gap: 24px; border-bottom: 1px solid #f0f3f8; margin-bottom: 16px; }
+.iot-modal__tabline button { height: 34px; padding: 0 2px; border: 0; background: transparent; color: #5a6b82; font-size: 12.5px; cursor: pointer; border-bottom: 2px solid transparent; }
+.iot-modal__tabline button.is-active { color: #1a6efb; border-bottom-color: #1a6efb; }

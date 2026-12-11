@@ -4908,11 +4908,11 @@ function IotList({ page }: { page: string }) {
 }
 
 /* ========================================================= 规则实例 */
-type RuleInst = { uid: string; name: string; code: string; type: string; status: '已启用' | '已停止'; desc: string }
+type RuleInst = { uid: string; name: string; code: string; type: string; status: '已启动' | '已停止'; desc: string }
 
 const ruleInstSeed: RuleInst[] = [
-  { uid: 'ri1', name: '自定义任务', code: '1833391681852936193', type: '规则编排', status: '已启用', desc: '' },
-  { uid: 'ri2', name: '自定义定时任务', code: '1824286650097179358', type: '规则编排', status: '已停止', desc: '' },
+  { uid: 'ri1', name: '自定义任务', code: '1833391681852936193', type: '规则编排', status: '已启动', desc: '' },
+  { uid: 'ri2', name: '自定义定时任务', code: '1824286605007917058', type: '规则编排', status: '已停止', desc: '' },
   { uid: 'ri3', name: '森辉-计量设备注册', code: '1824277886362718210', type: '规则编排', status: '已停止', desc: '' }
 ]
 
@@ -4923,15 +4923,15 @@ function RuleInstancePage() {
   const [status, setStatus] = useState('')
   const [type, setType] = useState('')
   const [applied, setApplied] = useState({ name: '', status: '', type: '' })
-  const [collapsed, setCollapsed] = useState(false)
+  const [expanded, setExpanded] = useState(false)
   const [page, setPage] = useState(1)
-  const [detail, setDetail] = useState<RuleInst | null>(null)
-  const [confirm, setConfirm] = useState<null | { uid: string; action: '停止' | '启用' }>(null)
-  const [addOpen, setAddOpen] = useState(false)
-  const [form, setForm] = useState({ name: '', type: '规则编排', desc: '' })
+  const [logs, setLogs] = useState<RuleInst | null>(null)
+  const [logStart, setLogStart] = useState('')
+  const [logEnd, setLogEnd] = useState('')
+  const [confirm, setConfirm] = useState<null | { uid: string; action: '停止' | '启动' }>(null)
+  const [modal, setModal] = useState<null | { kind: 'add' | 'edit'; uid?: string }>(null)
+  const [form, setForm] = useState({ name: '', desc: '' })
   const size = 8
-
-  if (detail) return <RuleDetail rule={detail} onBack={() => setDetail(null)} />
 
   const filtered = rows.filter((r) =>
     (!applied.name || r.name.includes(applied.name)) &&
@@ -4941,36 +4941,44 @@ function RuleInstancePage() {
   const pages = Math.max(1, Math.ceil(filtered.length / size))
   const pageRows = filtered.slice((page - 1) * size, page * size)
 
+  const save = () => {
+    if (!form.name.trim()) { show('请输入名称'); return }
+    if (modal?.kind === 'edit' && modal.uid) {
+      setRows(rows.map((r) => (r.uid === modal.uid ? { ...r, name: form.name, desc: form.desc } : r)))
+    } else {
+      setRows([{ uid: 'ri' + Date.now(), name: form.name, code: String(Date.now()) + '000000', type: '规则编排', status: '已停止', desc: form.desc }, ...rows])
+      setPage(1)
+    }
+    setModal(null)
+    show('保存成功')
+  }
+
   return (
     <div className="iot-page">
       <div className="iot-card iot-filtercard">
-        {!collapsed && (
-          <div className="iot-toolbar">
-            <div className="iot-toolbar__left">
-              <span className="iot-filter-label">名称：</span>
-              <IotInput className="iot-input iot-input--sm" placeholder="请输入名称" value={name} onChange={(e) => setName(e.target.value)} />
-              <span className="iot-filter-label" style={{ marginLeft: 18 }}>状态：</span>
-              <IotSelect className="iot-input iot-input--sm iot-sel--180" options={['已启用', '已停止']} placeholder="请选择状态" value={status} onChange={(e) => setStatus(e.target.value)} />
-              <span className="iot-filter-label" style={{ marginLeft: 18 }}>规则类型：</span>
-              <IotSelect className="iot-input iot-input--sm iot-sel--180" options={['规则编排', '设备告警', '场景联动']} placeholder="请选择规则类型" value={type} onChange={(e) => setType(e.target.value)} />
-            </div>
-            <div className="iot-toolbar__right">
-              <button className="iot-btn iot-btn--primary" onClick={() => { setApplied({ name: name.trim(), status, type }); setPage(1) }}>查 询</button>
-              <button className="iot-btn" onClick={() => { setName(''); setStatus(''); setType(''); setApplied({ name: '', status: '', type: '' }); setPage(1) }}>重 置</button>
-              <button className="iot-btn" onClick={() => setCollapsed(true)}>收起⌃</button>
-            </div>
+        <div className="iot-toolbar">
+          <div className="iot-toolbar__left">
+            <span className="iot-filter-label">名称：</span>
+            <IotInput className="iot-input iot-input--sm" placeholder="请输入名称" value={name} onChange={(e) => setName(e.target.value)} />
+            <span className="iot-filter-label" style={{ marginLeft: 26 }}>状态：</span>
+            <IotSelect className="iot-input iot-input--sm iot-sel--180" options={['已启动', '已停止']} placeholder="请选择状态" value={status} onChange={(e) => setStatus(e.target.value)} />
+            {expanded && (
+              <>
+                <span className="iot-filter-label" style={{ marginLeft: 26 }}>规则类型：</span>
+                <IotSelect className="iot-input iot-input--sm iot-sel--180" options={['规则编排', '设备告警', '场景联动']} placeholder="请选择规则类型" value={type} onChange={(e) => setType(e.target.value)} />
+              </>
+            )}
           </div>
-        )}
-        {collapsed && (
-          <div className="iot-toolbar">
-            <div className="iot-toolbar__left"><span className="iot-muted">筛选条件已收起</span></div>
-            <div className="iot-toolbar__right"><button className="iot-btn" onClick={() => setCollapsed(false)}>展开⌄</button></div>
+          <div className="iot-toolbar__right">
+            <button className="iot-btn iot-btn--primary" onClick={() => { setApplied({ name: name.trim(), status, type }); setPage(1) }}>查 询</button>
+            <button className="iot-btn" onClick={() => { setName(''); setStatus(''); setType(''); setApplied({ name: '', status: '', type: '' }); setPage(1) }}>重 置</button>
+            <button className="iot-btn iot-btn--text" onClick={() => setExpanded(!expanded)}>{expanded ? '收起⌃' : '展开⌄'}</button>
           </div>
-        )}
+        </div>
       </div>
 
       <div className="iot-rulehead">
-        <button className="iot-btn iot-btn--primary" onClick={() => { setForm({ name: '', type: '规则编排', desc: '' }); setAddOpen(true) }}><Plus size={13} /> 新增</button>
+        <button className="iot-btn iot-btn--primary" onClick={() => { setForm({ name: '', desc: '' }); setModal({ kind: 'add' }) }}><Plus size={13} /> 新增</button>
       </div>
 
       <div className="iot-rulegrid">
@@ -4978,16 +4986,16 @@ function RuleInstancePage() {
           <section className="iot-rulecard" key={r.uid}>
             <div className="iot-rulecard__head">
               <span className="iot-netcard__handle"><i /><i /><i /><i /><i /><i /></span>
-              <span className={`iot-netcard__status ${r.status === '已启用' ? 'is-on' : 'is-off'}`}>{r.status}</span>
+              <span className={`iot-netcard__status ${r.status === '已启动' ? 'is-on' : 'is-off'}`}>{r.status}</span>
             </div>
             <div className="iot-rulecard__icon"><Sparkles size={22} /></div>
             <div className="iot-rulecard__name" title={r.name}>{r.name}</div>
             <div className="iot-rulecard__id">{r.code}</div>
             <span className="iot-rulecard__chip">规则类型:{r.type}</span>
             <div className="iot-netmenu">
-              <button onClick={() => setDetail(r)}>查看</button>
-              <button onClick={() => show('编辑规则实例')}>编辑</button>
-              <button onClick={() => setConfirm({ uid: r.uid, action: r.status === '已启用' ? '停止' : '启用' })}>{r.status === '已启用' ? '停止' : '启用'}</button>
+              <button onClick={() => setLogs(r)}>查看</button>
+              <button onClick={() => { setForm({ name: r.name, desc: r.desc }); setModal({ kind: 'edit', uid: r.uid }) }}>编辑</button>
+              <button onClick={() => setConfirm({ uid: r.uid, action: r.status === '已启动' ? '停止' : '启动' })}>{r.status === '已启动' ? '停止' : '启动'}</button>
             </div>
             {confirm?.uid === r.uid && (
               <div className="iot-netpop">
@@ -4995,7 +5003,7 @@ function RuleInstancePage() {
                 <div className="iot-netpop__btns">
                   <button onClick={() => setConfirm(null)}>取 消</button>
                   <button className="is-primary" onClick={() => {
-                    setRows(rows.map((x) => (x.uid === r.uid ? { ...x, status: confirm.action === '停止' ? '已停止' : '已启用' } : x)))
+                    setRows(rows.map((x) => (x.uid === r.uid ? { ...x, status: confirm.action === '停止' ? '已停止' : '已启动' } : x)))
                     setConfirm(null)
                     show('操作成功')
                   }}>确 定</button>
@@ -5017,73 +5025,41 @@ function RuleInstancePage() {
         <select defaultValue="8">{['8 条/页', '16 条/页', '24 条/页'].map((t) => <option key={t}>{t}</option>)}</select>
       </div>
 
-      <IotModal open={addOpen} title="新增规则实例" width={560} onClose={() => setAddOpen(false)}
+      <IotModal open={!!logs} title={`${logs?.name || ''}日志`} width={760} onClose={() => setLogs(null)}
         footer={<>
-          <button className="iot-btn" onClick={() => setAddOpen(false)}>取 消</button>
-          <button className="iot-btn iot-btn--primary" onClick={() => {
-            if (!form.name.trim()) { show('请输入名称'); return }
-            setRows([{ uid: 'ri' + Date.now(), name: form.name, code: String(Date.now()) + '0000', type: form.type, status: '已停止', desc: form.desc }, ...rows])
-            setAddOpen(false)
-            show('保存成功')
-          }}>保 存</button>
+          <button className="iot-btn" onClick={() => setLogs(null)}>取 消</button>
+          <button className="iot-btn iot-btn--primary" onClick={() => setLogs(null)}>确 定</button>
         </>}
       >
-        <div className="iot-form-grid">
+        <div className="iot-modal__tabline"><button className="is-active">运行日志</button></div>
+        <div className="iot-logbar">
+          <div className="iot-logbar__range">
+            <IotInput className="iot-input iot-input--sm iot-logbar__date" placeholder="开始时间" value={logStart} onChange={(e) => setLogStart(e.target.value)} />
+            <span className="iot-logbar__tilde">→</span>
+            <IotInput className="iot-input iot-input--sm iot-logbar__date" placeholder="结束时间" value={logEnd} onChange={(e) => setLogEnd(e.target.value)} />
+          </div>
+          <div className="iot-logbar__btns">
+            <button className="iot-btn iot-btn--primary" onClick={() => show('查询完成')}>查 询</button>
+            <button className="iot-btn" onClick={() => { setLogStart(''); setLogEnd('') }}>重 置</button>
+          </div>
+        </div>
+        <table className="iot-table">
+          <thead><tr><th>时间</th><th>节点</th><th>日志级别</th><th>内容</th><th style={{ width: 90 }}>操作</th></tr></thead>
+          <tbody><tr><td colSpan={5}><div className="iot-empty">暂无数据</div></td></tr></tbody>
+        </table>
+      </IotModal>
+
+      <IotModal open={!!modal} title={modal?.kind === 'edit' ? '编辑规则实例' : '新建规则实例'} width={560} onClose={() => setModal(null)}
+        footer={<>
+          <button className="iot-btn" onClick={() => setModal(null)}>取 消</button>
+          <button className="iot-btn iot-btn--primary" onClick={save}>确 定</button>
+        </>}
+      >
+        <div className="iot-form-grid iot-form-grid--single">
           <IotField label="名称" required><IotInput value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="请输入名称" /></IotField>
-          <IotField label="规则类型" required><IotSelect options={['规则编排', '设备告警', '场景联动']} value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })} /></IotField>
-          <IotField label="描述" wide><IotTextarea rows={3} value={form.desc} onChange={(e) => setForm({ ...form, desc: e.target.value })} /></IotField>
+          <IotField label="说明"><IotTextarea rows={4} value={form.desc} onChange={(e) => setForm({ ...form, desc: e.target.value })} /></IotField>
         </div>
       </IotModal>
-      <ToastBox msg={toast} />
-    </div>
-  )
-}
-
-function RuleDetail({ rule, onBack }: { rule: RuleInst; onBack: () => void }) {
-  const { toast, show } = useToast()
-  return (
-    <div className="iot-page">
-      <div className="iot-card">
-        <div className="iot-pd__head">
-          <button className="iot-iconbtn" onClick={onBack}><ArrowLeft size={16} /></button>
-          <div className="iot-pd__title">
-            <div>
-              <b>{rule.name}</b>
-              <span className={`iot-tag ${rule.status === '已启用' ? 'iot-tag--green' : 'iot-tag--red'}`}>{rule.status}</span>
-            </div>
-            <span className="iot-gd__meta">CODE: {rule.code}<i className="iot-gd__dot" />规则类型：{rule.type}</span>
-          </div>
-          <div className="iot-pd__actions">
-            <button className="iot-btn" onClick={() => show('保存成功')}>保 存</button>
-            <button className="iot-btn iot-btn--primary" onClick={() => show('发布成功')}>发 布</button>
-          </div>
-        </div>
-      </div>
-      <div className="iot-card">
-        <div className="iot-ruleflow">
-          <div className="iot-flowcol">
-            <b>触发</b>
-            <div className="iot-flownode is-trigger">设备事件<em>门禁设备离线</em></div>
-            <div className="iot-flownode is-trigger">定时任务<em>每天 08:00</em></div>
-          </div>
-          <div className="iot-flowarrow">→</div>
-          <div className="iot-flowcol">
-            <b>条件</b>
-            <div className="iot-flownode is-cond">全部满足<em>设备状态 = 离线</em><em>持续 5 分钟</em></div>
-          </div>
-          <div className="iot-flowarrow">→</div>
-          <div className="iot-flowcol">
-            <b>执行动作</b>
-            <div className="iot-flownode is-action">发送通知<em>通知模板：设备离线告警</em></div>
-            <div className="iot-flownode is-action">记录日志<em>写入事件日志</em></div>
-          </div>
-          <div className="iot-flowarrow">→</div>
-          <div className="iot-flowcol">
-            <b>结束</b>
-            <div className="iot-flownode is-end">完成</div>
-          </div>
-        </div>
-      </div>
       <ToastBox msg={toast} />
     </div>
   )

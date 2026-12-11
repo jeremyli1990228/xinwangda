@@ -1932,6 +1932,61 @@ select.iot-input { padding-right: 6px; }
   white-space: pre-line;
   min-height: 90px;
 }
+.iot-gd__copy {
+  display: inline-flex;
+  align-items: center;
+  color: #8a99af;
+  cursor: pointer;
+  margin-left: 2px;
+}
+.iot-gd__copy:hover { color: #1a6efb; }
+.iot-pd__modelwrap {
+  border: 1px solid #eef1f6;
+  border-radius: 4px;
+  padding: 0 14px 14px;
+}
+.iot-pd__modelwrap .iot-pd__modelbar {
+  background: transparent;
+  border-radius: 0;
+  padding: 6px 0 0;
+  border-bottom: 1px solid #f0f3f8;
+}
+.iot-pd__modelwrap .iot-pd__subtabs {
+  gap: 24px;
+}
+.iot-pd__modelwrap .iot-pd__subtabs button {
+  height: 38px;
+  padding: 0 2px;
+  border-radius: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: #5a6b82;
+}
+.iot-pd__modelwrap .iot-pd__subtabs button.is-active {
+  background: transparent;
+  color: #1a6efb;
+  font-weight: 600;
+  border-bottom-color: #1a6efb;
+}
+.iot-pd__modelwrap .iot-pd__modelhead {
+  margin: 14px 0 10px;
+}
+.iot-logbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.iot-logbar__label { color: #5a6b82; font-size: 12.5px; white-space: nowrap; }
+.iot-logbar__datelabel { margin-left: 14px; }
+.iot-logbar__select { width: 200px; }
+.iot-logbar__range { display: flex; align-items: center; gap: 8px; }
+.iot-logbar__date { width: 170px; }
+.iot-logbar__tilde { color: #8a99af; }
+.iot-logbar__btns { margin-left: auto; display: flex; gap: 8px; }
+.iot-logtable__content { color: #8a99af; }
+.iot-logpager { margin-top: 16px; }
+.iot-logpager__dots { color: #8a99af; letter-spacing: 1px; }
 @media (max-width: 1150px) {
   .iot-gwgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .iot-gd__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

@@ -31,7 +31,8 @@ import {
   Maximize,
   Volume2,
   Upload,
-  Eye
+  Eye,
+  Copy
 } from 'lucide-react'
 import { useUi } from '../../ui/UiProvider'
 import { IotCheckTree, IotDrawer, IotField, IotInput, IotModal, IotSelect, IotTabs, IotTextarea } from './iotWidgets'
@@ -923,7 +924,7 @@ function DeviceInstance() {
 
 /* ========================================================= 网关 */
 type GwDevice = { code: string; name: string; status: '在线' | '离线'; disabled: boolean }
-type Gateway = { id: string; code: string; name: string; status: '启用' | '禁用'; devices: GwDevice[] }
+type Gateway = { id: string; code: string; name: string; status: '启用' | '禁用'; product?: string; devices: GwDevice[] }
 
 const makeDevices = (names: string[], status: '在线' | '离线' = '离线'): GwDevice[] =>
   names.map((n) => ({ code: n, name: n, status, disabled: false }))
@@ -946,7 +947,7 @@ const gatewaySeed: Gateway[] = [
   { id: '1834078971017302027', code: '2G01', name: '2G01', status: '启用', devices: makeDevices(['3栋3F电表33AP1', '3栋3F电表33AL1', '3栋3F电表33XFKX2', '3栋4F电表4ZAP', '3栋4F电表34AP1', '3栋4F电表34AL1', ...Array.from({ length: 48 }, (_, i) => `2G01-设备${i + 1}`)]) },
   { id: '1834078971017302028', code: '2G05', name: '2G05', status: '启用', devices: makeDevices(['3栋5F电表5ZAP', '3栋7F电表7ZAP', '3栋6F电表6ZAP', '22P01-1', '22P02-1', '22P03-1', ...Array.from({ length: 150 }, (_, i) => `2G05-设备${i + 1}`)]) },
   { id: '1834078971017302029', code: '2G09', name: '2G09', status: '启用', devices: makeDevices(['24P01-1', '24P02-1', '24P03-1', '24P03-2', '24P03-3', '24P03-4', ...Array.from({ length: 12 }, (_, i) => `24P${String(4 + i).padStart(2, '0')}-1`)]) },
-  { id: '1834078971017302030', code: 'HWD-GATEWAY0001', name: '海威达01网关服务', status: '禁用', devices: makeDevices(['测试人脸设备234HWD', 'Test_HWD0509', '光明招商科技园C区5栋7楼-2勤'], '在线') },
+  { id: '1834078971017302030', code: 'HWD-GATEWAY0001', name: '海威达01网关服务', status: '禁用', product: '海威达-人脸识别-石龙仔网关', devices: makeDevices(['测试人脸设备234HWD', 'Test_HWD0509', '光明招商科技园C区5栋7楼-2勤'], '在线') },
   { id: '1834078971017302031', code: 'YTLF-GATEWAY0001', name: '云天励飞01网关服务', status: '禁用', devices: [
     ...makeDevices(['智慧园区14楼测试机', '云天14楼测试机2号'], '离线'),
     ...makeDevices(['云天14楼测试机3号'], '在线'),
@@ -957,6 +958,15 @@ const gatewaySeed: Gateway[] = [
   { id: '1834078971017302033', code: 'HIK-GATEWAY0001', name: '海康01网关服务', status: '禁用', devices: makeDevices(['山东-再生材料1号门禁'], '在线') },
   { id: '1834078971017302034', code: 'HANVON-GATEWAY0001', name: '汉王01网关服务', status: '禁用', devices: makeDevices(['11楼汉王测试设备'], '在线') }
 ]
+
+const LOG_TOTALS: Record<string, number> = { 属性上报: 133498, 功能调用: 3210, 事件上报: 866, 上下线: 142 }
+
+const gwLogBase = new Date('2026-01-09T17:09:58').getTime()
+const gwLogTime = (i: number) => {
+  const d = new Date(gwLogBase - i * 30000)
+  const p = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`
+}
 
 function GatewayPage() {
   const { toast, show } = useToast()
@@ -1128,7 +1138,7 @@ function GatewayDetail({ gateway, onBack }: { gateway: Gateway; onBack: () => vo
   const [tab, setTab] = useState('实例信息')
   const [editing, setEditing] = useState(false)
   const [info, setInfo] = useState({
-    product: '安科瑞子表',
+    product: gateway.product || '安科瑞子表',
     deviceType: '网关子设备',
     access: '插件接入',
     network: '',
@@ -1148,7 +1158,98 @@ function GatewayDetail({ gateway, onBack }: { gateway: Gateway; onBack: () => vo
   const [tag, setTag] = useState('')
   const [diagnosing, setDiagnosing] = useState(false)
 
-  const status = gateway.devices[0]?.status || '离线'
+  /* 物模型 */
+  const [modelTab, setModelTab] = useState('属性定义')
+  const [props, setProps] = useState<PropRow[]>([])
+  const [funcs, setFuncs] = useState<FuncRow[]>([])
+  const [events, setEvents] = useState<EventRow[]>([])
+  const [tags, setTags] = useState<TagRow[]>([])
+  const [jsonOpen, setJsonOpen] = useState(false)
+  const [importOpen, setImportOpen] = useState(false)
+  const [drawer, setDrawer] = useState<null | { kind: 'prop' | 'func' | 'event' | 'tag'; title: string; idx?: number }>(null)
+  const [propForm, setPropForm] = useState({ id: '', name: '', type: 'string', readonly: '否', desc: '' })
+  const [funcForm, setFuncForm] = useState({ id: '', name: '', async: '是', desc: '', inputs: [] as string[], outputs: [] as string[] })
+  const [eventForm, setEventForm] = useState({ id: '', name: '', level: '普通', type: 'string', desc: '' })
+  const [tagForm, setTagForm] = useState({ id: '', name: '', type: 'string', desc: '' })
+
+  /* 日志管理 */
+  const [logType, setLogType] = useState('属性上报')
+  const [logQuery, setLogQuery] = useState({ type: '属性上报', start: '', end: '' })
+  const [logStart, setLogStart] = useState('')
+  const [logEnd, setLogEnd] = useState('')
+  const [logPage, setLogPage] = useState(1)
+  const [logSize, setLogSize] = useState(10)
+  const [logJump, setLogJump] = useState('')
+  const [logItem, setLogItem] = useState<null | { type: string; time: string; content: string }>(null)
+
+  const status = gateway.status === '禁用' ? '离线' : gateway.devices.some((d) => d.status === '在线') ? '在线' : '离线'
+
+  const openDrawer = (kind: 'prop' | 'func' | 'event' | 'tag', idx?: number) => {
+    if (kind === 'prop') setPropForm(idx !== undefined ? { ...props[idx] } : { id: '', name: '', type: 'string', readonly: '否', desc: '' })
+    if (kind === 'func') {
+      const r = idx !== undefined ? funcs[idx] : { id: '', name: '', async: '是', desc: '', inputs: [], outputs: [] }
+      setFuncForm({ ...r, inputs: [...r.inputs], outputs: [...r.outputs] })
+    }
+    if (kind === 'event') setEventForm(idx !== undefined ? { ...events[idx] } : { id: '', name: '', level: '普通', type: 'string', desc: '' })
+    if (kind === 'tag') setTagForm(idx !== undefined ? { ...tags[idx] } : { id: '', name: '', type: 'string', desc: '' })
+    setDrawer({ kind, title: `${idx !== undefined ? '编辑' : '添加'}${kind === 'prop' ? '属性' : kind === 'func' ? '功能定义' : kind === 'event' ? '事件定义' : '标签定义'}`, idx })
+  }
+
+  const saveDrawer = () => {
+    if (!drawer) return
+    if (drawer.kind === 'prop') {
+      if (!propForm.id.trim() || !propForm.name.trim()) { show('属性标识和名称为必填项'); return }
+      const next = props.slice()
+      if (drawer.idx !== undefined) next[drawer.idx] = propForm
+      else next.push(propForm)
+      setProps(next)
+    } else if (drawer.kind === 'func') {
+      if (!funcForm.id.trim() || !funcForm.name.trim()) { show('功能标识和名称为必填项'); return }
+      const next = funcs.slice()
+      if (drawer.idx !== undefined) next[drawer.idx] = funcForm
+      else next.push(funcForm)
+      setFuncs(next)
+    } else if (drawer.kind === 'event') {
+      if (!eventForm.id.trim() || !eventForm.name.trim()) { show('事件标识和名称为必填项'); return }
+      const next = events.slice()
+      if (drawer.idx !== undefined) next[drawer.idx] = eventForm
+      else next.push(eventForm)
+      setEvents(next)
+    } else {
+      if (!tagForm.id.trim() || !tagForm.name.trim()) { show('标签标识和名称为必填项'); return }
+      const next = tags.slice()
+      if (drawer.idx !== undefined) next[drawer.idx] = tagForm
+      else next.push(tagForm)
+      setTags(next)
+    }
+    setDrawer(null)
+    show('保存成功')
+  }
+
+  const modelRows = modelTab === '属性定义' ? props : modelTab === '功能定义' ? funcs : modelTab === '事件定义' ? events : tags
+
+  const logTotal = LOG_TOTALS[logQuery.type] ?? 0
+  const logPages = Math.max(1, Math.ceil(logTotal / logSize))
+  const logRows = Array.from({ length: Math.max(0, Math.min(logSize, logTotal - (logPage - 1) * logSize)) }, (_, i) => {
+    const gi = (logPage - 1) * logSize + i
+    return { type: logQuery.type, time: gwLogTime(gi), content: '' }
+  })
+  const logPageBtns: (number | '...')[] = (() => {
+    const arr: (number | '...')[] = []
+    if (logPages <= 7) {
+      for (let i = 1; i <= logPages; i++) arr.push(i)
+    } else {
+      const start = Math.max(1, Math.min(logPage - 2, logPages - 4))
+      if (start > 1) arr.push(1, '...')
+      for (let i = start; i < start + 5 && i <= logPages; i++) arr.push(i)
+      if (start + 4 < logPages) arr.push('...', logPages)
+    }
+    return arr
+  })()
+  const goLogPage = (n: number) => {
+    setLogPage(Math.min(Math.max(1, n), logPages))
+    setLogJump('')
+  }
 
   return (
     <div className="iot-page">
@@ -1163,6 +1264,7 @@ function GatewayDetail({ gateway, onBack }: { gateway: Gateway; onBack: () => vo
             </div>
             <span className="iot-gd__meta">
               CODE: {gateway.code}
+              <a className="iot-gd__copy" title="复制CODE" onClick={() => { navigator.clipboard?.writeText(gateway.code); show('复制成功') }}><Copy size={12} /></a>
               <i className="iot-gd__dot" />
               产品：{info.product}
               <a onClick={() => setProductOpen(true)}><Eye size={13} /></a>
@@ -1225,11 +1327,21 @@ function GatewayDetail({ gateway, onBack }: { gateway: Gateway; onBack: () => vo
 
         {tab === '运行状态' && (
           <div className="iot-pd__panel">
+            <div className="iot-toolbar">
+              <div className="iot-toolbar__left">
+                <span className="iot-muted">设备运行状态实时数据</span>
+              </div>
+              <div className="iot-toolbar__right">
+                <button className="iot-btn" onClick={() => show('刷新成功')}><RefreshCw size={13} /> 刷新</button>
+              </div>
+            </div>
             <table className="iot-table">
               <thead><tr><th>属性</th><th>值</th><th>更新时间</th></tr></thead>
               <tbody>
                 <tr><td>设备状态</td><td><StatusTag value={status} /></td><td>2026-04-30 09:32:21</td></tr>
                 <tr><td>信号强度</td><td>-</td><td>2026-04-30 09:32:21</td></tr>
+                <tr><td>最后上线时间</td><td>2026-04-30 09:32:21</td><td>2026-04-30 09:32:21</td></tr>
+                <tr><td>网关服务</td><td>{info.gatewayService}</td><td>2026-04-30 09:32:21</td></tr>
               </tbody>
             </table>
           </div>
@@ -1237,13 +1349,55 @@ function GatewayDetail({ gateway, onBack }: { gateway: Gateway; onBack: () => vo
 
         {tab === '物模型' && (
           <div className="iot-pd__panel">
-            <table className="iot-table">
-              <thead><tr><th>属性标识</th><th>属性名称</th><th>数据类型</th><th>当前值</th></tr></thead>
-              <tbody>
-                <tr><td>voltage_a</td><td>A相电压</td><td>float</td><td>-</td></tr>
-                <tr><td>current_a</td><td>A相电流</td><td>float</td><td>-</td></tr>
-              </tbody>
-            </table>
+            <div className="iot-pd__modelwrap">
+              <div className="iot-pd__modelbar">
+                <div className="iot-pd__subtabs">
+                  {['属性定义', '功能定义', '事件定义', '标签定义'].map((t) => (
+                    <button key={t} className={modelTab === t ? 'is-active' : ''} onClick={() => setModelTab(t)}>{t}</button>
+                  ))}
+                </div>
+                <div className="iot-pd__modeltools">
+                  <button className="iot-btn" onClick={() => setImportOpen(true)}>快速导入</button>
+                  <button className="iot-btn" onClick={() => setJsonOpen(true)}>查看物模型</button>
+                </div>
+              </div>
+
+              <div className="iot-pd__modelhead">
+                <b>{modelTab}</b>
+                <button className="iot-btn iot-btn--primary" onClick={() => openDrawer(modelTab === '属性定义' ? 'prop' : modelTab === '功能定义' ? 'func' : modelTab === '事件定义' ? 'event' : 'tag')}><Plus size={13} /> 新增</button>
+              </div>
+
+              <table className="iot-table">
+                <thead>
+                  {modelTab === '属性定义' ? (
+                    <tr><th>属性标识</th><th>属性名称</th><th>数据类型</th><th>是否只读</th><th>说明</th><th style={{ width: 130 }}>操作</th></tr>
+                  ) : modelTab === '功能定义' ? (
+                    <tr><th>功能标识</th><th>功能名称</th><th>是否异步</th><th>说明</th><th style={{ width: 130 }}>操作</th></tr>
+                  ) : modelTab === '事件定义' ? (
+                    <tr><th>事件标识</th><th>事件名称</th><th>事件级别</th><th>数据类型</th><th>说明</th><th style={{ width: 130 }}>操作</th></tr>
+                  ) : (
+                    <tr><th>标签标识</th><th>标签名称</th><th>数据类型</th><th>说明</th><th style={{ width: 130 }}>操作</th></tr>
+                  )}
+                </thead>
+                <tbody>
+                  {modelRows.length === 0 ? (
+                    <tr><td colSpan={6}><div className="iot-empty">暂无数据</div></td></tr>
+                  ) : modelTab === '属性定义' ? props.map((r, i) => (
+                    <tr key={r.id + i}><td>{r.id}</td><td>{r.name}</td><td>{r.type}</td><td>{r.readonly}</td><td>{r.desc}</td>
+                      <td className="iot-ops"><a onClick={() => openDrawer('prop', i)}>编辑</a><a onClick={() => { setProps(props.filter((_, k) => k !== i)); show('删除成功') }}>删除</a></td></tr>
+                  )) : modelTab === '功能定义' ? funcs.map((r, i) => (
+                    <tr key={r.id + i}><td>{r.id}</td><td>{r.name}</td><td>{r.async}</td><td>{r.desc}</td>
+                      <td className="iot-ops"><a onClick={() => openDrawer('func', i)}>编辑</a><a onClick={() => { setFuncs(funcs.filter((_, k) => k !== i)); show('删除成功') }}>删除</a></td></tr>
+                  )) : modelTab === '事件定义' ? events.map((r, i) => (
+                    <tr key={r.id + i}><td>{r.id}</td><td>{r.name}</td><td>{r.level}</td><td>{r.type}</td><td>{r.desc}</td>
+                      <td className="iot-ops"><a onClick={() => openDrawer('event', i)}>编辑</a><a onClick={() => { setEvents(events.filter((_, k) => k !== i)); show('删除成功') }}>删除</a></td></tr>
+                  )) : tags.map((r, i) => (
+                    <tr key={r.id + i}><td>{r.id}</td><td>{r.name}</td><td>{r.type}</td><td>{r.desc}</td>
+                      <td className="iot-ops"><a onClick={() => openDrawer('tag', i)}>编辑</a><a onClick={() => { setTags(tags.filter((_, k) => k !== i)); show('删除成功') }}>删除</a></td></tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         )}
 
@@ -1260,13 +1414,52 @@ function GatewayDetail({ gateway, onBack }: { gateway: Gateway; onBack: () => vo
 
         {tab === '日志管理' && (
           <div className="iot-pd__panel">
-            <table className="iot-table">
-              <thead><tr><th>时间</th><th>类型</th><th>内容</th></tr></thead>
+            <div className="iot-logbar">
+              <span className="iot-logbar__label">日志类型：</span>
+              <IotSelect className="iot-input iot-input--sm iot-logbar__select" options={['属性上报', '功能调用', '事件上报', '上下线']} value={logType} onChange={(e) => setLogType(e.target.value)} />
+              <span className="iot-logbar__label iot-logbar__datelabel">日期：</span>
+              <div className="iot-logbar__range">
+                <IotInput className="iot-input iot-input--sm iot-logbar__date" placeholder="开始时间" value={logStart} onChange={(e) => setLogStart(e.target.value)} />
+                <span className="iot-logbar__tilde">-</span>
+                <IotInput className="iot-input iot-input--sm iot-logbar__date" placeholder="结束时间" value={logEnd} onChange={(e) => setLogEnd(e.target.value)} />
+              </div>
+              <div className="iot-logbar__btns">
+                <button className="iot-btn iot-btn--primary" onClick={() => { setLogQuery({ type: logType, start: logStart, end: logEnd }); setLogPage(1); setLogJump(''); show('查询完成') }}>查 询</button>
+                <button className="iot-btn" onClick={() => { setLogType('属性上报'); setLogStart(''); setLogEnd(''); setLogQuery({ type: '属性上报', start: '', end: '' }); setLogPage(1); setLogJump(''); show('已重置') }}>重 置</button>
+              </div>
+            </div>
+            <table className="iot-table iot-logtable">
+              <thead><tr><th style={{ width: 200 }}>类型</th><th style={{ width: 220 }}>时间</th><th>内容</th><th style={{ width: 100 }}>操作</th></tr></thead>
               <tbody>
-                <tr><td>2026-04-30 09:32:21</td><td>上线</td><td>设备上线成功</td></tr>
-                <tr><td>2026-04-29 18:20:03</td><td>离线</td><td>设备心跳超时</td></tr>
+                {logRows.length === 0 ? (
+                  <tr><td colSpan={4}><div className="iot-empty">暂无数据</div></td></tr>
+                ) : logRows.map((r, i) => (
+                  <tr key={i}>
+                    <td>{r.type}</td>
+                    <td>{r.time}</td>
+                    <td className="iot-logtable__content">{r.content}</td>
+                    <td className="iot-ops"><a onClick={() => setLogItem({ type: r.type, time: r.time, content: JSON.stringify({ gatewayCode: gateway.code, gatewayName: gateway.name, type: r.type, time: r.time, data: { voltage_a: 220.5, current_a: 1.28 } }, null, 2) })}>查看</a></td>
+                  </tr>
+                ))}
               </tbody>
             </table>
+            <div className="iot-gwpager iot-logpager">
+              <span>共 {logTotal} 条记录</span>
+              <span>第 {logPage}/{logPages}页</span>
+              <button disabled={logPage <= 1} onClick={() => goLogPage(logPage - 1)}>‹</button>
+              {logPageBtns.map((n, i) => n === '...' ? (
+                <span key={'d' + i} className="iot-logpager__dots">...</span>
+              ) : (
+                <button key={n} className={logPage === n ? 'is-active' : ''} onClick={() => goLogPage(n)}>{n}</button>
+              ))}
+              <button disabled={logPage >= logPages} onClick={() => goLogPage(logPage + 1)}>›</button>
+              <select value={logSize} onChange={(e) => { setLogSize(Number(e.target.value)); setLogPage(1) }}>
+                {[10, 20, 50, 100].map((n) => <option key={n} value={n}>{n} 条/页</option>)}
+              </select>
+              <span>跳至</span>
+              <input className="iot-gwpager__jump" value={logJump} onChange={(e) => setLogJump(e.target.value.replace(/\D/g, ''))} onKeyDown={(e) => { if (e.key === 'Enter' && logJump) goLogPage(Number(logJump)) }} />
+              <span>页</span>
+            </div>
           </div>
         )}
 
@@ -1320,6 +1513,104 @@ function GatewayDetail({ gateway, onBack }: { gateway: Gateway; onBack: () => vo
       >
         <p className="iot-confirm-text">功能：设备重启（是否异步：是）</p>
       </IotModal>
+
+      <IotModal open={jsonOpen} title="查看物模型" width={720} onClose={() => setJsonOpen(false)}
+        footer={<button className="iot-btn iot-btn--primary" onClick={() => setJsonOpen(false)}>关闭</button>}
+      >
+        <pre className="iot-code">{JSON.stringify({ properties: props, functions: funcs, events: events, tags: tags }, null, 2)}</pre>
+      </IotModal>
+
+      <IotModal open={importOpen} title="快速导入" width={560} onClose={() => setImportOpen(false)}
+        footer={<>
+          <button className="iot-btn" onClick={() => setImportOpen(false)}>关闭</button>
+          <button className="iot-btn iot-btn--primary" onClick={() => { setImportOpen(false); show('保存成功') }}>保存</button>
+        </>}
+      >
+        <div className="iot-uploadbox"><p>将文件拖到此处，或点击上传</p><span>支持 JSON 格式物模型文件</span></div>
+      </IotModal>
+
+      <IotModal open={!!logItem} title="日志详情" width={620} onClose={() => setLogItem(null)}
+        footer={<button className="iot-btn iot-btn--primary" onClick={() => setLogItem(null)}>关闭</button>}
+      >
+        <div className="iot-form-grid iot-form-grid--single">
+          <IotField label="日志类型"><IotInput disabled value={logItem?.type || ''} /></IotField>
+          <IotField label="时间"><IotInput disabled value={logItem?.time || ''} /></IotField>
+          <IotField label="内容"><IotTextarea rows={9} disabled value={logItem?.content || ''} /></IotField>
+        </div>
+      </IotModal>
+
+      <IotDrawer open={!!drawer} title={drawer?.title || ''} width={720} onClose={() => setDrawer(null)}
+        footer={<button className="iot-btn iot-btn--primary" onClick={saveDrawer}>保 存</button>}
+      >
+        {drawer?.kind === 'prop' && (
+          <div className="iot-form-grid iot-form-grid--single">
+            <IotField label="属性标识" required><IotInput value={propForm.id} onChange={(e) => setPropForm({ ...propForm, id: e.target.value })} placeholder="请输入属性标识" /></IotField>
+            <IotField label="属性名称" required><IotInput value={propForm.name} onChange={(e) => setPropForm({ ...propForm, name: e.target.value })} placeholder="请输入属性名称" /></IotField>
+            <IotField label="数据类型"><IotSelect options={['string', 'int', 'float', 'double', 'bool', 'enum']} value={propForm.type} onChange={(e) => setPropForm({ ...propForm, type: e.target.value })} /></IotField>
+            <IotField label="是否只读">
+              <div className="iot-radio-row">
+                {['是', '否'].map((v) => (
+                  <label key={v}><input type="radio" checked={propForm.readonly === v} onChange={() => setPropForm({ ...propForm, readonly: v })} />{v}</label>
+                ))}
+              </div>
+            </IotField>
+            <IotField label="说明"><IotTextarea rows={4} value={propForm.desc} onChange={(e) => setPropForm({ ...propForm, desc: e.target.value })} /></IotField>
+          </div>
+        )}
+        {drawer?.kind === 'func' && (
+          <div className="iot-form-grid iot-form-grid--single">
+            <IotField label="功能标识" required><IotInput value={funcForm.id} onChange={(e) => setFuncForm({ ...funcForm, id: e.target.value })} placeholder="请输入功能标识" /></IotField>
+            <IotField label="功能名称" required><IotInput value={funcForm.name} onChange={(e) => setFuncForm({ ...funcForm, name: e.target.value })} placeholder="请输入功能名称" /></IotField>
+            <IotField label="是否异步">
+              <div className="iot-radio-row">
+                {['是', '否'].map((v) => (
+                  <label key={v}><input type="radio" checked={funcForm.async === v} onChange={() => setFuncForm({ ...funcForm, async: v })} />{v}</label>
+                ))}
+              </div>
+            </IotField>
+            <IotField label="输入参数">
+              <div className="iot-params">
+                {funcForm.inputs.map((p, i) => (
+                  <div className="iot-params__row" key={i}><IotInput value={p} onChange={(e) => { const n = funcForm.inputs.slice(); n[i] = e.target.value; setFuncForm({ ...funcForm, inputs: n }) }} /><button className="iot-linkbtn" onClick={() => setFuncForm({ ...funcForm, inputs: funcForm.inputs.filter((_, k) => k !== i) })}>删除</button></div>
+                ))}
+                <button className="iot-btn" onClick={() => setFuncForm({ ...funcForm, inputs: [...funcForm.inputs, ''] })}><Plus size={12} /> 添加参数</button>
+              </div>
+            </IotField>
+            <IotField label="输出参数">
+              <div className="iot-params">
+                {funcForm.outputs.map((p, i) => (
+                  <div className="iot-params__row" key={i}><IotInput value={p} onChange={(e) => { const n = funcForm.outputs.slice(); n[i] = e.target.value; setFuncForm({ ...funcForm, outputs: n }) }} /><button className="iot-linkbtn" onClick={() => setFuncForm({ ...funcForm, outputs: funcForm.outputs.filter((_, k) => k !== i) })}>删除</button></div>
+                ))}
+                <button className="iot-btn" onClick={() => setFuncForm({ ...funcForm, outputs: [...funcForm.outputs, ''] })}><Plus size={12} /> 添加参数</button>
+              </div>
+            </IotField>
+            <IotField label="说明"><IotTextarea rows={3} value={funcForm.desc} onChange={(e) => setFuncForm({ ...funcForm, desc: e.target.value })} /></IotField>
+          </div>
+        )}
+        {drawer?.kind === 'event' && (
+          <div className="iot-form-grid iot-form-grid--single">
+            <IotField label="事件标识" required><IotInput value={eventForm.id} onChange={(e) => setEventForm({ ...eventForm, id: e.target.value })} placeholder="请输入事件标识" /></IotField>
+            <IotField label="事件名称" required><IotInput value={eventForm.name} onChange={(e) => setEventForm({ ...eventForm, name: e.target.value })} placeholder="请输入事件名称" /></IotField>
+            <IotField label="事件级别">
+              <div className="iot-radio-row">
+                {['普通', '警告', '紧急'].map((v) => (
+                  <label key={v}><input type="radio" checked={eventForm.level === v} onChange={() => setEventForm({ ...eventForm, level: v })} />{v}</label>
+                ))}
+              </div>
+            </IotField>
+            <IotField label="数据类型"><IotSelect options={['string', 'int', 'float', 'double', 'bool']} value={eventForm.type} onChange={(e) => setEventForm({ ...eventForm, type: e.target.value })} /></IotField>
+            <IotField label="说明"><IotTextarea rows={4} value={eventForm.desc} onChange={(e) => setEventForm({ ...eventForm, desc: e.target.value })} /></IotField>
+          </div>
+        )}
+        {drawer?.kind === 'tag' && (
+          <div className="iot-form-grid iot-form-grid--single">
+            <IotField label="标签标识" required><IotInput value={tagForm.id} onChange={(e) => setTagForm({ ...tagForm, id: e.target.value })} placeholder="请输入标签标识" /></IotField>
+            <IotField label="标签名称" required><IotInput value={tagForm.name} onChange={(e) => setTagForm({ ...tagForm, name: e.target.value })} placeholder="请输入标签名称" /></IotField>
+            <IotField label="数据类型"><IotSelect options={['string', 'int', 'float', 'bool']} value={tagForm.type} onChange={(e) => setTagForm({ ...tagForm, type: e.target.value })} /></IotField>
+            <IotField label="说明"><IotTextarea rows={4} value={tagForm.desc} onChange={(e) => setTagForm({ ...tagForm, desc: e.target.value })} /></IotField>
+          </div>
+        )}
+      </IotDrawer>
       <ToastBox msg={toast} />
     </div>
   )

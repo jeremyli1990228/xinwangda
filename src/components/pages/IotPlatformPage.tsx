@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from 'react'
+﻿import { useEffect, useState, type ReactNode } from 'react'
 import type { LucideIcon } from 'lucide-react'
 import {
   Home,
@@ -23,9 +23,17 @@ import {
   Layers,
   Video,
   Wifi,
-  Box
+  Box,
+  Search,
+  Plus,
+  Play,
+  Camera,
+  Maximize,
+  Volume2
 } from 'lucide-react'
 import { useUi } from '../../ui/UiProvider'
+import { IotCheckTree, IotField, IotInput, IotModal, IotSelect, IotTabs, IotTextarea } from './iotWidgets'
+import { iotListSpecs, type ListSpec } from './iotSpecs'
 import './iot.css'
 
 type IotChild = { key: string; label: string }
@@ -166,18 +174,38 @@ export default function IotPlatformPage({ page: init }: { page: string }) {
     <IotShell page={page} onGo={(key) => navigate({ name: 'iot', page: key })}>
       {page === 'workplace' ? (
         <IotHome />
+      ) : page === 'deviceGroup' ? (
+        <DeviceTree />
       ) : page === 'deviceInstance' ? (
         <DeviceInstance />
+      ) : page === 'deviceLocation' ? (
+        <DeviceLocation />
+      ) : page === 'deviceSpace' ? (
+        <DeviceSpace />
       ) : page === 'networkDashboard' ? (
         <NetworkDashboard />
+      ) : page === 'networkType' ? (
+        <NetworkTypePage />
       ) : page === 'gatewayLive' ? (
         <GatewayLive />
+      ) : page === 'eventConfig' ? (
+        <EventConfigPage />
+      ) : page === 'eventLog' ? (
+        <EventLogPage />
+      ) : page === 'dataCollector' ? (
+        <CollectorPage />
+      ) : page === 'noticeConfig' ? (
+        <NoticeConfigPage />
+      ) : page === 'noticeTemplate' ? (
+        <NoticeTemplatePage />
+      ) : page === 'authorityRole' ? (
+        <RolePage />
       ) : page === 'systemSecurity' ? (
         <SecurityForm />
       ) : page === 'profile' ? (
         <ProfileForm />
       ) : (
-        <IotList page={page} />
+        <IotList key={page} page={page} />
       )}
     </IotShell>
   )
@@ -191,18 +219,26 @@ function IotShell({
 }: {
   page: string
   onGo: (k: string) => void
-  children: React.ReactNode
+  children: ReactNode
 }) {
   const [open, setOpen] = useState<string>(parentOf[page] || '')
   const [collapsed, setCollapsed] = useState(false)
+  const [userOpen, setUserOpen] = useState(false)
+  const { navigate, notify } = useUi()
   useEffect(() => setOpen(parentOf[page] || ''), [page])
 
   return (
     <div className="iot">
       <header className="iot-head">
-        <div className="iot-head__brand">iot物联平台</div>
+        <div className="iot-head__brand" onClick={() => onGo('workplace')}>iot物联平台</div>
         <div className="iot-head__right">
-          <span className="iot-head__user">G250220202</span>
+          <button className="iot-head__user" onClick={() => setUserOpen(!userOpen)}>G250220202</button>
+          {userOpen && (
+            <ul className="iot-head__menu">
+              <li onClick={() => { setUserOpen(false); navigate({ name: 'iot', page: 'profile' }) }}>个人设置</li>
+              <li onClick={() => { setUserOpen(false); notify('已退出登录（演示）') }}>退出登录</li>
+            </ul>
+          )}
         </div>
       </header>
       <aside className={`iot-side${collapsed ? ' is-collapsed' : ''}`}>
@@ -249,13 +285,46 @@ function IotShell({
   )
 }
 
+/* ========================================================= 通用工具 */
+type Row = Record<string, string>
+
+const nowText = () => {
+  const d = new Date()
+  const p = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`
+}
+
+function StatusTag({ value }: { value: string }) {
+  if (!value) return <span>{value}</span>
+  const ok = ['在线', '启用', '已启用', '已启动', '运行中', '是', '成功', '已处理'].includes(value)
+  const warn = ['未处理', '离线', '失败'].includes(value)
+  const tone = ok ? 'green' : warn ? 'orange' : 'gray'
+  return <span className={`iot-tag iot-tag--${tone}`}>{value}</span>
+}
+
+function useToast() {
+  const [toast, setToast] = useState<string | null>(null)
+  const show = (msg: string) => {
+    setToast(msg)
+    window.setTimeout(() => setToast(null), 2400)
+  }
+  return { toast, show }
+}
+
+function ToastBox({ msg }: { msg: string | null }) {
+  if (!msg) return null
+  return <div className="iot-toast">{msg}</div>
+}
+
 /* ========================================================= 平台首页 */
 function IotHome() {
+  const [range, setRange] = useState('近7天')
+  const { notify } = useUi()
   const kpis = [
     { label: '今日设备告警数', value: '0', unit: '个', tone: 'blue', icon: Bell },
     { label: '告警处理率', value: '0.03', unit: '%', tone: 'orange', icon: RefreshCw },
-    { label: '今日数据量', value: '9683', unit: '条', tone: 'green', icon: Database },
-    { label: '数据存储总量', value: '24.15', unit: '万(条)', tone: 'purple', icon: HardDrive }
+    { label: '今日数据量', value: '1.04', unit: '万(条)', tone: 'green', icon: Database },
+    { label: '数据存储总量', value: '24.22', unit: '万(条)', tone: 'purple', icon: HardDrive }
   ]
   const products = [
     { name: '大华视频监控', count: 13343, pct: '49.19%', color: '#2f6df2' },
@@ -286,12 +355,12 @@ function IotHome() {
           <div className="iot-card__head">
             <b>设备消息</b>
             <div className="iot-seg">
-              <button>当天</button>
-              <button className="is-active">近7天</button>
-              <span className="iot-range">2026-12-04 00:00　→　2026-12-11 10:46</span>
+              <button className={range === '当天' ? 'is-active' : ''} onClick={() => setRange('当天')}>当天</button>
+              <button className={range === '近7天' ? 'is-active' : ''} onClick={() => setRange('近7天')}>近7天</button>
+              <span className="iot-range">{range === '当天' ? '2026-12-11 00:00　→　2026-12-11 11:32' : '2026-12-04 00:00　→　2026-12-11 11:32'}</span>
             </div>
           </div>
-          <DeviceChart />
+          <DeviceChart range={range} />
         </div>
         <div className="iot-card">
           <div className="iot-card__head"><b>设备在线率</b></div>
@@ -307,7 +376,7 @@ function IotHome() {
 
       <div className="iot-row iot-row--bottom">
         <div className="iot-card">
-          <div className="iot-card__head"><b>今日告警</b></div>
+          <div className="iot-card__head"><b>今日告警</b><button className="iot-linkbtn" onClick={() => notify('今日暂无告警')}>查看全部</button></div>
           <table className="iot-table">
             <thead><tr><th>排名</th><th>设备编码</th><th>告警事件名称</th><th>操作</th></tr></thead>
             <tbody>
@@ -334,7 +403,10 @@ function IotHome() {
   )
 }
 
-function DeviceChart() {
+function DeviceChart({ range = '近7天' }: { range?: string }) {
+  const x = range === '当天'
+    ? ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00', '24:00']
+    : ['12-04', '12-05', '12-06', '12-07', '12-08', '12-09', '12-10', '12-11']
   return (
     <div className="iot-chart">
       <div className="iot-chart__y">{['11,004', '10,000', '8,000', '6,000', '4,000', '2,000', '0'].map((t) => <span key={t}>{t}</span>)}</div>
@@ -350,77 +422,339 @@ function DeviceChart() {
           <path d="M0 198 L38 80 C60 46 78 34 110 30 L560 20 C590 20 600 24 612 40 L640 86 L660 150 L680 178 L720 190" fill="none" stroke="#2f6df2" strokeWidth="2" />
         </svg>
         <div className="iot-chart__x">
-          {['12-04 06:00', '12-05 06:00', '12-06 06:00', '12-07 06:00', '12-08 06:00', '12-09 06:00', '12-10 06:00', '12-11 06:00'].map((t) => <span key={t}>{t}</span>)}
+          {x.map((t) => <span key={t}>{t}</span>)}
         </div>
       </div>
     </div>
   )
 }
 
-/* ========================================================= 设备清单 */
-const deviceRows = [
-  ['1000027S1S05164', '3#GF-X23', '大华视频监控', '2026-11-30 08:32:00', '在线'],
-  ['1000027S1S05163', '3#GF-X29', '大华视频监控', '2026-11-30 08:32:00', '在线'],
-  ['1000027S1S05162', '3#GF-X28', '大华视频监控', '2026-11-30 08:32:00', '在线'],
-  ['1000027S1S05161', '3#GF-X15', '大华视频监控', '2026-11-30 08:32:00', '在线'],
-  ['1000027S1S05160', '3#GF-X24', '大华视频监控', '2026-11-30 08:32:00', '在线'],
-  ['1000027S1S05159', '3#GF-X27', '大华视频监控', '2026-11-30 08:32:00', '在线'],
-  ['1000027S1S05136', '3#GF-X19', '大华视频监控', '2026-11-30 08:32:00', '在线'],
-  ['1000027S1S05135', '3#3F-SP-10-AGV充', '大华视频监控', '2026-11-30 08:32:00', '在线'],
-  ['1000027S1S05134', '3#9-楼梯间JK01', '大华视频监控', '2026-11-30 08:32:00', '在线'],
-  ['1000027S1S05133', '3#9F-楼梯JK02', '大华视频监控', '2026-11-30 08:32:00', '在线']
+/* ========================================================= 设备分组 */
+const groupRows = [
+  ['海康智能门锁', '2125833703765688322'],
+  ['梯控摄像头', '2101919848253734914'],
+  ['动环摄像头', '2100134465786449921'],
+  ['海威达-总部园区食堂刷卡设备', '1813151856956805122'],
+  ['考勤-人脸识别设备', '1803625154639564801'],
+  ['门禁-人脸识别机', '1803625129477935106'],
+  ['园区出入口-人脸识别机', '1803625106421846017'],
+  ['海威达出入一卡通', '1803625047156330498'],
+  ['海威达宿舍门锁', '1803625015711633410']
 ]
 
+const groupDevices: Row[] = [
+  { 设备CODE: '1000027$1$0$164', 名称: '3#6F-X23', 产品名称: '大华视频监控', 状态: '在线' },
+  { 设备CODE: '1000027$1$0$163', 名称: '3#6F-X29', 产品名称: '大华视频监控', 状态: '在线' },
+  { 设备CODE: '1000027$1$0$162', 名称: '3#6F-X28', 产品名称: '大华视频监控', 状态: '在线' }
+]
+
+function DeviceTree() {
+  const { toast, show } = useToast()
+  const [groups, setGroups] = useState(groupRows)
+  const [active, setActive] = useState(0)
+  const [keyword, setKeyword] = useState('')
+  const [devKey, setDevKey] = useState('')
+  const [devices, setDevices] = useState<Row[]>(groupDevices)
+  const [modal, setModal] = useState<null | { kind: 'group' | 'confirm' | 'bind' | 'detail'; title: string; row?: Row; idx?: number; child?: boolean }>(null)
+  const [form, setForm] = useState({ name: '', desc: '' })
+  const [picked, setPicked] = useState<string[]>([])
+
+  const filtered = groups.filter((g) => !keyword || g[0].includes(keyword))
+  const act = groups[active] || groups[0]
+
+  const openGroup = (row?: string[], idx?: number, child = false) => {
+    setForm({ name: row ? row[0] : '', desc: '' })
+    setModal({ kind: 'group', title: child ? '新增子分组' : row ? '编辑设备分组' : '新建设备分组', idx, child })
+  }
+
+  const saveGroup = () => {
+    if (!form.name.trim()) { show('名称不能为空'); return }
+    if (modal?.idx !== undefined && !modal.child) {
+      const next = groups.slice()
+      next[modal.idx] = [form.name, next[modal.idx][1]]
+      setGroups(next)
+    } else {
+      setGroups([...groups, [form.name, String(Date.now())]])
+      setActive(groups.length)
+    }
+    setModal(null)
+    show('操作成功')
+  }
+
+  return (
+    <div className="iot-page">
+      <div className="iot-split">
+        <section className="iot-card iot-split__left">
+          <div className="iot-card__head"><b>分组</b></div>
+          <div className="iot-mini-filter">
+            <IotInput placeholder="请输入名称" value={keyword} onChange={(e) => setKeyword(e.target.value)} />
+            <button className="iot-iconbtn"><Search size={15} /></button>
+            <button className="iot-btn iot-btn--primary" onClick={() => openGroup()}><Plus size={13} /> 新增</button>
+          </div>
+          <table className="iot-table">
+            <thead><tr><th style={{ width: 56 }}>序号</th><th>名称</th><th style={{ width: 210 }}>操作</th></tr></thead>
+            <tbody>
+              {filtered.length === 0 ? (
+                <tr><td colSpan={3}><div className="iot-empty">暂无数据</div></td></tr>
+              ) : filtered.map((g) => (
+                <tr key={g[1]} className={act && act[1] === g[1] ? 'is-selected' : ''} onClick={() => setActive(groups.indexOf(g))}>
+                  <td>{groups.indexOf(g) + 1}</td>
+                  <td>{g[0]}</td>
+                  <td className="iot-ops">
+                    <a onClick={(e) => { e.stopPropagation(); openGroup(g, groups.indexOf(g)) }}>编辑</a>
+                    <a onClick={(e) => { e.stopPropagation(); openGroup(g, groups.indexOf(g), true) }}>新增子分组</a>
+                    <a onClick={(e) => { e.stopPropagation(); setModal({ kind: 'confirm', title: '确认删除分组？', idx: groups.indexOf(g) }) }}>删除</a>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+
+        <section className="iot-card iot-split__right">
+          <div className="iot-card__head">
+            <b>{act ? act[0] : '设备列表'}</b>
+            <div className="iot-card__tools">
+              <IotInput placeholder="请输入名称" value={devKey} onChange={(e) => setDevKey(e.target.value)} />
+              <button className="iot-iconbtn"><Search size={15} /></button>
+              <button className="iot-btn" onClick={() => setModal({ kind: 'confirm', title: '确认解绑？', row: { 名称: '全部设备' } })}>解绑全部</button>
+              <button className="iot-btn iot-btn--primary" onClick={() => { setPicked([]); setModal({ kind: 'bind', title: '绑定设备' }) }}>绑定设备</button>
+            </div>
+          </div>
+          <table className="iot-table">
+            <thead><tr><th>CODE</th><th>名称</th><th>产品名称</th><th>状态</th><th style={{ width: 150 }}>操作</th></tr></thead>
+            <tbody>
+              {devices.filter((d) => !devKey || d['名称'].includes(devKey)).length === 0 ? (
+                <tr><td colSpan={5}><div className="iot-empty">暂无数据</div></td></tr>
+              ) : devices.filter((d) => !devKey || d['名称'].includes(devKey)).map((d, i) => (
+                <tr key={d['设备CODE']}>
+                  <td>{d['设备CODE']}</td>
+                  <td>{d['名称']}</td>
+                  <td>{d['产品名称']}</td>
+                  <td><StatusTag value={d['状态']} /></td>
+                  <td className="iot-ops">
+                    <a onClick={() => setModal({ kind: 'detail', title: '设备详情', row: d })}>详情</a>
+                    <a onClick={() => {
+                      const next = devices.slice()
+                      next[i] = { ...d, 状态: d['状态'] === '在线' ? '禁用' : '在线' }
+                      setDevices(next)
+                      show(d['状态'] === '在线' ? '确认禁用？' : '确认启用？')
+                    }}>{d['状态'] === '在线' ? '禁用' : '启用'}</a>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      </div>
+
+      <IotModal
+        open={!!modal}
+        title={modal?.title || ''}
+        width={modal?.kind === 'bind' ? 640 : 480}
+        onClose={() => setModal(null)}
+        footer={
+          modal?.kind === 'confirm' ? (
+            <>
+              <button className="iot-btn" onClick={() => setModal(null)}>取消</button>
+              <button className="iot-btn iot-btn--primary" onClick={() => {
+                if (modal.idx !== undefined) setGroups(groups.filter((_, i) => i !== modal.idx))
+                else setDevices([])
+                setModal(null)
+                show(modal.idx !== undefined ? '删除成功!' : '解绑成功')
+              }}>确定</button>
+            </>
+          ) : (
+            <>
+              <button className="iot-btn" onClick={() => setModal(null)}>取消</button>
+              <button className="iot-btn iot-btn--primary" onClick={() => {
+                if (modal?.kind === 'group') saveGroup()
+                else if (modal?.kind === 'bind') {
+                  if (picked.length === 0) { show('未选择需要绑定的设备'); return }
+                  setModal(null)
+                  show('绑定成功')
+                } else setModal(null)
+              }}>{modal?.kind === 'bind' ? '确定' : '提交'}</button>
+            </>
+          )
+        }
+      >
+        {modal?.kind === 'group' && (
+          <div className="iot-form-grid">
+            <IotField label="名称" required><IotInput value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="请输入名称" /></IotField>
+            <IotField label="描述" wide><IotTextarea rows={3} value={form.desc} onChange={(e) => setForm({ ...form, desc: e.target.value })} placeholder="请输入描述" /></IotField>
+          </div>
+        )}
+        {modal?.kind === 'confirm' && <p className="iot-confirm-text">{modal.title}</p>}
+        {modal?.kind === 'bind' && (
+          <table className="iot-table">
+            <thead><tr><th style={{ width: 44 }} />
+              <th>设备CODE</th><th>设备名称</th><th>产品名称</th><th>状态</th></tr></thead>
+            <tbody>
+              {groupDevices.map((d) => (
+                <tr key={d['设备CODE']}>
+                  <td><input type="checkbox" checked={picked.includes(d['设备CODE'])} onChange={() => setPicked(picked.includes(d['设备CODE']) ? picked.filter((k) => k !== d['设备CODE']) : [...picked, d['设备CODE']])} /></td>
+                  <td>{d['设备CODE']}</td><td>{d['名称']}</td><td>{d['产品名称']}</td><td><StatusTag value={d['状态']} /></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+        {modal?.kind === 'detail' && modal.row && <DetailGrid row={modal.row} />}
+      </IotModal>
+      <ToastBox msg={toast} />
+    </div>
+  )
+}
+
+/* ========================================================= 设备清单 */
+const instanceRows: Row[] = [
+  ['1000027S1S05164', '3#GF-X23', '大华视频监控', '2026-11-30 08:32:00', '在线', ''],
+  ['1000027S1S05163', '3#GF-X29', '大华视频监控', '2026-11-30 08:32:00', '在线', ''],
+  ['1000027S1S05162', '3#GF-X28', '大华视频监控', '2026-11-30 08:32:00', '在线', ''],
+  ['1000027S1S05161', '3#GF-X15', '大华视频监控', '2026-11-30 08:32:00', '在线', ''],
+  ['1000027S1S05160', '3#GF-X24', '大华视频监控', '2026-11-30 08:32:00', '在线', ''],
+  ['1000027S1S05159', '3#GF-X27', '大华视频监控', '2026-11-30 08:32:00', '在线', ''],
+  ['1000027S1S05136', '3#GF-X19', '大华视频监控', '2026-11-30 08:32:00', '在线', ''],
+  ['1000027S1S05135', '3#3F-SP-10-AGV充', '大华视频监控', '2026-11-30 08:32:00', '在线', ''],
+  ['1000027S1S05134', '3#9-楼梯间JK01', '大华视频监控', '2026-11-30 08:32:00', '在线', ''],
+  ['1000027S1S05133', '3#9F-楼梯JK02', '大华视频监控', '2026-11-30 08:32:00', '在线', '']
+].map(([code, name, product, time, status, desc]) => ({ 设备CODE: code, 设备名称: name, 产品名称: product, 注册时间: time, 状态: status, 说明: desc }))
+
 function DeviceInstance() {
-  const kpis = [
-    { label: '全部设备', value: '2.71', unit: '万(个)', icon: Server, tone: 'blue' },
-    { label: '在线', value: '927', unit: '个', icon: Wifi, tone: 'green' },
-    { label: '离线', value: '2.55', unit: '万(个)', icon: Cloud, tone: 'orange' },
-    { label: '禁用', value: '1', unit: '个', icon: Box, tone: 'red' }
-  ]
+  const { toast, show } = useToast()
+  const [rows, setRows] = useState<Row[]>(instanceRows)
+  const [sel, setSel] = useState<string[]>([])
+  const [editIdx, setEditIdx] = useState(-1)
+  const [modal, setModal] = useState<null | { kind: 'form' | 'view' | 'confirm' | 'import'; title: string; idx?: number; batch?: string }>(null)
+  const [form, setForm] = useState({ code: '', name: '', product: '大华视频监控', desc: '' })
+  const [batchOpen, setBatchOpen] = useState(false)
+  const [downOpen, setDownOpen] = useState(false)
+
+  const openAdd = () => {
+    setEditIdx(-1)
+    setForm({ code: '', name: '', product: '大华视频监控', desc: '' })
+    setModal({ kind: 'form', title: '新增设备' })
+  }
+  const openEdit = (row: Row, idx: number) => {
+    setEditIdx(idx)
+    setForm({ code: row['设备CODE'], name: row['设备名称'], product: row['产品名称'], desc: row['说明'] || '' })
+    setModal({ kind: 'form', title: '编辑设备' })
+  }
+  const save = () => {
+    if (!form.code.trim() || !form.name.trim()) { show('请填写必填项'); return }
+    const next = rows.slice()
+    if (editIdx >= 0) next[editIdx] = { ...next[editIdx], 设备CODE: form.code, 设备名称: form.name, 产品名称: form.product, 说明: form.desc }
+    else next.unshift({ 设备CODE: form.code, 设备名称: form.name, 产品名称: form.product, 注册时间: nowText(), 状态: '在线', 说明: form.desc })
+    setRows(next)
+    setModal(null)
+    show('保存成功')
+  }
+  const batchAction = (label: string) => {
+    setBatchOpen(false)
+    if (sel.length === 0) { show('未勾选任何设备'); return }
+    setModal({ kind: 'confirm', title: label === '删除选中设备' ? '确定删除选中设备么' : label === '同步设备状态' ? '确定同步设备真实状态?' : `确定要改变所选设备的状态么`, batch: label })
+  }
+  const runBatch = () => {
+    const label = modal?.batch || ''
+    if (label === '删除选中设备') {
+      const dis = rows.filter((r) => sel.includes(r['设备CODE']) && r['状态'] === '禁用')
+      if (dis.length === 0) { show('未包含已禁用的设备，无法删除'); setModal(null); return }
+      setRows(rows.filter((r) => !sel.includes(r['设备CODE']) || r['状态'] !== '禁用'))
+    } else if (label === '启用选中设备') {
+      setRows(rows.map((r) => (sel.includes(r['设备CODE']) ? { ...r, 状态: '在线' } : r)))
+    } else if (label === '禁用选中设备') {
+      setRows(rows.map((r) => (sel.includes(r['设备CODE']) ? { ...r, 状态: '禁用' } : r)))
+    } else if (label === '同步设备状态') {
+      setRows(rows.map((r) => (sel.includes(r['设备CODE']) ? { ...r, 状态: '在线' } : r)))
+    }
+    setSel([])
+    setModal(null)
+    show('操作成功')
+  }
+
   return (
     <div className="iot-page">
       <div className="iot-card iot-devicebar">
         <div className="iot-devicebar__filter">
           <span>产品分类</span>
-          <select><option>选择产品</option></select>
+          <select><option>选择产品</option><option>大华视频监控</option><option>海威视-门禁产品</option></select>
         </div>
-        {kpis.map((k) => {
-          const Icon = k.icon
+        {[
+          ['全部设备', '2.71', '万(个)', 'blue', Server],
+          ['在线', '927', '个', 'green', Wifi],
+          ['离线', '2.55', '万(个)', 'orange', Cloud],
+          ['禁用', '1', '个', 'red', Box]
+        ].map(([label, val, unit, tone, Icon]) => {
+          const I = Icon as LucideIcon
           return (
-            <div className="iot-devicebar__item" key={k.label}>
-              <em className={`iot-kpi__icon iot-kpi__icon--${k.tone}`}><Icon size={18} /></em>
-              <div><span>{k.label}</span><b>{k.value}<i>{k.unit}</i></b></div>
+            <div className="iot-devicebar__item" key={label as string}>
+              <em className={`iot-kpi__icon iot-kpi__icon--${tone}`}><I size={18} /></em>
+              <div><span>{label as string}</span><b>{val as string}<i>{unit as string}</i></b></div>
             </div>
           )
         })}
-        <button className="iot-iconbtn"><RefreshCw size={16} /></button>
+        <button className="iot-iconbtn" onClick={() => show('刷新成功')}><RefreshCw size={16} /></button>
       </div>
 
       <div className="iot-card">
         <div className="iot-toolbar">
           <div className="iot-toolbar__left">
-            <select><option>设备编码</option><option>设备名称</option></select>
-            <input placeholder="" />
-            <button className="iot-btn iot-btn--primary">查 询</button>
-            <button className="iot-btn">重 置</button>
+            <select className="iot-input iot-input--sm"><option>设备编码</option><option>设备名称</option></select>
+            <input className="iot-input iot-input--sm" placeholder="" />
+            <button className="iot-btn iot-btn--primary" onClick={() => show('查询完成')}>查 询</button>
+            <button className="iot-btn" onClick={() => show('已重置')}>重 置</button>
           </div>
           <div className="iot-toolbar__right">
-            <button className="iot-btn iot-btn--primary">+ 新增</button>
-            <button className="iot-btn">其他批量操作 ▾</button>
-            <button className="iot-btn">下载模板</button>
-            <button className="iot-btn">导出设备</button>
-            <button className="iot-btn">导入设备</button>
+            <button className="iot-btn iot-btn--primary" onClick={openAdd}>+ 新增</button>
+            <div className="iot-drop">
+              <button className="iot-btn" onClick={() => setBatchOpen(!batchOpen)}>其他批量操作 ▾</button>
+              {batchOpen && (
+                <ul className="iot-drop__menu">
+                  {['改变状态', '启用选中设备', '禁用选中设备', '同步设备状态', '删除选中设备'].map((b) => (
+                    <li key={b} onClick={() => batchAction(b)}>{b}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+            <div className="iot-drop">
+              <button className="iot-btn" onClick={() => setDownOpen(!downOpen)}>下载 ▾</button>
+              {downOpen && (
+                <ul className="iot-drop__menu">
+                  <li onClick={() => { setDownOpen(false); show('设备导入模板.xlsx 下载中') }}>下载模板</li>
+                  <li onClick={() => { setDownOpen(false); show('导出设备.xlsx 生成中') }}>导出设备</li>
+                </ul>
+              )}
+            </div>
+            <button className="iot-btn" onClick={() => setModal({ kind: 'import', title: '导入设备' })}>导入设备</button>
           </div>
         </div>
         <table className="iot-table iot-table--device">
-          <thead><tr><th>设备CODE</th><th>设备名称</th><th>产品名称</th><th>注册时间</th><th>状态</th><th>说明</th><th>操作</th></tr></thead>
+          <thead>
+            <tr>
+              <th style={{ width: 42 }}><input type="checkbox" checked={sel.length === rows.length && rows.length > 0} onChange={() => setSel(sel.length === rows.length ? [] : rows.map((r) => r['设备CODE']))} /></th>
+              <th>设备CODE</th><th>设备名称</th><th>产品名称</th><th>注册时间</th><th>状态</th><th>说明</th><th>操作</th>
+            </tr>
+          </thead>
           <tbody>
-            {deviceRows.map((r) => (
-              <tr key={r[0]}>
-                <td>{r[0]}</td><td>{r[1]}</td><td>{r[2]}</td><td>{r[3]}</td>
-                <td><span className="iot-tag iot-tag--green">{r[4]}</span></td><td />
-                <td className="iot-ops"><a>查看</a><a>编辑</a><a>禁用</a></td>
+            {rows.map((r, i) => (
+              <tr key={r['设备CODE']}>
+                <td><input type="checkbox" checked={sel.includes(r['设备CODE'])} onChange={() => setSel(sel.includes(r['设备CODE']) ? sel.filter((k) => k !== r['设备CODE']) : [...sel, r['设备CODE']])} /></td>
+                <td>{r['设备CODE']}</td><td>{r['设备名称']}</td><td>{r['产品名称']}</td><td>{r['注册时间']}</td>
+                <td><StatusTag value={r['状态']} /></td><td>{r['说明']}</td>
+                <td className="iot-ops">
+                  <a onClick={() => setModal({ kind: 'view', title: '设备详情', idx: i })}>查看</a>
+                  <a onClick={() => openEdit(r, i)}>编辑</a>
+                  <a onClick={() => {
+                    const next = rows.slice()
+                    if (r['状态'] === '禁用') {
+                      next[i] = { ...r, 状态: '在线' }
+                      setRows(next)
+                      show('操作成功')
+                    } else setModal({ kind: 'confirm', title: '确认禁用设备？', idx: i, batch: '禁用' })
+                  }}>{r['状态'] === '禁用' ? '启用' : '禁用'}</a>
+                  <a onClick={() => setModal({ kind: 'confirm', title: '确认删除？', idx: i, batch: '删除' })}>删除</a>
+                </td>
               </tr>
             ))}
           </tbody>
@@ -436,22 +770,252 @@ function DeviceInstance() {
           <select><option>10 条/页</option></select>
         </div>
       </div>
+
+      <IotModal
+        open={!!modal}
+        title={modal?.title || ''}
+        width={modal?.kind === 'form' ? 560 : 480}
+        onClose={() => setModal(null)}
+        footer={
+          modal?.kind === 'view' ? (
+            <button className="iot-btn iot-btn--primary" onClick={() => setModal(null)}>关闭</button>
+          ) : modal?.kind === 'import' ? (
+            <>
+              <button className="iot-btn" onClick={() => setModal(null)}>取消</button>
+              <button className="iot-btn iot-btn--primary" onClick={() => { setModal(null); show('数据导入成功!') }}>确定</button>
+            </>
+          ) : (
+            <>
+              <button className="iot-btn" onClick={() => setModal(null)}>取消</button>
+              <button className="iot-btn iot-btn--primary" onClick={() => {
+                if (modal?.kind === 'form') save()
+                else if (modal?.batch === '删除') {
+                  setRows(rows.filter((_, k) => k !== modal.idx))
+                  setModal(null)
+                  show('操作成功')
+                } else if (modal?.batch === '禁用') {
+                  const next = rows.slice()
+                  if (modal.idx !== undefined) next[modal.idx] = { ...next[modal.idx], 状态: '禁用' }
+                  setRows(next)
+                  setModal(null)
+                  show('操作成功')
+                } else if (modal?.batch) runBatch()
+                else setModal(null)
+              }}>确定</button>
+            </>
+          )
+        }
+      >
+        {modal?.kind === 'form' && (
+          <div className="iot-form-grid">
+            <IotField label="设备CODE" required><IotInput value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} placeholder="请输入设备CODE" /></IotField>
+            <IotField label="设备名称" required><IotInput value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="请输入设备名称" /></IotField>
+            <IotField label="产品名称"><IotSelect options={['大华视频监控', '海威视-门禁产品', '森森水表']} value={form.product} onChange={(e) => setForm({ ...form, product: e.target.value })} /></IotField>
+            <IotField label="说明" wide><IotTextarea rows={3} value={form.desc} onChange={(e) => setForm({ ...form, desc: e.target.value })} /></IotField>
+          </div>
+        )}
+        {modal?.kind === 'view' && modal.idx !== undefined && <DetailGrid row={rows[modal.idx]} />}
+        {modal?.kind === 'confirm' && (
+          <>
+            <p className="iot-confirm-text">{modal.title}</p>
+            {modal.batch === '删除' && <p className="iot-confirm-sub">删除后设备将无法恢复</p>}
+          </>
+        )}
+        {modal?.kind === 'import' && (
+          <div className="iot-uploadbox">
+            <p>将文件拖到此处，或点击上传</p>
+            <span>支持 .xlsx 格式，单次最多 1000 条</span>
+          </div>
+        )}
+      </IotModal>
+      <ToastBox msg={toast} />
+    </div>
+  )
+}
+
+/* ========================================================= 地理位置 */
+function DeviceLocation() {
+  const { toast, show } = useToast()
+  const [rows, setRows] = useState<Row[]>(groupDevices.map((d) => ({ ...d })))
+  const [modal, setModal] = useState<null | { kind: 'map' | 'detail' | 'confirm'; title: string; idx?: number }>(null)
+  const [layers, setLayers] = useState<string[]>(['区域面(bg)', '线/道路(road)', '标注(point)'])
+
+  return (
+    <div className="iot-page">
+      <div className="iot-maplayout">
+        <section className="iot-map">
+          <img src={new URL('../../assets/map-campus-clean.jpg', import.meta.url).href} alt="园区地图" />
+          <div className="iot-map__toolbar">
+            <button className="iot-btn" onClick={() => setModal({ kind: 'map', title: '地图显示要素' })}>地图要素</button>
+          </div>
+          <div className="iot-map__panel">
+            <b>信息面板</b>
+            <p>园区道路 12 条　建筑物 8 栋</p>
+            <p>已定位设备 3 个</p>
+          </div>
+        </section>
+        <section className="iot-card iot-map__list">
+          <div className="iot-card__head"><b>设备列表</b></div>
+          <div className="iot-toolbar iot-toolbar--stack">
+            <div className="iot-toolbar__left">
+              <select className="iot-input iot-input--sm"><option>产品名称</option></select>
+              <input className="iot-input iot-input--sm" placeholder="设备名称" />
+              <input className="iot-input iot-input--sm" placeholder="设备code" />
+              <button className="iot-btn iot-btn--primary" onClick={() => show('查询完成')}>查询</button>
+              <button className="iot-btn" onClick={() => show('已重置')}>重置</button>
+            </div>
+          </div>
+          <table className="iot-table">
+            <thead><tr><th>设备CODE</th><th>名称</th><th>操作</th></tr></thead>
+            <tbody>
+              {rows.map((r, i) => (
+                <tr key={r['设备CODE']}>
+                  <td>{r['设备CODE']}</td>
+                  <td>{r['名称']}</td>
+                  <td className="iot-ops">
+                    <a onClick={() => setModal({ kind: 'detail', title: '设备信息', idx: i })}>详情</a>
+                    <a onClick={() => setModal({ kind: 'confirm', title: r['状态'] === '在线' ? '确认禁用？' : '确认启用？', idx: i })}>{r['状态'] === '在线' ? '禁用' : '启用'}</a>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      </div>
+
+      <IotModal open={!!modal} title={modal?.title || ''} width={modal?.kind === 'map' ? 420 : 520} onClose={() => setModal(null)}
+        footer={
+          <>
+            <button className="iot-btn" onClick={() => setModal(null)}>取消</button>
+            <button className="iot-btn iot-btn--primary" onClick={() => {
+              if (modal?.kind === 'confirm' && modal.idx !== undefined) {
+                const next = rows.slice()
+                next[modal.idx] = { ...next[modal.idx], 状态: next[modal.idx]['状态'] === '在线' ? '禁用' : '在线' }
+                setRows(next)
+                show('操作成功')
+              } else if (modal?.kind === 'map') show('地图要素已更新')
+              else show('操作成功')
+              setModal(null)
+            }}>确定</button>
+          </>
+        }
+      >
+        {modal?.kind === 'map' && (
+          <div className="iot-check-list">
+            {['区域面(bg)', '线/道路(road)', '标注(point)', '建筑物(building)'].map((l) => (
+              <label key={l}>
+                <input type="checkbox" checked={layers.includes(l)} onChange={() => setLayers(layers.includes(l) ? layers.filter((k) => k !== l) : [...layers, l])} />
+                {l}
+              </label>
+            ))}
+          </div>
+        )}
+        {modal?.kind === 'confirm' && <p className="iot-confirm-text">{modal.title}</p>}
+        {modal?.kind === 'detail' && modal.idx !== undefined && <DetailGrid row={rows[modal.idx]} />}
+      </IotModal>
+      <ToastBox msg={toast} />
+    </div>
+  )
+}
+
+/* ========================================================= 空间信息 */
+const spaceRows: Row[] = [
+  { 设备CODE: '1000027$1$0$164', 设备名称: '3#6F-X23', 空间信息: 'A栋6层', 打点状态: '已打点' },
+  { 设备CODE: '1000027$1$0$163', 设备名称: '3#6F-X29', 空间信息: 'A栋6层', 打点状态: '未打点' },
+  { 设备CODE: '1000027$1$0$162', 设备名称: '3#6F-X28', 空间信息: 'B栋1层', 打点状态: '已打点' }
+]
+
+function DeviceSpace() {
+  const { toast, show } = useToast()
+  const [rows, setRows] = useState<Row[]>(spaceRows)
+  const [detail, setDetail] = useState<Row | null>(null)
+
+  return (
+    <div className="iot-page">
+      <div className="iot-card">
+        <div className="iot-toolbar">
+          <div className="iot-toolbar__left">
+            <IotInput className="iot-input iot-input--sm" placeholder="设备CODE" />
+            <button className="iot-btn iot-btn--primary">查询</button>
+            <button className="iot-btn">重置</button>
+          </div>
+        </div>
+        <table className="iot-table">
+          <thead><tr><th>设备CODE</th><th>设备名称</th><th>空间信息</th><th>打点状态</th><th style={{ width: 170 }}>操作</th></tr></thead>
+          <tbody>
+            {rows.map((r, i) => (
+              <tr key={r['设备CODE']}>
+                <td>{r['设备CODE']}</td><td>{r['设备名称']}</td><td>{r['空间信息']}</td>
+                <td><StatusTag value={r['打点状态']} /></td>
+                <td className="iot-ops">
+                  <a onClick={() => setDetail(r)}>详情</a>
+                  <a onClick={() => {
+                    const next = rows.slice()
+                    next[i] = { ...r, 打点状态: r['打点状态'] === '已打点' ? '未打点' : '已打点' }
+                    setRows(next)
+                    show(r['打点状态'] === '已打点' ? '已移除打点' : '打点成功')
+                  }}>{r['打点状态'] === '已打点' ? '移除' : '打点'}</a>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <IotModal open={!!detail} title="设备详情" width={680} onClose={() => setDetail(null)}
+        footer={<button className="iot-btn iot-btn--primary" onClick={() => setDetail(null)}>关闭</button>}
+      >
+        {detail && (
+          <>
+            <h4 className="iot-subtitle">基本信息</h4>
+            <div className="iot-detail-grid">
+              {[
+                ['设备名称', detail['设备名称']], ['设备状态', '在线'], ['设备编码', detail['设备CODE']],
+                ['产品名称', '大华视频监控'], ['设备类型', '直连设备'], ['网关服务', 'MQTT服务'],
+                ['创建时间', '2025-11-20 09:12:00'], ['最后上线时间', '2026-12-11 11:30:00'],
+                ['所属园区', '总部智慧园区'], ['设备位置', 'A栋6层'], ['运行状态', '正常']
+              ].map(([k, v]) => (
+                <div key={k}><span>{k}</span><b>{v}</b></div>
+              ))}
+            </div>
+            <h4 className="iot-subtitle">空间信息</h4>
+            <div className="iot-detail-grid">
+              <div><span>空间信息</span><b>{detail['空间信息']}</b></div>
+              <div><span>打点状态</span><b>{detail['打点状态']}</b></div>
+            </div>
+            <h4 className="iot-subtitle">关联设备列表</h4>
+            <table className="iot-table">
+              <thead><tr><th>设备CODE</th><th>设备名称</th><th>状态</th></tr></thead>
+              <tbody><tr><td>{detail['设备CODE']}</td><td>{detail['设备名称']}</td><td><StatusTag value="在线" /></td></tr></tbody>
+            </table>
+          </>
+        )}
+      </IotModal>
+      <ToastBox msg={toast} />
     </div>
   )
 }
 
 /* ========================================================= 运维大盘 */
 function NetworkDashboard() {
-  const cards = [
-    { label: '网关服务', value: '6', unit: '个', icon: Server, tone: 'blue' },
-    { label: '在线服务', value: '5', unit: '个', icon: Wifi, tone: 'green' },
-    { label: '接入设备', value: '27128', unit: '个', icon: Cpu, tone: 'orange' },
-    { label: '今日消息', value: '9683', unit: '条', icon: Layers, tone: 'purple' }
+  const [tab, setTab] = useState('近7日高频事件分析')
+  const [detail, setDetail] = useState<string[] | null>(null)
+  const { toast } = useToast()
+  const events = [
+    ['设备离线', '128', '一般事件等级'],
+    ['烟感告警', '86', '一般事件等级'],
+    ['门禁异常', '42', '一般事件等级'],
+    ['电压波动', '16', 'test']
   ]
   return (
     <div className="iot-page">
       <div className="iot-kpis">
-        {cards.map((k) => {
+        {[
+          { label: '网关服务', value: '6', unit: '个', icon: Server, tone: 'blue' },
+          { label: '在线服务', value: '5', unit: '个', icon: Wifi, tone: 'green' },
+          { label: '接入设备', value: '27128', unit: '个', icon: Cpu, tone: 'orange' },
+          { label: '今日消息', value: '9683', unit: '条', icon: Layers, tone: 'purple' }
+        ].map((k) => {
           const Icon = k.icon
           return (
             <div className="iot-kpi" key={k.label}>
@@ -475,450 +1039,1622 @@ function NetworkDashboard() {
           </ul>
         </div>
       </div>
+      <div className="iot-card">
+        <div className="iot-card__head">
+          <b>近7日高频事件分析</b>
+          <div className="iot-seg">
+            <button className={tab === '近7日高频事件分析' ? 'is-active' : ''} onClick={() => setTab('近7日高频事件分析')}>高频事件</button>
+            <button className={tab === '设备活跃度分析' ? 'is-active' : ''} onClick={() => setTab('设备活跃度分析')}>设备活跃度</button>
+          </div>
+        </div>
+        {tab === '近7日高频事件分析' ? (
+          <table className="iot-table">
+            <thead><tr><th>事件名称</th><th>发生次数</th><th>事件等级</th><th style={{ width: 110 }}>操作</th></tr></thead>
+            <tbody>
+              {events.map((e) => (
+                <tr key={e[0]}>
+                  <td>{e[0]}</td><td>{e[1]}</td><td>{e[2]}</td>
+                  <td className="iot-ops"><a onClick={() => setDetail(e)}>查看</a></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ) : (
+          <div className="iot-empty">设备活跃度分析图表加载中</div>
+        )}
+      </div>
+      <IotModal open={!!detail} title="事件详情" width={520} onClose={() => setDetail(null)}
+        footer={<button className="iot-btn iot-btn--primary" onClick={() => setDetail(null)}>关闭</button>}
+      >
+        {detail && (
+          <div className="iot-detail-grid">
+            <div><span>事件名称</span><b>{detail[0]}</b></div>
+            <div><span>发生次数</span><b>{detail[1]}</b></div>
+            <div><span>事件等级</span><b>{detail[2]}</b></div>
+            <div><span>统计周期</span><b>近 7 日</b></div>
+          </div>
+        )}
+      </IotModal>
+      <ToastBox msg={toast} />
+    </div>
+  )
+}
+function NetworkTypePage() {
+  const { toast, show } = useToast()
+  const [rows, setRows] = useState<Row[]>(() => iotListSpecs.networkType.rows.map((r) => Object.fromEntries(iotListSpecs.networkType.columns.map((c, i) => [c, r[i] || '']))))
+  const [modal, setModal] = useState<null | { kind: 'form' | 'debug' | 'confirm' | 'view'; title: string; idx?: number; op?: string }>(null)
+  const [form, setForm] = useState({ name: '', type: 'MQTT服务', cluster: '共享配置', desc: '' })
+  const [debugTab, setDebugTab] = useState('订阅消息')
+  const [debugText, setDebugText] = useState('')
+  const [debugResp, setDebugResp] = useState('')
+
+  const save = () => {
+    if (!form.name.trim()) { show('请输入组件名称'); return }
+    const next = rows.slice()
+    const row: Row = { 配置名称: form.name, 网关服务数量: '0', 状态: '未启用', 创建时间: nowText() }
+    if (modal?.idx !== undefined) next[modal.idx] = { ...next[modal.idx], 配置名称: form.name }
+    else next.push(row)
+    setRows(next)
+    setModal(null)
+    show('保存成功')
+  }
+
+  return (
+    <div className="iot-page">
+      <div className="iot-card iot-filtercard">
+        <div className="iot-toolbar">
+          <div className="iot-toolbar__left">
+            <IotInput className="iot-input iot-input--sm" placeholder="配置名称" />
+            <button className="iot-btn iot-btn--primary" onClick={() => show('查询完成')}>查询</button>
+            <button className="iot-btn" onClick={() => show('已重置')}>重置</button>
+          </div>
+          <div className="iot-toolbar__right">
+            <button className="iot-btn iot-btn--primary" onClick={() => { setForm({ name: '', type: 'MQTT服务', cluster: '共享配置', desc: '' }); setModal({ kind: 'form', title: '新增组件' }) }}>+ 新增</button>
+          </div>
+        </div>
+      </div>
+
+      <div className="iot-card">
+        <div className="iot-card__head"><b>组件管理</b></div>
+        <table className="iot-table">
+          <thead><tr><th>配置名称</th><th>网关服务数量</th><th>状态</th><th>创建时间</th><th style={{ width: 200 }}>操作</th></tr></thead>
+          <tbody>
+            {rows.map((r, i) => (
+              <tr key={r['配置名称'] + i}>
+                <td>{r['配置名称']}</td><td>{r['网关服务数量']}</td>
+                <td><StatusTag value={r['状态']} /></td><td>{r['创建时间']}</td>
+                <td className="iot-ops">
+                  <a onClick={() => { setForm({ name: r['配置名称'], type: r['配置名称'], cluster: '共享配置', desc: '' }); setModal({ kind: 'form', title: '编辑组件', idx: i }) }}>编辑</a>
+                  <a onClick={() => { setDebugText(''); setDebugResp(''); setDebugTab('订阅消息'); setModal({ kind: 'debug', title: '组件调试', idx: i }) }}>调试</a>
+                  <a onClick={() => {
+                    const next = rows.slice()
+                    next[i] = { ...r, 状态: r['状态'] === '未启用' ? '启用' : '未启用' }
+                    setRows(next)
+                    show(r['状态'] === '未启用' ? '启动成功' : '操作成功')
+                  }}>{r['状态'] === '未启用' ? '启动' : '停止'}</a>
+                  <a onClick={() => setModal({ kind: 'confirm', title: '确定删除此组件吗？', idx: i })}>删除</a>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <IotModal open={!!modal} title={modal?.title || ''} width={modal?.kind === 'debug' ? 640 : 520} onClose={() => setModal(null)}
+        footer={
+          modal?.kind === 'confirm' ? (
+            <>
+              <button className="iot-btn" onClick={() => setModal(null)}>取消</button>
+              <button className="iot-btn iot-btn--primary" onClick={() => { if (modal.idx !== undefined) setRows(rows.filter((_, i) => i !== modal.idx)); setModal(null); show('删除成功') }}>确定</button>
+            </>
+          ) : modal?.kind === 'debug' ? (
+            <>
+              <button className="iot-btn" onClick={() => setModal(null)}>关闭</button>
+              <button className="iot-btn iot-btn--primary" onClick={() => { setDebugResp('{"code":200,"message":"success"}'); show('调试成功') }}>发送</button>
+            </>
+          ) : (
+            <>
+              <button className="iot-btn" onClick={() => setModal(null)}>取消</button>
+              <button className="iot-btn iot-btn--primary" onClick={save}>确定</button>
+            </>
+          )
+        }
+      >
+        {modal?.kind === 'form' && (
+          <div className="iot-form-grid">
+            <IotField label="组件名称" required><IotInput value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="请输入组件名称" /></IotField>
+            <IotField label="组件类型" required><IotSelect options={['MQTT服务', 'TCP服务', 'HTTP服务', 'CoAP服务', 'WebSocket服务', 'UDP服务']} value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })} /></IotField>
+            <IotField label="集群"><IotSelect options={['共享配置', '独立配置']} value={form.cluster} onChange={(e) => setForm({ ...form, cluster: e.target.value })} /></IotField>
+            <IotField label="描述" wide><IotTextarea rows={3} value={form.desc} onChange={(e) => setForm({ ...form, desc: e.target.value })} /></IotField>
+          </div>
+        )}
+        {modal?.kind === 'confirm' && <p className="iot-confirm-text">{modal.title}</p>}
+        {modal?.kind === 'debug' && (
+          <>
+            <IotTabs tabs={['订阅消息', '推送消息', '调试日志']} active={debugTab} onChange={setDebugTab} />
+            {debugTab === '订阅消息' && (
+              <div className="iot-form-grid">
+                <IotField label="订阅Topic" wide><IotInput defaultValue="/device/+/event" /></IotField>
+                <IotField label="数据类型"><IotSelect options={['二进制', '字符串', '16进制']} /></IotField>
+                <IotField label="开始订阅"><button className="iot-btn" onClick={() => show('开始订阅')}>开始订阅</button></IotField>
+              </div>
+            )}
+            {debugTab === '推送消息' && (
+              <div className="iot-form-grid">
+                <IotField label="推送Topic" wide><IotInput defaultValue="/device/1/command" /></IotField>
+                <IotField label="推送数据" wide><IotTextarea rows={3} value={debugText} onChange={(e) => setDebugText(e.target.value)} /></IotField>
+              </div>
+            )}
+            {debugTab === '调试日志' && <pre className="iot-code">{debugResp || '暂无调试日志'}</pre>}
+          </>
+        )}
+      </IotModal>
+      <ToastBox msg={toast} />
     </div>
   )
 }
 
 /* ========================================================= 实时预览 */
 function GatewayLive() {
+  const { toast, show } = useToast()
+  const [split, setSplit] = useState(4)
+  const [playing, setPlaying] = useState<number | null>(null)
+  const channels = ['西门岗亭', 'A栋大堂', 'B栋电梯厅', '食堂入口', '停车场出口', '宿舍区门口']
+  const count = split === 1 ? 1 : split === 4 ? 4 : split === 9 ? 9 : 16
+
   return (
     <div className="iot-page">
       <div className="iot-card">
-        <div className="iot-card__head"><b>实时预览</b><span className="iot-muted">共 6 路视频</span></div>
-        <div className="iot-videos">
-          {Array.from({ length: 6 }, (_, i) => (
-            <div className="iot-video" key={i}>
+        <div className="iot-card__head">
+          <b>实时预览</b>
+          <div className="iot-seg">
+            {[1, 4, 9, 16].map((n) => (
+              <button key={n} className={split === n ? 'is-active' : ''} onClick={() => setSplit(n)}>{n === 1 ? '单屏' : `${n}分屏`}</button>
+            ))}
+            <button onClick={() => show('已进入全屏')}>全屏</button>
+          </div>
+        </div>
+        <div className={`iot-videos iot-videos--${split}`}>
+          {Array.from({ length: count }, (_, i) => (
+            <div className="iot-video" key={i} onClick={() => { setPlaying(i); show('正在请求实时预览...') }}>
               <Video size={26} />
-              <span>通道 {i + 1}</span>
+              <span>{channels[i % channels.length]}</span>
+              <em>{i < 6 ? '在线' : '离线'}</em>
             </div>
           ))}
         </div>
       </div>
+
+      <IotModal open={playing !== null} title={playing !== null ? `实时预览 - ${channels[playing % channels.length]}` : ''} width={760} onClose={() => setPlaying(null)}
+        footer={
+          <>
+            <button className="iot-btn" onClick={() => setPlaying(null)}>关闭</button>
+            <button className="iot-btn" onClick={() => show('抓图成功')}>抓图</button>
+            <button className="iot-btn" onClick={() => show('开始录像')}>录像</button>
+            <button className="iot-btn iot-btn--primary" onClick={() => show('对讲已开启')}>对讲</button>
+          </>
+        }
+      >
+        <div className="iot-player">
+          <Video size={40} />
+          <p>实时视频加载中...</p>
+          <div className="iot-player__bar">
+            <button onClick={() => show('播放')}><Play size={14} /></button>
+            <button onClick={() => show('抓图成功')}><Camera size={14} /></button>
+            <button onClick={() => show('声音已开启')}><Volume2 size={14} /></button>
+            <button onClick={() => show('已全屏')}><Maximize size={14} /></button>
+          </div>
+        </div>
+      </IotModal>
+      <ToastBox msg={toast} />
+    </div>
+  )
+}
+
+/* ========================================================= 事件配置 */
+type Trigger = { device: string; kind: string; prop: string; op: string; value: string }
+type Action = { kind: string; target: string }
+
+function EventConfigPage() {
+  const spec = iotListSpecs.eventConfig
+  const { toast, show } = useToast()
+  const [rows, setRows] = useState<Row[]>(() => spec.rows.map((r) => Object.fromEntries(spec.columns.map((c, i) => [c, r[i] || '']))))
+  const [keyword, setKeyword] = useState('')
+  const [modal, setModal] = useState<null | { kind: 'form' | 'view' | 'confirm' | 'execute'; title: string; idx?: number; op?: string }>(null)
+  const [form, setForm] = useState({ name: '', level: '一般事件等级', type: '一般事件类型', desc: '', trigger: '设备触发', cron: '', debounce: '关闭', time: '', unit: '分钟' })
+  const [triggers, setTriggers] = useState<Trigger[]>([{ device: '', kind: '属性', prop: '', op: '等于(=)', value: '' }])
+  const [actions, setActions] = useState<Action[]>([{ kind: '消息通知', target: '邮件通知' }])
+  const [failActions, setFailActions] = useState<Action[]>([])
+
+  const openAdd = () => {
+    setForm({ name: '', level: '一般事件等级', type: '一般事件类型', desc: '', trigger: '设备触发', cron: '', debounce: '关闭', time: '', unit: '分钟' })
+    setTriggers([{ device: '', kind: '属性', prop: '', op: '等于(=)', value: '' }])
+    setActions([{ kind: '消息通知', target: '邮件通知' }])
+    setFailActions([])
+    setModal({ kind: 'form', title: '新增事件配置' })
+  }
+  const save = () => {
+    if (!form.name.trim()) { show('事件名称不能为空'); return }
+    const next = rows.slice()
+    const row: Row = { 事件名称: form.name, 事件等级: form.level, 事件类型: form.type, 触发类型: form.trigger, 事件状态: '已启动', 创建时间: nowText() }
+    if (modal?.idx !== undefined) next[modal.idx] = { ...next[modal.idx], ...row }
+    else next.unshift(row)
+    setRows(next)
+    setModal(null)
+    show('保存成功')
+  }
+
+  return (
+    <div className="iot-page">
+      <div className="iot-card iot-filtercard">
+        <div className="iot-toolbar">
+          <div className="iot-toolbar__left">
+            <IotInput className="iot-input iot-input--sm" placeholder="事件名称" value={keyword} onChange={(e) => setKeyword(e.target.value)} />
+            <IotSelect className="iot-input iot-input--sm" options={['一般事件等级', 'test']} placeholder="事件等级" />
+            <IotSelect className="iot-input iot-input--sm" options={['一般事件类型', 'shijian_skg']} placeholder="事件类型" />
+            <button className="iot-btn iot-btn--primary" onClick={() => show('查询完成')}>查 询</button>
+            <button className="iot-btn" onClick={() => setKeyword('')}>重 置</button>
+          </div>
+        </div>
+      </div>
+      <div className="iot-card">
+        <div className="iot-toolbar">
+          <div className="iot-toolbar__left">
+            <button className="iot-btn iot-btn--primary" onClick={openAdd}>+ 新增</button>
+          </div>
+        </div>
+        <table className="iot-table">
+          <thead><tr>{spec.columns.map((c) => <th key={c}>{c}</th>)}<th>操作</th></tr></thead>
+          <tbody>
+            {rows.filter((r) => !keyword || r['事件名称'].includes(keyword)).map((r, i) => (
+              <tr key={r['事件名称'] + i}>
+                {spec.columns.map((c) => (
+                  <td key={c}>
+                    {c === '事件状态' ? <span className={`iot-tag ${r[c] === '已启动' ? 'iot-tag--green' : 'iot-tag--gray'}`}>{r[c]}</span> : r[c]}
+                  </td>
+                ))}
+                <td className="iot-ops">
+                  <a onClick={() => setModal({ kind: 'view', title: '查看事件配置', idx: i })}>查看</a>
+                  <a onClick={() => {
+                    setForm({ name: r['事件名称'], level: r['事件等级'], type: r['事件类型'], desc: '', trigger: r['触发类型'], cron: '', debounce: '关闭', time: '', unit: '分钟' })
+                    setModal({ kind: 'form', title: '编辑事件配置', idx: i })
+                  }}>编辑</a>
+                  <a onClick={() => setModal({ kind: 'confirm', title: r['事件状态'] === '已启动' ? '确认停用？' : '确认启动？', idx: i, op: r['事件状态'] === '已启动' ? '停用' : '启用' })}>{r['事件状态'] === '已启动' ? '停用' : '启用'}</a>
+                  <a onClick={() => { setModal({ kind: 'execute', title: '执行事件', idx: i }) }}>执行</a>
+                  <a onClick={() => setModal({ kind: 'confirm', title: '确认删除？', idx: i, op: '删除' })}>删除</a>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <IotModal open={!!modal} title={modal?.title || ''} width={modal?.kind === 'form' ? 780 : 560} onClose={() => setModal(null)}
+        footer={
+          modal?.kind === 'view' ? (
+            <button className="iot-btn iot-btn--primary" onClick={() => setModal(null)}>关闭</button>
+          ) : (
+            <>
+              <button className="iot-btn" onClick={() => setModal(null)}>取消</button>
+              <button className="iot-btn iot-btn--primary" onClick={() => {
+                if (modal?.kind === 'form') save()
+                else if (modal?.kind === 'confirm' && modal.idx !== undefined) {
+                  if (modal.op === '删除') setRows(rows.filter((_, i) => i !== modal.idx))
+                  else {
+                    const next = rows.slice()
+                    next[modal.idx] = { ...next[modal.idx], 事件状态: next[modal.idx]['事件状态'] === '已启动' ? '已停止' : '已启动' }
+                    setRows(next)
+                  }
+                  show('操作成功')
+                  setModal(null)
+                } else setModal(null)
+              }}>确定</button>
+            </>
+          )
+        }
+      >
+        {modal?.kind === 'form' && (
+          <div className="iot-eventform">
+            <h4 className="iot-subtitle">基础信息</h4>
+            <div className="iot-form-grid">
+              <IotField label="事件名称" required><IotInput value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="输入事件名称" /></IotField>
+              <IotField label="事件等级"><IotSelect options={['一般事件等级', 'test']} value={form.level} onChange={(e) => setForm({ ...form, level: e.target.value })} /></IotField>
+              <IotField label="事件类型"><IotSelect options={['一般事件类型', 'shijian_skg']} value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })} /></IotField>
+              <IotField label="说明" wide><IotTextarea rows={2} value={form.desc} onChange={(e) => setForm({ ...form, desc: e.target.value })} /></IotField>
+            </div>
+
+            <h4 className="iot-subtitle">触发条件</h4>
+            <div className="iot-radio-row">
+              {['设备触发', '定时触发', '手动触发'].map((t) => (
+                <label key={t}><input type="radio" checked={form.trigger === t} onChange={() => setForm({ ...form, trigger: t })} />{t}</label>
+              ))}
+            </div>
+            {form.trigger === '设备触发' && (
+              <div className="iot-builder">
+                {triggers.map((t, i) => (
+                  <div className="iot-builder__row" key={i}>
+                    <IotSelect options={['3#6F-X23', '3#6F-X29', 'A栋大堂']} placeholder="请选择设备" value={t.device} onChange={(e) => { const n = triggers.slice(); n[i] = { ...t, device: e.target.value }; setTriggers(n) }} />
+                    <IotSelect options={['属性', '事件']} value={t.kind} onChange={(e) => { const n = triggers.slice(); n[i] = { ...t, kind: e.target.value }; setTriggers(n) }} />
+                    <IotInput placeholder="选择类型，如：属性/事件" value={t.prop} onChange={(e) => { const n = triggers.slice(); n[i] = { ...t, prop: e.target.value }; setTriggers(n) }} />
+                    <IotSelect options={['等于(=)', '不等于(!=)', '大于等于(≥)', '小于等于(≤)']} value={t.op} onChange={(e) => { const n = triggers.slice(); n[i] = { ...t, op: e.target.value }; setTriggers(n) }} />
+                    <IotInput placeholder="过滤条件值" value={t.value} onChange={(e) => { const n = triggers.slice(); n[i] = { ...t, value: e.target.value }; setTriggers(n) }} />
+                    <button className="iot-linkbtn" onClick={() => setTriggers(triggers.filter((_, k) => k !== i))}>删除</button>
+                  </div>
+                ))}
+                <button className="iot-btn" onClick={() => setTriggers([...triggers, { device: '', kind: '属性', prop: '', op: '等于(=)', value: '' }])}>+ 新增触发器</button>
+              </div>
+            )}
+            {form.trigger === '定时触发' && (
+              <div className="iot-form-grid">
+                <IotField label="Cron表达式" wide>
+                  <div className="iot-inline">
+                    <IotInput value={form.cron} onChange={(e) => setForm({ ...form, cron: e.target.value })} placeholder="请输入Cron表达式" />
+                    <button className="iot-btn" onClick={() => setForm({ ...form, cron: '0 0 8 * * ?' })}>选取生成cron表达式</button>
+                  </div>
+                </IotField>
+              </div>
+            )}
+            {form.trigger === '手动触发' && <p className="iot-hint">完成配置后手动触发，无需填写</p>}
+
+            <h4 className="iot-subtitle">告警防抖</h4>
+            <div className="iot-inline">
+              <IotSelect options={['关闭', '连续告警防抖', '非连续告警防抖']} value={form.debounce} onChange={(e) => setForm({ ...form, debounce: e.target.value })} />
+              {form.debounce !== '关闭' && (
+                <>
+                  <IotInput type="number" placeholder="时间" value={form.time} onChange={(e) => setForm({ ...form, time: e.target.value })} />
+                  <IotSelect options={['分钟', '小时']} value={form.unit} onChange={(e) => setForm({ ...form, unit: e.target.value })} />
+                </>
+              )}
+            </div>
+
+            <h4 className="iot-subtitle">执行动作</h4>
+            <p className="iot-hint">若满足触发条件，执行以下动作：</p>
+            <ActionBuilder actions={actions} setActions={setActions} />
+            <p className="iot-hint">若未满足触发条件，执行以下动作：</p>
+            <ActionBuilder actions={failActions} setActions={setFailActions} />
+          </div>
+        )}
+        {modal?.kind === 'view' && modal.idx !== undefined && (
+          <>
+            <DetailGrid row={rows[modal.idx]} />
+            <h4 className="iot-subtitle">触发条件</h4>
+            <p className="iot-view-line">设备触发：设备离线 等于(=) 1</p>
+            <h4 className="iot-subtitle">执行动作</h4>
+            <p className="iot-view-line">消息通知：邮件通知</p>
+          </>
+        )}
+        {modal?.kind === 'confirm' && <p className="iot-confirm-text">{modal.title}</p>}
+        {modal?.kind === 'execute' && <p className="iot-confirm-text">执行成功! 正在执行下发到设备，可能存在时延...</p>}
+      </IotModal>
+      <ToastBox msg={toast} />
+    </div>
+  )
+}
+
+function ActionBuilder({ actions, setActions }: { actions: Action[]; setActions: (a: Action[]) => void }) {
+  return (
+    <div className="iot-builder">
+      {actions.map((a, i) => (
+        <div className="iot-builder__row" key={i}>
+          <IotSelect options={['消息通知', '事件转发', '指令下发', '告警解除']} value={a.kind} onChange={(e) => { const n = actions.slice(); n[i] = { ...a, kind: e.target.value }; setActions(n) }} />
+          <IotInput placeholder="参数名称" value={a.target} onChange={(e) => { const n = actions.slice(); n[i] = { ...a, target: e.target.value }; setActions(n) }} />
+          <button className="iot-linkbtn" onClick={() => setActions(actions.filter((_, k) => k !== i))}>删除</button>
+        </div>
+      ))}
+      <button className="iot-btn" onClick={() => setActions([...actions, { kind: '消息通知', target: '' }])}>+ 新增执行动作</button>
+    </div>
+  )
+}
+
+/* ========================================================= 事件日志 */
+function EventLogPage() {
+  const spec = iotListSpecs.eventLog
+  const { toast, show } = useToast()
+  const [rows, setRows] = useState<Row[]>(() => spec.rows.map((r) => Object.fromEntries(spec.columns.map((c, i) => [c, r[i] || '']))))
+  const [modal, setModal] = useState<null | { kind: 'detail' | 'process'; title: string; idx?: number }>(null)
+  const [result, setResult] = useState('')
+
+  return (
+    <div className="iot-page">
+      <div className="iot-card iot-filtercard">
+        <div className="iot-toolbar iot-toolbar--wrap">
+          <IotInput className="iot-input iot-input--sm" placeholder="请输入事件名称" />
+          <IotSelect className="iot-input iot-input--sm" options={['一般事件等级', 'test']} placeholder="请选择事件等级" />
+          <IotSelect className="iot-input iot-input--sm" options={['一般事件类型', 'shijian_skg']} placeholder="请选择事件类型" />
+          <IotInput className="iot-input iot-input--sm" type="datetime-local" />
+          <IotSelect className="iot-input iot-input--sm" options={['未处理', '已处理', '系统自动处理']} placeholder="事件状态" />
+          <button className="iot-btn iot-btn--primary" onClick={() => show('查询完成')}>查询</button>
+          <button className="iot-btn" onClick={() => show('已重置')}>重置</button>
+        </div>
+      </div>
+      <div className="iot-card">
+        <table className="iot-table">
+          <thead><tr>{spec.columns.map((c) => <th key={c}>{c}</th>)}<th>操作</th></tr></thead>
+          <tbody>
+            {rows.map((r, i) => (
+              <tr key={i}>
+                {spec.columns.map((c) => (
+                  <td key={c}>{c === '处理状态' ? <StatusTag value={r[c]} /> : r[c]}</td>
+                ))}
+                <td className="iot-ops">
+                  <a onClick={() => setModal({ kind: 'detail', title: '事件详情', idx: i })}>详情</a>
+                  <a onClick={() => { setResult(''); setModal({ kind: 'process', title: '告警处理结果', idx: i }) }}>处理</a>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <div className="iot-pager"><span>共 {rows.length} 条数据</span><button disabled>‹</button><button className="is-active">1</button><button disabled>›</button></div>
+      </div>
+
+      <IotModal open={!!modal} title={modal?.title || ''} width={640} onClose={() => setModal(null)}
+        footer={
+          modal?.kind === 'process' ? (
+            <>
+              <button className="iot-btn" onClick={() => setModal(null)}>取消</button>
+              <button className="iot-btn iot-btn--primary" onClick={() => {
+                if (!result.trim()) { show('请输入处理结果'); return }
+                if (modal.idx !== undefined) {
+                  const next = rows.slice()
+                  next[modal.idx] = { ...next[modal.idx], 处理状态: '已处理' }
+                  setRows(next)
+                }
+                setModal(null)
+                show('保存成功')
+              }}>确定</button>
+            </>
+          ) : (
+            <button className="iot-btn iot-btn--primary" onClick={() => setModal(null)}>关闭</button>
+          )
+        }
+      >
+        {modal?.kind === 'detail' && modal.idx !== undefined && (
+          <>
+            <h4 className="iot-subtitle">事件信息</h4>
+            <div className="iot-detail-grid">
+              <div><span>事件名称</span><b>{rows[modal.idx]['事件名称']}</b></div>
+              <div><span>时间</span><b>{rows[modal.idx]['告警时间']}</b></div>
+              <div><span>事件等级</span><b>{rows[modal.idx]['事件等级']}</b></div>
+              <div><span>事件类型</span><b>{rows[modal.idx]['事件类型']}</b></div>
+              <div className="iot-detail-grid__wide"><span>事件内容</span><b>设备离线超过 5 分钟，触发离线告警</b></div>
+            </div>
+            <h4 className="iot-subtitle">设备信息</h4>
+            <div className="iot-detail-grid">
+              <div><span>产品名称</span><b>海威视-门禁产品</b></div>
+              <div><span>设备编码</span><b>1000027$1$0$164</b></div>
+              <div><span>设备名称</span><b>3#6F-X23</b></div>
+              <div><span>所属机构</span><b>信息中心</b></div>
+              <div><span>行政区划</span><b>深圳市南山区</b></div>
+              <div><span>设备地址</span><b>A栋6层</b></div>
+            </div>
+            <h4 className="iot-subtitle">处理记录</h4>
+            <table className="iot-table">
+              <thead><tr><th>处理时间</th><th>处理人</th><th>处理结果</th></tr></thead>
+              <tbody><tr><td>2026-04-30 11:45:00</td><td>管理员</td><td>已现场排查恢复</td></tr></tbody>
+            </table>
+          </>
+        )}
+        {modal?.kind === 'process' && (
+          <IotField label="处理结果" required wide hint="处理结果不超过100个字符">
+            <IotTextarea rows={4} value={result} maxLength={100} onChange={(e) => setResult(e.target.value)} placeholder="请输入处理结果" />
+          </IotField>
+        )}
+      </IotModal>
+      <ToastBox msg={toast} />
+    </div>
+  )
+}
+
+/* ========================================================= 采集器 */
+function CollectorPage() {
+  const { toast, show } = useToast()
+  const [rows, setRows] = useState<Row[]>(() => iotListSpecs.dataCollector.rows.map((r) => Object.fromEntries(iotListSpecs.dataCollector.columns.map((c, i) => [c, r[i] || '']))))
+  const [variableRow, setVariableRow] = useState<Row | null>(null)
+  const [modal, setModal] = useState<null | { kind: 'form' | 'confirm' | 'runtime' | 'variable'; title: string; idx?: number; op?: string }>(null)
+  const [form, setForm] = useState({ channel: 'test', name: '', log: '开启', desc: '' })
+
+  if (variableRow) return <VariablePage collector={variableRow['采集器名称']} onBack={() => setVariableRow(null)} />
+
+  return (
+    <div className="iot-page">
+      <div className="iot-card iot-filtercard">
+        <div className="iot-toolbar">
+          <div className="iot-toolbar__left">
+            <IotInput className="iot-input iot-input--sm" placeholder="请输入" />
+            <button className="iot-btn iot-btn--primary" onClick={() => show('查询完成')}>查询</button>
+            <button className="iot-btn" onClick={() => show('已重置')}>重置</button>
+          </div>
+          <div className="iot-toolbar__right">
+            <button className="iot-btn iot-btn--primary" onClick={() => { setForm({ channel: 'test', name: '', log: '开启', desc: '' }); setModal({ kind: 'form', title: '新增采集器' }) }}>+ 新增</button>
+          </div>
+        </div>
+      </div>
+      <div className="iot-card">
+        <table className="iot-table">
+          <thead><tr><th>采集器名称</th><th>采集器状态</th><th>日志存储</th><th>说明</th><th style={{ width: 300 }}>操作</th></tr></thead>
+          <tbody>
+            {rows.map((r, i) => (
+              <tr key={r['采集器名称']}>
+                <td>{r['采集器名称']}</td>
+                <td><StatusTag value={r['采集器状态']} /></td>
+                <td>{r['日志存储']}</td><td>{r['说明']}</td>
+                <td className="iot-ops">
+                  <a onClick={() => {
+                    const next = rows.slice()
+                    next[i] = { ...r, 采集器状态: r['采集器状态'] === '未启用' ? '启用' : '未启用' }
+                    setRows(next)
+                    show(r['采集器状态'] === '未启用' ? '启用成功' : '停用成功')
+                  }}>{r['采集器状态'] === '未启用' ? '启用' : '停用'}</a>
+                  <a onClick={() => { setForm({ channel: 'test', name: r['采集器名称'], log: r['日志存储'], desc: r['说明'] }); setModal({ kind: 'form', title: '编辑采集器', idx: i }) }}>编辑</a>
+                  <a onClick={() => setModal({ kind: 'confirm', title: '确认删除该点位？', idx: i })}>删除</a>
+                  <a onClick={() => setModal({ kind: 'runtime', title: '运行状态', idx: i })}>运行状态</a>
+                  <a onClick={() => setVariableRow(r)}>变量管理</a>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <IotModal open={!!modal} title={modal?.title || ''} width={modal?.kind === 'runtime' ? 640 : 520} onClose={() => setModal(null)}
+        footer={
+          modal?.kind === 'confirm' ? (
+            <>
+              <button className="iot-btn" onClick={() => setModal(null)}>取消</button>
+              <button className="iot-btn iot-btn--primary" onClick={() => { if (modal.idx !== undefined) setRows(rows.filter((_, i) => i !== modal.idx)); setModal(null); show('删除成功') }}>确定</button>
+            </>
+          ) : modal?.kind === 'runtime' ? (
+            <button className="iot-btn iot-btn--primary" onClick={() => setModal(null)}>关闭</button>
+          ) : (
+            <>
+              <button className="iot-btn" onClick={() => setModal(null)}>取消</button>
+              <button className="iot-btn iot-btn--primary" onClick={() => {
+                if (!form.name.trim()) { show('请输入采集器名称'); return }
+                const next = rows.slice()
+                const row = { 采集器名称: form.name, 采集器状态: '未启用', 日志存储: form.log, 说明: form.desc }
+                if (modal?.idx !== undefined) next[modal.idx] = row
+                else next.push(row)
+                setRows(next)
+                setModal(null)
+                show('保存成功')
+              }}>确定</button>
+            </>
+          )
+        }
+      >
+        {modal?.kind === 'form' && (
+          <div className="iot-form-grid">
+            <IotField label="所属通道" required><IotSelect options={['test', '安科瑞电表']} value={form.channel} onChange={(e) => setForm({ ...form, channel: e.target.value })} /></IotField>
+            <IotField label="采集器名称" required><IotInput value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="请输入采集器名称" /></IotField>
+            <IotField label="日志存储"><IotSelect options={['开启', '未开启']} value={form.log} onChange={(e) => setForm({ ...form, log: e.target.value })} /></IotField>
+            <IotField label="说明" wide><IotTextarea rows={3} value={form.desc} onChange={(e) => setForm({ ...form, desc: e.target.value })} /></IotField>
+          </div>
+        )}
+        {modal?.kind === 'confirm' && <p className="iot-confirm-text">{modal.title}</p>}
+        {modal?.kind === 'runtime' && (
+          <>
+            <div className="iot-detail-grid">
+              <div><span>采集器名称</span><b>{modal.idx !== undefined ? rows[modal.idx]['采集器名称'] : ''}</b></div>
+              <div><span>运行状态</span><b>运行正常</b></div>
+              <div><span>最后采集时间</span><b>2026-12-11 11:30:12</b></div>
+              <div><span>今日采集次数</span><b>1,286</b></div>
+            </div>
+            <h4 className="iot-subtitle">采集信息</h4>
+            <table className="iot-table">
+              <thead><tr><th>时间</th><th>类型</th><th>状态</th><th>报文内容</th></tr></thead>
+              <tbody>
+                <tr><td>11:30:12</td><td>心跳</td><td><StatusTag value="成功" /></td><td>0x01 0x03 0x00 0x00</td></tr>
+                <tr><td>11:30:02</td><td>数据</td><td><StatusTag value="成功" /></td><td>0x01 0x03 0x04 0x12</td></tr>
+              </tbody>
+            </table>
+          </>
+        )}
+      </IotModal>
+      <ToastBox msg={toast} />
+    </div>
+  )
+}
+
+function VariablePage({ collector, onBack }: { collector: string; onBack: () => void }) {
+  const { toast, show } = useToast()
+  const [rows, setRows] = useState<Row[]>([
+    { 变量标识: 'voltage_a', 变量名称: 'A相电压', 变量地址: '40001', 数据类型: 'float', 读写权限: '只读', 单位: 'V', 远程写入: '否', 缩放因子: '1', 交换字节: 'AB' },
+    { 变量标识: 'current_a', 变量名称: 'A相电流', 变量地址: '40003', 数据类型: 'float', 读写权限: '只读', 单位: 'A', 远程写入: '否', 缩放因子: '1', 交换字节: 'AB' }
+  ])
+  const [modal, setModal] = useState<null | { kind: 'form' | 'confirm' | 'import'; title: string; idx?: number }>(null)
+  const [form, setForm] = useState({ id: '', name: '', addr: '', type: 'float', rw: '只读', unit: '', factor: '1', swap: 'AB' })
+
+  const save = () => {
+    if (!form.id.trim() || !form.name.trim()) { show('请填写必填项'); return }
+    const next = rows.slice()
+    const row = { 变量标识: form.id, 变量名称: form.name, 变量地址: form.addr, 数据类型: form.type, 读写权限: form.rw, 单位: form.unit, 远程写入: '否', 缩放因子: form.factor, 交换字节: form.swap }
+    if (modal?.idx !== undefined) next[modal.idx] = row
+    else next.push(row)
+    setRows(next)
+    setModal(null)
+    show('保存成功')
+  }
+
+  return (
+    <div className="iot-page">
+      <div className="iot-card iot-filtercard">
+        <div className="iot-toolbar">
+          <div className="iot-toolbar__left">
+            <button className="iot-btn" onClick={onBack}>← 返回</button>
+            <b className="iot-title-inline">变量管理</b>
+            <span className="iot-muted">采集器名称：{collector}</span>
+          </div>
+        </div>
+        <div className="iot-toolbar">
+          <div className="iot-toolbar__left">
+            <IotInput className="iot-input iot-input--sm" placeholder="请输入变量标识" />
+            <button className="iot-btn iot-btn--primary" onClick={() => show('查询完成')}>查询</button>
+            <button className="iot-btn" onClick={() => show('已重置')}>重置</button>
+          </div>
+          <div className="iot-toolbar__right">
+            <button className="iot-btn iot-btn--primary" onClick={() => { setForm({ id: '', name: '', addr: '', type: 'float', rw: '只读', unit: '', factor: '1', swap: 'AB' }); setModal({ kind: 'form', title: '新增变量' }) }}>+ 新增</button>
+            <button className="iot-btn" onClick={() => setModal({ kind: 'import', title: '变量导入' })}>导入</button>
+            <button className="iot-btn" onClick={() => show('变量导出中...')}>导出</button>
+          </div>
+        </div>
+      </div>
+      <div className="iot-card">
+        <table className="iot-table">
+          <thead><tr><th>变量标识</th><th>变量名称</th><th>变量地址</th><th>数据类型</th><th>读写权限</th><th>单位</th><th>远程写入</th><th>缩放因子</th><th>交换字节</th><th>操作</th></tr></thead>
+          <tbody>
+            {rows.map((r, i) => (
+              <tr key={r['变量标识']}>
+                <td>{r['变量标识']}</td><td>{r['变量名称']}</td><td>{r['变量地址']}</td><td>{r['数据类型']}</td><td>{r['读写权限']}</td><td>{r['单位']}</td><td>{r['远程写入']}</td><td>{r['缩放因子']}</td><td>{r['交换字节']}</td>
+                <td className="iot-ops">
+                  <a onClick={() => { setForm({ id: r['变量标识'], name: r['变量名称'], addr: r['变量地址'], type: r['数据类型'], rw: r['读写权限'], unit: r['单位'], factor: r['缩放因子'], swap: r['交换字节'] }); setModal({ kind: 'form', title: '编辑变量', idx: i }) }}>编辑</a>
+                  <a onClick={() => setModal({ kind: 'confirm', title: '确认删除该点位？', idx: i })}>删除</a>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <IotModal open={!!modal} title={modal?.title || ''} width={560} onClose={() => setModal(null)}
+        footer={
+          modal?.kind === 'confirm' ? (
+            <>
+              <button className="iot-btn" onClick={() => setModal(null)}>取消</button>
+              <button className="iot-btn iot-btn--primary" onClick={() => { if (modal.idx !== undefined) setRows(rows.filter((_, i) => i !== modal.idx)); setModal(null); show('删除成功') }}>确定</button>
+            </>
+          ) : modal?.kind === 'import' ? (
+            <>
+              <button className="iot-btn" onClick={() => setModal(null)}>取消</button>
+              <button className="iot-btn iot-btn--primary" onClick={() => { setModal(null); show('数据导入成功!') }}>确定</button>
+            </>
+          ) : (
+            <>
+              <button className="iot-btn" onClick={() => setModal(null)}>取消</button>
+              <button className="iot-btn iot-btn--primary" onClick={save}>确定</button>
+            </>
+          )
+        }
+      >
+        {modal?.kind === 'form' && (
+          <div className="iot-form-grid">
+            <IotField label="变量标识" required><IotInput value={form.id} onChange={(e) => setForm({ ...form, id: e.target.value })} /></IotField>
+            <IotField label="变量名称" required><IotInput value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></IotField>
+            <IotField label="变量地址"><IotInput value={form.addr} onChange={(e) => setForm({ ...form, addr: e.target.value })} /></IotField>
+            <IotField label="数据类型"><IotSelect options={['float', 'int', 'bool', 'string']} value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })} /></IotField>
+            <IotField label="读写权限"><IotSelect options={['只读', '读写']} value={form.rw} onChange={(e) => setForm({ ...form, rw: e.target.value })} /></IotField>
+            <IotField label="单位"><IotInput value={form.unit} onChange={(e) => setForm({ ...form, unit: e.target.value })} /></IotField>
+            <IotField label="缩放因子"><IotInput value={form.factor} onChange={(e) => setForm({ ...form, factor: e.target.value })} /></IotField>
+            <IotField label="交换字节"><IotSelect options={['AB', 'BA']} value={form.swap} onChange={(e) => setForm({ ...form, swap: e.target.value })} /></IotField>
+          </div>
+        )}
+        {modal?.kind === 'confirm' && <p className="iot-confirm-text">{modal.title}</p>}
+        {modal?.kind === 'import' && (
+          <div className="iot-uploadbox">
+            <p>将文件拖到此处，或点击上传</p>
+            <span>支持 EXCEL 文件，点击下载文件模版</span>
+          </div>
+        )}
+      </IotModal>
+      <ToastBox msg={toast} />
+    </div>
+  )
+}
+
+/* ========================================================= 通知配置 */
+function NoticeConfigPage() {
+  const spec = iotListSpecs.noticeConfig
+  const { toast, show } = useToast()
+  const [rows, setRows] = useState<Row[]>(() => spec.rows.map((r) => Object.fromEntries(spec.columns.map((c, i) => [c, r[i] || '']))))
+  const [modal, setModal] = useState<null | { kind: 'form' | 'confirm' | 'records' | 'debug'; title: string; idx?: number }>(null)
+  const [base, setBase] = useState({ name: '', type: '邮件通知', provider: '默认' })
+  const [extra, setExtra] = useState<Record<string, string>>({})
+  const [recordTab, setRecordTab] = useState('通知记录')
+
+  const save = () => {
+    if (!base.name.trim()) { show('请输入配置名称'); return }
+    const next = rows.slice()
+    const row = { 配置名称: base.name, 通知类型: base.type, 服务商: base.provider }
+    if (modal?.idx !== undefined) next[modal.idx] = row
+    else next.unshift(row)
+    setRows(next)
+    setModal(null)
+    show('保存成功')
+  }
+
+  return (
+    <div className="iot-page">
+      <div className="iot-card iot-filtercard">
+        <div className="iot-toolbar">
+          <div className="iot-toolbar__left">
+            <IotInput className="iot-input iot-input--sm" placeholder="配置名称" />
+            <IotSelect className="iot-input iot-input--sm" options={['邮件通知', '短信通知', '语音通知', '钉钉群通知']} placeholder="通知类型" />
+            <button className="iot-btn iot-btn--primary" onClick={() => show('查询完成')}>查询</button>
+            <button className="iot-btn" onClick={() => show('已重置')}>重置</button>
+          </div>
+        </div>
+      </div>
+      <div className="iot-card">
+        <div className="iot-toolbar">
+          <div className="iot-toolbar__left">
+            <button className="iot-btn iot-btn--primary" onClick={() => { setBase({ name: '', type: '邮件通知', provider: '默认' }); setExtra({}); setModal({ kind: 'form', title: '新增通知配置' }) }}>+ 新增</button>
+          </div>
+        </div>
+        <table className="iot-table">
+          <thead><tr><th>配置名称</th><th>通知类型</th><th>服务商</th><th style={{ width: 190 }}>操作</th></tr></thead>
+          <tbody>
+            {rows.map((r, i) => (
+              <tr key={r['配置名称'] + i}>
+                <td>{r['配置名称']}</td><td>{r['通知类型']}</td><td>{r['服务商']}</td>
+                <td className="iot-ops">
+                  <a onClick={() => { setBase({ name: r['配置名称'], type: r['通知类型'], provider: r['服务商'] }); setExtra({}); setModal({ kind: 'form', title: '编辑通知配置', idx: i }) }}>编辑</a>
+                  <a onClick={() => setModal({ kind: 'confirm', title: '确认删除？', idx: i })}>删除</a>
+                  <a onClick={() => { setRecordTab('通知记录'); setModal({ kind: 'records', title: '通知记录' }) }}>通知记录</a>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <IotModal open={!!modal} title={modal?.title || ''} width={modal?.kind === 'records' ? 680 : 560} onClose={() => setModal(null)}
+        footer={
+          modal?.kind === 'records' ? (
+            <button className="iot-btn iot-btn--primary" onClick={() => setModal(null)}>关闭</button>
+          ) : modal?.kind === 'confirm' ? (
+            <>
+              <button className="iot-btn" onClick={() => setModal(null)}>取消</button>
+              <button className="iot-btn iot-btn--primary" onClick={() => { if (modal.idx !== undefined) setRows(rows.filter((_, i) => i !== modal.idx)); setModal(null); show('删除成功') }}>确定</button>
+            </>
+          ) : (
+            <>
+              <button className="iot-btn" onClick={() => setModal(null)}>取消</button>
+              <button className="iot-btn iot-btn--primary" onClick={save}>确定</button>
+            </>
+          )
+        }
+      >
+        {modal?.kind === 'form' && (
+          <div className="iot-form-grid">
+            <IotField label="配置名称" required><IotInput value={base.name} onChange={(e) => setBase({ ...base, name: e.target.value })} placeholder="请输入配置名称" /></IotField>
+            <IotField label="通知类型" required><IotSelect options={['邮件通知', '短信通知', '语音通知', '钉钉群通知', 'Webhook']} value={base.type} onChange={(e) => setBase({ ...base, type: e.target.value })} /></IotField>
+            <IotField label="服务商"><IotSelect options={['默认', '阿里云', '腾讯云']} value={base.provider} onChange={(e) => setBase({ ...base, provider: e.target.value })} /></IotField>
+            {base.type === '邮件通知' && (
+              <>
+                <IotField label="服务器地址" wide><IotInput placeholder="例如: pop3.qq.com" value={extra.host || ''} onChange={(e) => setExtra({ ...extra, host: e.target.value })} /></IotField>
+                <IotField label="端口"><IotInput placeholder="465" value={extra.port || ''} onChange={(e) => setExtra({ ...extra, port: e.target.value })} /></IotField>
+                <IotField label="发件人"><IotInput placeholder="默认和用户名相同" value={extra.from || ''} onChange={(e) => setExtra({ ...extra, from: e.target.value })} /></IotField>
+                <IotField label="用户名"><IotInput value={extra.user || ''} onChange={(e) => setExtra({ ...extra, user: e.target.value })} /></IotField>
+                <IotField label="授权码"><IotInput type="password" value={extra.pass || ''} onChange={(e) => setExtra({ ...extra, pass: e.target.value })} /></IotField>
+              </>
+            )}
+            {(base.type === '短信通知' || base.type === '语音通知') && (
+              <>
+                <IotField label="RegionId"><IotInput value={extra.region || ''} onChange={(e) => setExtra({ ...extra, region: e.target.value })} /></IotField>
+                <IotField label="AccessKeyId"><IotInput value={extra.ak || ''} onChange={(e) => setExtra({ ...extra, ak: e.target.value })} /></IotField>
+                <IotField label="AccessKeySecret"><IotInput type="password" value={extra.sk || ''} onChange={(e) => setExtra({ ...extra, sk: e.target.value })} /></IotField>
+                <IotField label="签名"><IotInput value={extra.sign || ''} onChange={(e) => setExtra({ ...extra, sign: e.target.value })} /></IotField>
+                <IotField label="appKey"><IotInput value={extra.appKey || ''} onChange={(e) => setExtra({ ...extra, appKey: e.target.value })} /></IotField>
+                <IotField label="appSecret"><IotInput value={extra.appSecret || ''} onChange={(e) => setExtra({ ...extra, appSecret: e.target.value })} /></IotField>
+              </>
+            )}
+            {base.type === '钉钉群通知' && (
+              <>
+                <IotField label="webhook" wide required><IotInput value={extra.webhook || ''} onChange={(e) => setExtra({ ...extra, webhook: e.target.value })} /></IotField>
+                <IotField label="签名" wide><IotInput value={extra.sign || ''} onChange={(e) => setExtra({ ...extra, sign: e.target.value })} /></IotField>
+              </>
+            )}
+            {base.type === 'Webhook' && (
+              <IotField label="webhook" wide required><IotInput value={extra.webhook || ''} onChange={(e) => setExtra({ ...extra, webhook: e.target.value })} /></IotField>
+            )}
+          </div>
+        )}
+        {modal?.kind === 'confirm' && <p className="iot-confirm-text">{modal.title}</p>}
+        {modal?.kind === 'records' && (
+          <>
+            <IotTabs tabs={['通知记录', '通知时间', '错误信息']} active={recordTab} onChange={setRecordTab} />
+            {recordTab === '错误信息' ? (
+              <pre className="iot-code">暂无错误信息</pre>
+            ) : (
+              <table className="iot-table">
+                <thead><tr><th>通知时间</th><th>状态</th><th>收信人</th><th>操作</th></tr></thead>
+                <tbody>
+                  <tr><td>2026-12-11 10:20:00</td><td><StatusTag value="成功" /></td><td>管理员</td><td className="iot-ops"><a onClick={() => show('查看通知数据')}>查看数据</a></td></tr>
+                  <tr><td>2026-12-10 18:05:00</td><td><StatusTag value="失败" /></td><td>管理员</td><td className="iot-ops"><a onClick={() => show('查看失败原因')}>查看数据</a></td></tr>
+                </tbody>
+              </table>
+            )}
+          </>
+        )}
+      </IotModal>
+      <ToastBox msg={toast} />
+    </div>
+  )
+}
+
+/* ========================================================= 通知模板 */
+function NoticeTemplatePage() {
+  const spec = iotListSpecs.noticeTemplate
+  const { toast, show } = useToast()
+  const [rows, setRows] = useState<Row[]>(() => spec.rows.map((r) => Object.fromEntries(spec.columns.map((c, i) => [c, r[i] || '']))))
+  const [modal, setModal] = useState<null | { kind: 'form' | 'confirm' | 'debug'; title: string; idx?: number }>(null)
+  const [form, setForm] = useState({ name: '', type: '邮件通知', provider: '默认', config: '', title: '', body: '' })
+  const [debugTo, setDebugTo] = useState('')
+
+  const save = () => {
+    if (!form.name.trim()) { show('请输入模版名称'); return }
+    const next = rows.slice()
+    const row = { 模版名称: form.name, 通知类型: form.type, 服务商: form.provider }
+    if (modal?.idx !== undefined) next[modal.idx] = row
+    else next.unshift(row)
+    setRows(next)
+    setModal(null)
+    show('保存成功')
+  }
+
+  return (
+    <div className="iot-page">
+      <div className="iot-card iot-filtercard">
+        <div className="iot-toolbar">
+          <div className="iot-toolbar__left">
+            <IotInput className="iot-input iot-input--sm" placeholder="模版名称" />
+            <IotSelect className="iot-input iot-input--sm" options={['邮件通知', '短信通知', '语音通知', '钉钉群通知']} placeholder="通知类型" />
+            <button className="iot-btn iot-btn--primary" onClick={() => show('查询完成')}>查询</button>
+            <button className="iot-btn" onClick={() => show('已重置')}>重置</button>
+          </div>
+        </div>
+      </div>
+      <div className="iot-card">
+        <div className="iot-toolbar">
+          <div className="iot-toolbar__left">
+            <button className="iot-btn iot-btn--primary" onClick={() => { setForm({ name: '', type: '邮件通知', provider: '默认', config: '', title: '', body: '' }); setModal({ kind: 'form', title: '新增通知模版' }) }}>+ 新增</button>
+          </div>
+        </div>
+        <table className="iot-table">
+          <thead><tr><th>模版名称</th><th>通知类型</th><th>服务商</th><th style={{ width: 130 }}>操作</th></tr></thead>
+          <tbody>
+            {rows.map((r, i) => (
+              <tr key={r['模版名称'] + i}>
+                <td>{r['模版名称']}</td><td>{r['通知类型']}</td><td>{r['服务商']}</td>
+                <td className="iot-ops">
+                  <a onClick={() => { setForm({ name: r['模版名称'], type: r['通知类型'], provider: r['服务商'], config: '', title: '', body: '' }); setModal({ kind: 'form', title: '编辑通知模版', idx: i }) }}>编辑</a>
+                  <a onClick={() => setModal({ kind: 'confirm', title: '确认删除？', idx: i })}>删除</a>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <IotModal open={!!modal} title={modal?.title || ''} width={modal?.kind === 'debug' ? 560 : 640} onClose={() => setModal(null)}
+        footer={
+          modal?.kind === 'debug' ? (
+            <>
+              <button className="iot-btn" onClick={() => setModal(null)}>关闭</button>
+              <button className="iot-btn iot-btn--primary" onClick={() => { if (!debugTo.trim()) { show('请填写收信人'); return } show('发送成功'); setModal(null) }}>发送</button>
+            </>
+          ) : modal?.kind === 'confirm' ? (
+            <>
+              <button className="iot-btn" onClick={() => setModal(null)}>取消</button>
+              <button className="iot-btn iot-btn--primary" onClick={() => { if (modal.idx !== undefined) setRows(rows.filter((_, i) => i !== modal.idx)); setModal(null); show('删除成功') }}>确定</button>
+            </>
+          ) : (
+            <>
+              <button className="iot-btn" onClick={() => setModal(null)}>取消</button>
+              <button className="iot-btn iot-btn--primary" onClick={save}>确定</button>
+            </>
+          )
+        }
+      >
+        {modal?.kind === 'form' && (
+          <div className="iot-form-grid">
+            <IotField label="模版名称" required><IotInput value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="请输入模版名称" /></IotField>
+            <IotField label="通知类型" required><IotSelect options={['邮件通知', '短信通知', '语音通知', '钉钉群通知']} value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })} /></IotField>
+            <IotField label="服务商"><IotSelect options={['默认', '阿里云']} value={form.provider} onChange={(e) => setForm({ ...form, provider: e.target.value })} /></IotField>
+            <IotField label="绑定配置" wide><IotSelect options={['邮件通知', '阿里云短信对接配置', '阿里云语音配置', '钉钉测试通知告警']} placeholder="请选择通知配置" value={form.config} onChange={(e) => setForm({ ...form, config: e.target.value })} /></IotField>
+            {form.type === '邮件通知' && (
+              <>
+                <IotField label="标题" wide><IotInput value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="请输入标题" /></IotField>
+                <IotField label="正文" wide><IotTextarea rows={5} value={form.body} onChange={(e) => setForm({ ...form, body: e.target.value })} placeholder="请输入正文" /></IotField>
+              </>
+            )}
+            {form.type === '短信通知' && (
+              <>
+                <IotField label="模版ID" required><IotInput placeholder="请输入模板ID" /></IotField>
+                <IotField label="签名"><IotSelect options={['欣旺达', '智慧园区']} placeholder="请选择签名" /></IotField>
+                <IotField label="模版内容" wide><IotTextarea rows={4} placeholder="请输入模版内容，变量使用 ${变量名}" /></IotField>
+              </>
+            )}
+            {form.type === '语音通知' && (
+              <>
+                <IotField label="模版ID" required><IotInput placeholder="请输入模版ID" /></IotField>
+                <IotField label="被叫显号"><IotInput placeholder="请输入被叫显号" /></IotField>
+                <IotField label="播放次数"><IotInput type="number" defaultValue="3" /></IotField>
+                <IotField label="播放音量"><IotInput type="number" defaultValue="100" /></IotField>
+                <IotField label="播放速度"><IotInput type="number" defaultValue="5" /></IotField>
+                <IotField label="说明" wide><IotTextarea rows={3} /></IotField>
+              </>
+            )}
+            {form.type === '钉钉群通知' && (
+              <>
+                <IotField label="收件人" wide><IotInput placeholder="多个收件人以 , 分隔" /></IotField>
+                <IotField label="内容" wide><IotTextarea rows={5} /></IotField>
+              </>
+            )}
+            <IotField label="调试通知模版" wide>
+              <div className="iot-inline">
+                <IotInput placeholder="请输入收信人" value={debugTo} onChange={(e) => setDebugTo(e.target.value)} />
+                <button className="iot-btn" onClick={() => { if (!debugTo.trim()) { show('请填写收信人'); return } show('发送成功') }}>发送</button>
+              </div>
+            </IotField>
+          </div>
+        )}
+        {modal?.kind === 'confirm' && <p className="iot-confirm-text">{modal.title}</p>}
+        {modal?.kind === 'debug' && (
+          <div className="iot-form-grid">
+            <IotField label="通知配置" wide><IotSelect options={['邮件通知', '阿里云短信对接配置', '阿里云语音配置']} placeholder="请选择通知配置" /></IotField>
+            <IotField label="收信人" wide><IotInput value={debugTo} onChange={(e) => setDebugTo(e.target.value)} placeholder="请填写收信人" /></IotField>
+          </div>
+        )}
+      </IotModal>
+      <ToastBox msg={toast} />
+    </div>
+  )
+}
+
+/* ========================================================= 角色管理 */
+const permTree = [
+  { label: '平台首页', children: ['平台首页'] },
+  { label: '设备管理', children: ['分组', '产品分类', '产品管理', '设备清单', '网关', '地理位置', '空间信息'] },
+  { label: '设备接入', children: ['运维大盘', '证书管理', '协议管理', '网络组件', '网关服务', '插件管理'] },
+  { label: '事件中心', children: ['事件配置', '事件日志', '规则实例', '事件等级', '事件类型'] },
+  { label: '系统管理', children: ['机构管理', '岗位管理', '系统字典', '业务字典', '菜单管理', '安全设置', '参数管理', '应用管理'] }
+]
+
+function RolePage() {
+  const spec = iotListSpecs.authorityRole
+  const { toast, show } = useToast()
+  const [rows, setRows] = useState<Row[]>(() => spec.rows.map((r) => Object.fromEntries(spec.columns.map((c, i) => [c, r[i] || '']))))
+  const [modal, setModal] = useState<null | { kind: 'perm' | 'form' | 'confirm'; title: string; idx?: number }>(null)
+  const [tab, setTab] = useState('菜单权限')
+  const [checked, setChecked] = useState<string[]>(['平台首页', '设备管理'])
+  const [form, setForm] = useState({ name: '', alias: '', sort: '1' })
+
+  return (
+    <div className="iot-page">
+      <div className="iot-card iot-filtercard">
+        <div className="iot-toolbar">
+          <div className="iot-toolbar__left">
+            <IotInput className="iot-input iot-input--sm" placeholder="请输入角色名称" />
+            <IotInput className="iot-input iot-input--sm" placeholder="请输入角色别名" />
+            <button className="iot-btn iot-btn--primary" onClick={() => show('查询完成')}>查询</button>
+            <button className="iot-btn" onClick={() => show('已重置')}>重置</button>
+          </div>
+          <div className="iot-toolbar__right">
+            <button className="iot-btn iot-btn--primary" onClick={() => { setForm({ name: '', alias: '', sort: '1' }); setModal({ kind: 'form', title: '新增角色' }) }}>+ 新增</button>
+          </div>
+        </div>
+      </div>
+      <div className="iot-card">
+        <table className="iot-table">
+          <thead><tr><th>租户ID</th><th>角色名称</th><th>角色别名</th><th>排序</th><th style={{ width: 200 }}>操作</th></tr></thead>
+          <tbody>
+            {rows.map((r, i) => (
+              <tr key={r['角色名称'] + i}>
+                <td>{r['租户ID']}</td><td>{r['角色名称']}</td><td>{r['角色别名']}</td><td>{r['排序']}</td>
+                <td className="iot-ops">
+                  <a onClick={() => { setTab('菜单权限'); setModal({ kind: 'perm', title: '权限配置', idx: i }) }}>权限设置</a>
+                  <a onClick={() => { setForm({ name: r['角色名称'], alias: r['角色别名'], sort: r['排序'] }); setModal({ kind: 'form', title: '修改角色', idx: i }) }}>修改</a>
+                  <a onClick={() => setModal({ kind: 'confirm', title: '确认删除？', idx: i })}>删除</a>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <IotModal open={!!modal} title={modal?.title || ''} width={modal?.kind === 'perm' ? 640 : 480} onClose={() => setModal(null)}
+        footer={
+          modal?.kind === 'perm' ? (
+            <>
+              <button className="iot-btn" onClick={() => setModal(null)}>取消</button>
+              <button className="iot-btn iot-btn--primary" onClick={() => { setModal(null); show('配置成功') }}>确认</button>
+            </>
+          ) : modal?.kind === 'confirm' ? (
+            <>
+              <button className="iot-btn" onClick={() => setModal(null)}>取消</button>
+              <button className="iot-btn iot-btn--primary" onClick={() => { if (modal.idx !== undefined) setRows(rows.filter((_, i) => i !== modal.idx)); setModal(null); show('删除成功') }}>确定</button>
+            </>
+          ) : (
+            <>
+              <button className="iot-btn" onClick={() => setModal(null)}>取消</button>
+              <button className="iot-btn iot-btn--primary" onClick={() => {
+                if (!form.name.trim()) { show('请输入角色名称'); return }
+                const next = rows.slice()
+                const row = { 租户ID: '000000', 角色名称: form.name, 角色别名: form.alias, 排序: form.sort }
+                if (modal?.idx !== undefined) next[modal.idx] = row
+                else next.push(row)
+                setRows(next)
+                setModal(null)
+                show('保存成功')
+              }}>确定</button>
+            </>
+          )
+        }
+      >
+        {modal?.kind === 'perm' && (
+          <>
+            <IotTabs tabs={['菜单权限', '数据权限', '接口权限']} active={tab} onChange={setTab} />
+            {tab === '菜单权限' ? (
+              <IotCheckTree items={permTree} checked={checked} onToggle={(v) => setChecked(checked.includes(v) ? checked.filter((k) => k !== v) : [...checked, v])} />
+            ) : (
+              <IotCheckTree items={[{ label: '数据范围', children: ['全部数据', '本部门数据', '本人数据'] }, { label: '接口范围', children: ['查询接口', '新增接口', '修改接口', '删除接口'] }]} checked={checked} onToggle={(v) => setChecked(checked.includes(v) ? checked.filter((k) => k !== v) : [...checked, v])} />
+            )}
+          </>
+        )}
+        {modal?.kind === 'confirm' && <p className="iot-confirm-text">{modal.title}</p>}
+        {modal?.kind === 'form' && (
+          <div className="iot-form-grid">
+            <IotField label="角色名称" required><IotInput value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></IotField>
+            <IotField label="角色别名"><IotInput value={form.alias} onChange={(e) => setForm({ ...form, alias: e.target.value })} /></IotField>
+            <IotField label="排序"><IotInput type="number" value={form.sort} onChange={(e) => setForm({ ...form, sort: e.target.value })} /></IotField>
+          </div>
+        )}
+      </IotModal>
+      <ToastBox msg={toast} />
     </div>
   )
 }
 
 /* ========================================================= 安全设置 */
 function SecurityForm() {
+  const { toast, show } = useToast()
+  const [modal, setModal] = useState(false)
+  const [rules, setRules] = useState<string[]>(['密码最小长度8位', '必须同时包含数字和字母'])
+  const [locking, setLocking] = useState(true)
   return (
     <div className="iot-page">
       <div className="iot-card">
         <div className="iot-card__head"><b>安全设置</b></div>
-        <div className="iot-form">
-          <label>密码最小长度<input defaultValue="8" /></label>
-          <label>密码复杂度<select><option>数字 + 字母</option><option>数字 + 字母 + 符号</option></select></label>
-          <label>登录失败锁定次数<input defaultValue="5" /></label>
-          <label>会话超时时间（分钟）<input defaultValue="30" /></label>
-          <div className="iot-form__btns"><button className="iot-btn iot-btn--primary">保 存</button><button className="iot-btn">重 置</button></div>
+        <div className="iot-security">
+          <h4 className="iot-subtitle">密码使用期限</h4>
+          <div className="iot-form-grid">
+            <IotField label="最长使用期限"><IotInput type="number" defaultValue="90" /></IotField>
+            <IotField label="到期修改提醒"><IotInput type="number" defaultValue="7" /></IotField>
+            <IotField label="到期登录"><IotSelect options={['允许', '不允许']} /></IotField>
+          </div>
+          <h4 className="iot-subtitle">密码输入错误</h4>
+          <div className="iot-inline">
+            <span>最大输入次数:</span>
+            <IotInput type="number" defaultValue="5" className="iot-input iot-input--xs" />
+            <span>次 (30min内) 锁定</span>
+            <button className="iot-linkbtn" onClick={() => setModal(true)}>查看锁定名单</button>
+          </div>
+          <h4 className="iot-subtitle">密码安全要求</h4>
+          <div className="iot-check-list">
+            {['密码最小长度8位', '必须同时包含数字和字母', '字母必须大小混合', '必须含特殊符号'].map((r) => (
+              <label key={r}>
+                <input type="checkbox" checked={rules.includes(r)} onChange={() => setRules(rules.includes(r) ? rules.filter((k) => k !== r) : [...rules, r])} />
+                {r}
+              </label>
+            ))}
+          </div>
+          <div className="iot-form__btns">
+            <button className="iot-btn iot-btn--primary" onClick={() => show('保存成功')}>保 存</button>
+            <button className="iot-btn" onClick={() => { setRules(['密码最小长度8位', '必须同时包含数字和字母']); setLocking(true) }}>重 置</button>
+          </div>
         </div>
       </div>
+
+      <IotModal open={modal} title="锁定名单" width={560} onClose={() => setModal(false)}
+        footer={<button className="iot-btn iot-btn--primary" onClick={() => setModal(false)}>关闭</button>}
+      >
+        <div className="iot-inline">
+          <label><input type="checkbox" checked={locking} onChange={() => setLocking(!locking)} /> 启用登录锁定</label>
+        </div>
+        <table className="iot-table">
+          <thead><tr><th>登录账号</th><th>锁定时间</th><th>操作</th></tr></thead>
+          <tbody>
+            <tr><td>test01</td><td>2026-12-11 09:20:00</td><td className="iot-ops"><a onClick={() => show('已移除锁定')}>移除</a></td></tr>
+          </tbody>
+        </table>
+      </IotModal>
+      <ToastBox msg={toast} />
     </div>
   )
 }
 
 /* ========================================================= 个人设置 */
 function ProfileForm() {
+  const { toast, show } = useToast()
   return (
     <div className="iot-page">
       <div className="iot-card">
         <div className="iot-card__head"><b>个人设置</b></div>
-        <div className="iot-form">
-          <label>账号<input defaultValue="G250220202" /></label>
-          <label>姓名<input defaultValue="蒙文宝" /></label>
-          <label>手机号<input defaultValue="158****0740" /></label>
-          <label>邮箱<input placeholder="请输入邮箱" /></label>
-          <div className="iot-form__btns"><button className="iot-btn iot-btn--primary">保 存</button></div>
+        <div className="iot-form-grid iot-form-grid--single">
+          <IotField label="账号"><IotInput defaultValue="G250220202" disabled /></IotField>
+          <IotField label="姓名"><IotInput defaultValue="蒙文宝" /></IotField>
+          <IotField label="手机号"><IotInput defaultValue="158****0740" /></IotField>
+          <IotField label="邮箱"><IotInput placeholder="请输入邮箱" /></IotField>
+        </div>
+        <div className="iot-form__btns">
+          <button className="iot-btn iot-btn--primary" onClick={() => show('保存成功')}>保 存</button>
         </div>
       </div>
+      <ToastBox msg={toast} />
     </div>
   )
 }
 
 /* ========================================================= 通用列表 */
-type ListCfg = { title: string; filters: string[]; cols: string[]; rows?: string[][] }
-
-const listCfg: Record<string, ListCfg> = {
-  deviceGroup: { title: '分组', filters: ['分组名称'], cols: ['分组名称', '设备数量', '创建时间'] },
-  deviceCategory: { title: '产品分类', filters: ['分类名称'], cols: ['分类名称', '产品数量', '创建时间'] },
-  deviceProduct: { title: '产品管理', filters: ['产品名称', '产品分类'], cols: ['产品名称', '产品分类', '设备数量', '创建时间'] },
-  deviceGateway: { title: '网关', filters: ['网关名称', '网关编号'], cols: ['网关名称', '网关编号', '所属产品', '状态', '创建时间'] },
-  deviceLocation: { title: '地理位置', filters: ['位置名称'], cols: ['位置名称', '详细地址', '设备数量', '创建时间'] },
-  deviceSpace: { title: '空间信息', filters: ['空间名称'], cols: ['空间名称', '所属位置', '设备数量', '创建时间'] },
-  networkCertificate: { title: '证书管理', filters: ['证书名称'], cols: ['证书名称', '证书类型', '到期时间', '状态'] },
-  networkProtocol: { title: '协议管理', filters: ['协议名称'], cols: ['协议名称', '协议类型', '版本', '状态'] },
-  networkType: { title: '网络组件', filters: ['组件名称'], cols: ['组件名称', '组件类型', '状态', '创建时间'] },
-  networkGateway: { title: '网关服务', filters: ['服务名称'], cols: ['服务名称', '服务地址', '端口', '状态'] },
-  networkPlugin: { title: '插件管理', filters: ['插件名称'], cols: ['插件名称', '版本', '类型', '状态'] },
-  eventConfig: { title: '事件配置', filters: ['事件名称', '事件等级', '事件类型'], cols: ['事件名称', '事件类型', '事件等级', '状态', '创建时间'] },
-  eventLog: { title: '事件日志', filters: ['事件名称', '设备编码'], cols: ['事件名称', '设备编码', '事件等级', '发生时间', '状态'] },
-  ruleInstance: { title: '规则实例', filters: ['规则名称'], cols: ['规则名称', '关联事件', '状态', '创建时间'] },
-  eventLevel: { title: '事件等级', filters: ['等级名称'], cols: ['等级名称', '等级颜色', '描述', '状态'] },
-  eventType: { title: '事件类型', filters: ['类型名称'], cols: ['类型名称', '类型编码', '描述', '状态'] },
-  dataChannel: { title: '通道管理', filters: ['通道名称', '采集器'], cols: ['通道名称', '采集器', '协议', '状态', '创建时间'] },
-  dataCollector: { title: '采集器', filters: ['采集器名称'], cols: ['采集器名称', 'IP地址', '通道数', '状态'] },
-  noticeConfig: { title: '通知配置', filters: ['配置名称', '通知类型'], cols: ['配置名称', '通知方式', '接收人', '状态'] },
-  noticeTemplate: { title: '通知模板', filters: ['模版名称', '通知类型'], cols: ['模板名称', '通知类型', '标题', '状态', '更新时间'] },
-  gatewayConfig: { title: '视频配置', filters: ['设备编码', '设备名称'], cols: ['网关名称', '设备编码', '通道数', '在线状态'] },
-  logApi: { title: '接口日志', filters: ['服务id', '请求接口'], cols: ['操作人', '接口地址', '请求方式', '耗时', '操作时间'] },
-  logError: { title: '错误日志', filters: ['错误信息'], cols: ['错误信息', '接口地址', '发生时间'] },
-  logAdminApi: { title: '管理员接口日志', filters: ['服务id', '请求接口'], cols: ['操作人', '接口地址', '请求方式', '耗时', '操作时间'] },
-  logAdminError: { title: '管理员错误日志', filters: ['错误信息'], cols: ['错误信息', '接口地址', '发生时间'] },
-  dataSource: { title: '数据源管理', filters: ['数据源名称', '数据类型'], cols: ['数据源名称', '类型', '地址', '状态'] },
-  dataDestination: { title: '数据目的地', filters: ['名称', '流转方式'], cols: ['目的地名称', '类型', '地址', '状态'] },
-  dataRule: { title: '数据流转规则', filters: ['规则名称', '状态'], cols: ['规则名称', '数据源', '目的地', '状态', '创建时间'] },
-  authorityRole: { title: '角色管理', filters: ['角色名称', '角色别名'], cols: ['角色名称', '角色编码', '成员数', '状态', '创建时间'] },
-  authorityDataScope: { title: '数据权限', filters: ['角色名称'], cols: ['角色名称', '数据范围', '创建时间'] },
-  authorityApiScope: { title: '接口权限', filters: ['角色名称'], cols: ['角色名称', '接口权限', '更新时间'] },
-  systemDept: { title: '机构管理', filters: ['机构名称', '机构类型'], cols: ['机构名称', '负责人', '联系电话', '状态', '创建时间'] },
-  systemPost: { title: '岗位管理', filters: ['岗位名称', '岗位编码'], cols: ['岗位名称', '岗位编码', '排序', '状态', '创建时间'] },
-  systemDict: { title: '系统字典', filters: ['字典名称'], cols: ['字典名称', '字典编码', '类型', '状态'] },
-  systemDictBiz: { title: '业务字典', filters: ['字典名称'], cols: ['字典名称', '字典编码', '业务模块', '状态'] },
-  systemMenu: { title: '菜单管理', filters: ['菜单名称'], cols: ['菜单名称', '路由地址', '权限标识', '排序', '状态'] },
-  systemParam: { title: '参数管理', filters: ['参数名称', '参数键'], cols: ['参数名称', '参数键', '参数值', '状态'] },
-  systemClient: { title: '应用管理', filters: ['应用名称'], cols: ['应用名称', '应用编码', '密钥', '状态'] },
-  systemRegion: { title: '行政区划', filters: ['区域名称'], cols: ['区域名称', '区域编码', '层级', '状态'] }
-}
-
-type ExactCfg = { cols: string[]; rows: string[][]; ops?: string[]; total?: string; empty?: string; noAdd?: boolean }
-
-const exactCfg: Record<string, ExactCfg> = {
-  networkCertificate: {
-    cols: ['名称', '类型', '描述'],
-    rows: [['Pentest', 'PEM', 'Pentest']],
-    ops: ['编辑', '删除'],
-    total: '共 1 条记录 第 1/1页'
-  },
-  networkProtocol: {
-    cols: ['名称', '类型', '描述'],
-    rows: [['Pentest', 'PEM', 'Pentest']],
-    ops: ['编辑', '删除'],
-    total: '共 1 条记录 第 1/1页'
-  },
-  networkPlugin: {
-    cols: ['插件名称', '版本', '插件类型', '文件路径', '创建时间'],
-    rows: [
-      ['Pentest', '-', '普通类', 'http://192.168.12.19:8258', '2025-08-08 10:37:51'],
-      ['安科瑞mudbus-tcp插件', '-', '工业类', '', '2024-09-12 11:55:17'],
-      ['大华插件pullData修复版本', '1.5.4', '普通类', '', '2024-08-26 16:48:30'],
-      ['大华查看遗漏数量', '1.5.3', '普通类', '', '2024-08-26 16:16:54'],
-      ['大华0814-bak', '1.4', '普通类', '', '2024-08-14 16:59:21'],
-      ['中天-GPS系统-JT808-2013', '1.0.0', '普通类', '', '2024-07-15 10:15:43']
-    ],
-    ops: ['编辑', '删除']
-  },
-  eventConfig: {
-    cols: ['事件名称', '事件等级', '事件类型', '触发类型', '事件状态', '创建时间'],
-    rows: [
-      ['陌生人告警', 'test', '一般事件类型', '设备触发', '已启动', '2026-06-15 13:56:02'],
-      ['海威达门禁_设备离线', '一般事件等级', '一般事件类型', '设备触发', '已启动', '2025-06-18 17:50:41'],
-      ['云天励飞', '一般事件等级', '一般事件类型', '设备触发', '已启动', '2025-02-08 11:30:41'],
-      ['考勤机离线告警', '一般事件等级', '一般事件类型', '设备触发', '已启动', '2025-01-20 17:01:30']
-    ],
-    ops: ['查看', '停用']
-  },
-  eventLog: {
-    cols: ['事件名称', '事件类型', '事件等级', '触发方式', '告警时间', '处理状态'],
-    rows: [
-      ['考勤机离线告警', '一般事件类型', '一般事件等级', '设备触发', '2026-04-30 11:39:07', '未处理'],
-      ['考勤机离线告警', '一般事件类型', '一般事件等级', '设备触发', '2026-04-30 11:39:07', '未处理'],
-      ['考勤机离线告警', '一般事件类型', '一般事件等级', '设备触发', '2026-04-30 11:39:07', '未处理']
-    ],
-    ops: ['详情', '处理']
-  },
-  eventLevel: {
-    cols: ['等级名称', '来源', '事件数量', '说明'],
-    rows: [['一般事件等级', '-', '13', ''], ['test', '-', '1', '']],
-    ops: ['编辑', '删除']
-  },
-  eventType: {
-    cols: ['类型', '来源', '事件数量', '说明'],
-    rows: [['shijian_skg', '', '1241', '0'], ['一般事件类型', '-', '14', '']],
-    ops: ['编辑', '添加子类型', '删除']
-  },
-  dataChannel: {
-    cols: ['通道名称', '插件', '说明'],
-    rows: [['test', '安科瑞mudbus-tcp插件', '-'], ['安科瑞电表', '安科瑞mudbus-tcp插件', '-']],
-    ops: ['查看', '编辑', '采集设备', '删除']
-  },
-  dataCollector: {
-    cols: ['采集器名称', '采集器状态', '日志存储', '说明'],
-    rows: [['12P03-1', '未启用', '开启', '-'], ['12P02-1', '未启用', '开启', '-'], ['2G11', '未启用', '开启', '-']],
-    ops: ['启用', '编辑', '删除', '运行状态', '变量管理']
-  },
-  noticeConfig: {
-    cols: ['配置名称', '通知类型', '服务商'],
-    rows: [
-      ['邮件通知', '邮件通知', '默认'],
-      ['阿里云短信对接配置', '短信通知', '阿里云'],
-      ['阿里云语音配置', '语音通知', '阿里云'],
-      ['邮件测试通知告警', '邮件通知', '默认'],
-      ['钉钉测试通知告警', '钉钉群通知', '默认']
-    ],
-    ops: ['编辑', '删除', '通知记录'],
-    total: '共 5 条记录 第 1/1页'
-  },
-  noticeTemplate: {
-    cols: ['模版名称', '通知类型', '服务商'],
-    rows: [
-      ['邮件通知模板', '邮件通知', '默认'],
-      ['测试语音', '语音通知', '阿里云'],
-      ['测试阿里云语音', '语音通知', '阿里云'],
-      ['测试阿里云短信', '短信通知', '阿里云']
-    ],
-    ops: ['编辑', '删除'],
-    total: '共 4 条记录 第 1/1页'
-  },
-  gatewayConfig: {
-    cols: ['设备编码', '设备名称', '设备状态', '业务节点', '产品分类', '产品名称'],
-    rows: [
-      ['1000027$1$0$164', '3#6F-X23', '在线', '6F', '大华视频监控', '大华视频监控'],
-      ['1000027$1$0$136', '3#6F-X19', '在线', '6F', '大华视频监控', '大华视频监控'],
-      ['1000038$1$0$120', 'AF1-2-OASP002', '在线', '', '大华视频监控', '大华视频监控'],
-      ['1000027$1$0$133', '3#9F-楼梯JK02', '在线', '', '大华视频监控', '大华视频监控']
-    ],
-    ops: ['查看']
-  },
-  logApi: {
-    cols: ['服务id', '服务host', '服务ip', '软件环境', '日志名', '请求方法', '请求接口', '日志时间'],
-    rows: [],
-    ops: [],
-    empty: '暂无数据',
-    noAdd: true
-  },
-  logError: {
-    cols: ['服务ID', '主机名', '服务器IP地址', '请求方法', '请求接口', '日志时间'],
-    rows: [],
-    ops: [],
-    empty: '暂无数据',
-    noAdd: true
-  },
-  logAdminApi: {
-    cols: ['服务id', '服务host', '服务ip', '软件环境', '日志名', '请求方法', '请求接口', '日志时间'],
-    noAdd: true,
-    rows: [
-      ['iot-user', 'localhost.localdomain', '172.20.0.1:8102', 'dev', '用户修改', 'POST', '/update', '2025-08-18 15:10:36'],
-      ['iot-rule', 'localhost.localdomain', '172.21.0.1:8117', 'dev', '新增或修改流转规则', 'POST', '/data_flow_relation/submit', '2025-08-18 13:49:22'],
-      ['iot-network', 'localhost.localdomain', '172.20.0.1:8122', 'dev', '网络组件', 'POST', '/network/update', '2025-08-18 11:20:05']
-    ],
-    ops: ['查看']
-  },
-  logAdminError: {
-    cols: ['服务ID', '主机名', '服务器IP地址', '请求方法', '请求接口', '日志时间'],
-    rows: [],
-    ops: [],
-    empty: '暂无数据',
-    noAdd: true
-  },
-  dataSource: {
-    cols: ['数据源ID', '数据源名称', '数据类型', '创建时间'],
-    rows: [
-      ['1855881101428396033', '门禁信息', '产品', '2024-11-11 15:51:50'],
-      ['1838490626216169473', '日志推送-all', '产品', '2024-09-24 16:08:17'],
-      ['1815317622770634753', '大华抓拍测试', '产品', '2024-07-22 17:27:03'],
-      ['1812765220133670914', '能耗实时数据', '产品', '2024-07-15 16:24:43'],
-      ['1805854753104596994', 'iot推送-刷卡机', '产品', '2024-06-26 14:44:59']
-    ],
-    ops: ['编辑', '删除']
-  },
-  dataDestination: {
-    cols: ['目的地ID', '名称', '流转方式', '创建时间', '说明'],
-    rows: [
-      ['1953634548029853697', 'PentestHTTP', 'http', '2025-08-08 09:49:08', 'test'],
-      ['1953373289132855298', 'PentestTCP', 'tcp', '2025-08-07 16:30:59', 'Pentest'],
-      ['1838490830357139457', '日志推送-all', 'kafka', '2024-09-24 16:09:06', '业务平台日志推送'],
-      ['1815318074937577473', '大华抓拍测试', 'kafka', '2024-07-22 17:28:51', '-']
-    ],
-    ops: ['编辑', '删除']
-  },
-  dataRule: {
-    cols: ['规则ID', '规则名称', '数据源', '数据目的地', '状态', '创建时间', '说明'],
-    rows: [
-      ['1964945958919737345', 'test', '门禁信息', '日志推送-all', '未启动', '2025-09-08 14:56:38', 'test'],
-      ['1953374355471732737', 'PTDataStream', '门禁信息', 'test11, PentestTCP', '未启动', '2025-08-07 16:35:13', '-'],
-      ['1952663144153223170', '日志推送-all', '日志推送-all', '日志推送-all', '已启动', '2025-08-05 17:29:07', '']
-    ],
-    ops: ['启动', '编辑', '流转记录', '删除']
-  },
-  authorityRole: {
-    cols: ['租户ID', '角色名称', '角色别名', '排序'],
-    rows: [],
-    ops: [],
-    empty: '暂无数据',
-    total: '共 0 条记录 第 1/1页'
-  },
-  authorityDataScope: {
-    cols: ['菜单名称', '菜单编号', '菜单别名', '路由地址', '排序'],
-    rows: [
-      ['首页', 'dashboard-workplace', 'dashboard-workplace', '/business/dashboard/workplace', '1'],
-      ['设备管理', 'device', 'menu', '/business/device', '2'],
-      ['设备接入', 'network', 'menu', '/business/network', '3'],
-      ['事件中心', 'event-center', 'menu', '/business/event-center', '4']
-    ],
-    ops: ['配置'],
-    noAdd: true
-  },
-  authorityApiScope: {
-    cols: ['菜单名称', '菜单编号', '路由地址', '排序'],
-    rows: [
-      ['首页', 'dashboard-workplace', '/business/dashboard/workplace', '1'],
-      ['设备管理', 'menu', '/business/device', '2'],
-      ['设备接入', 'menu', '/business/network', '3'],
-      ['事件中心', 'menu', '/business/event-center', '4'],
-      ['数据采集', 'data', '/business/data', '5']
-    ],
-    ops: ['配置'],
-    noAdd: true
-  },
-  systemDept: {
-    cols: ['租户ID', '机构名称', '机构全称', '机构类型', '排序'],
-    rows: [
-      ['000000', '测试小组', '测试小组', '', '4'],
-      ['000000', '安全部门', '安全部门', '', '1'],
-      ['000000', '行政部门', '行政部门', '', '1'],
-      ['000000', '信息中心', '信息中心', '', '0']
-    ],
-    ops: ['修改', '删除', '查看', '新增下级']
-  },
-  systemPost: {
-    cols: ['租户ID', '岗位类型', '岗位编号', '岗位名称', '岗位排序'],
-    rows: [
-      ['000000', '高层', 'ceo', 'test', '1'],
-      ['000000', '高层', 'coo', '首席运营官', '2'],
-      ['000000', '高层', 'cfo', '首席财务官', '3'],
-      ['000000', '高层', 'cto', '首席技术官', '4']
-    ],
-    ops: ['修改', '删除', '查看']
-  },
-  systemDict: {
-    cols: ['字典名称', '字典编号', '是否封存', '排序'],
-    rows: [
-      ['性别', 'sex', '否', '1'],
-      ['园区区域空间性质', 'park_area_property', '否', '1'],
-      ['预案等级', 'sunwoda.planLevel', '否', '1'],
-      ['供应商', 'gys', '是', '1'],
-      ['告警类别变量', 'alarm_value', '否', '1']
-    ],
-    ops: ['修改', '查看', '列表']
-  },
-  systemDictBiz: {
-    cols: ['字典名称', '字典编号', '是否封存', '排序'],
-    rows: [
-      ['LoRa', 'dictOverall', '否', '-1'],
-      ['卫星', 'dictOverall', '否', '-1'],
-      ['以太网', 'dictOverall', '否', '-1'],
-      ['照明综合监管平台', 'dictProject', '否', '-1'],
-      ['GSM/GPRS', 'dictOverall', '否', '-1']
-    ],
-    ops: ['修改', '查看', '列表']
-  },
-  systemMenu: {
-    cols: ['菜单名称', '菜单图标', '菜单编号', '菜单别名', '路由地址', '排序'],
-    rows: [
-      ['新增', '', 'user_add', 'add', '/business/system/user/add', '1'],
-      ['首页', 'dashboard-workplace', 'dashboard-workplace', 'menu', '/business/dashboard/workplace', '1'],
-      ['修改', 'user_edit', 'edit', 'edit', '/business/system/user/edit', '2'],
-      ['设备管理', 'device', 'menu', 'menu', '/business/device', '2']
-    ],
-    ops: ['修改', '删除', '查看']
-  },
-  systemParam: {
-    cols: ['参数名称', '参数键名', '参数键值'],
-    rows: [
-      ['是否开启注册功能', 'account.registerUser', 'true'],
-      ['租户默认账号额度', 'tenant.default.accountNumber', '100'],
-      ['租户默认菜单集合', 'tenant.default.menuCode', ''],
-      ['主系统显示名称', 'layout.title', 'Iot物联平台'],
-      ['主系统Logo图片', 'layout.logo', ''],
-      ['密码最大错误次数', 'passwordErrorsRestrictions', '5']
-    ],
-    ops: ['修改', '查看', '删除']
-  },
-  systemClient: {
-    cols: ['客户端id', '客户端密钥', '授权范围', '授权类型', '回调地址', '令牌过期秒数'],
-    rows: [
-      ['sword', 'sword_secret', 'all', '', 'http://localhost:8888', '36000'],
-      ['saber', 'saber_secret', 'all', '', 'http://localhost:8080', '36000']
-    ],
-    ops: ['修改', '删除', '查看']
-  },
-  deviceLocation: {
-    cols: ['设备CODE', '名称'],
-    rows: [
-      ['1000027$1$0$164', '3#6F-X23'],
-      ['1000027$1$0$163', '3#6F-X29'],
-      ['1000027$1$0$162', '3#6F-X28'],
-      ['1000027$1$0$161', '3#6F-X15'],
-      ['1000027$1$0$160', '3#6F-X24']
-    ],
-    ops: ['详情', '禁用']
-  }
+function DetailGrid({ row }: { row: Row }) {
+  return (
+    <div className="iot-detail-grid">
+      {Object.entries(row).map(([k, v]) => (
+        <div key={k}><span>{k}</span><b>{v || '-'}</b></div>
+      ))}
+    </div>
+  )
 }
 
 function IotList({ page }: { page: string }) {
-  const cfg = listCfg[page] || { title: pageLabel[page] || '', filters: ['关键字'], cols: ['名称', '状态', '创建时间'] }
-  const ex = exactCfg[page]
-  const cols = ex?.cols || cfg.cols
-  const rows = ex?.rows || [
-    ['测试数据1', '启用', '2026-12-11 09:30:00'],
-    ['测试数据2', '启用', '2026-12-10 16:20:00'],
-    ['测试数据3', '禁用', '2026-12-09 11:05:00']
-  ]
-  const ops = ex ? ex.ops || [] : ['查看', '编辑', '删除']
-  const tag = (v: string) => {
-    if (!['在线', '启用', '已启动', '是', '未启用', '未处理', '否', '禁用', '未启动'].includes(v)) return v
-    const ok = ['在线', '启用', '已启动', '是'].includes(v)
-    const warn = v === '未处理'
-    return <span className={`iot-tag ${ok ? 'iot-tag--green' : warn ? 'iot-tag--orange' : 'iot-tag--gray'}`}>{v}</span>
+  const spec: ListSpec = iotListSpecs[page] || {
+    title: pageLabel[page] || page,
+    filters: [{ label: '关键字' }],
+    columns: ['名称', '状态', '创建时间'],
+    rows: [['测试数据1', '启用', '2026-12-11 09:30:00'], ['测试数据2', '启用', '2026-12-10 16:20:00']],
+    ops: ['查看', '编辑', '删除']
   }
+  const { toast, show } = useToast()
+  const [rows, setRows] = useState<Row[]>(() => spec.rows.map((r) => Object.fromEntries(spec.columns.map((c, i) => [c, r[i] || '']))))
+  const [filters, setFilters] = useState<string[]>(() => spec.filters.map(() => ''))
+  const [applied, setApplied] = useState<string[]>(() => spec.filters.map(() => ''))
+  const [pageNo, setPageNo] = useState(1)
+  const [pageSize, setPageSize] = useState(10)
+  const [modal, setModal] = useState<null | { kind: 'form' | 'view' | 'confirm' | 'records' | 'bind' | 'variables' | 'process' | 'import' | 'perm' | 'scopeForm' | 'dict' | 'debug' | 'regionImport' | 'regionExport'; title: string; idx?: number; row?: Row; op?: string }>(null)
+  const [form, setForm] = useState<Record<string, string>>({})
+  const [detail, setDetail] = useState<Record<string, string>>({})
+  const [permTab, setPermTab] = useState('菜单权限')
+  const [permChecked, setPermChecked] = useState<string[]>(['平台首页'])
+  const [processText, setProcessText] = useState('')
+
+  const list = rows.filter((r) =>
+    applied.every((v, i) => {
+      if (!v) return true
+      if (spec.filters[i].type === 'select') return Object.values(r).some((c) => c === v)
+      return Object.values(r).some((c) => c.toLowerCase().includes(v.toLowerCase()))
+    })
+  )
+  const pages = Math.max(1, Math.ceil(list.length / pageSize))
+  const view = list.slice((pageNo - 1) * pageSize, pageNo * pageSize)
+
+  const openForm = (row?: Row, idx?: number, title?: string) => {
+    const init: Record<string, string> = {}
+    ;(spec.form || []).forEach((fd) => {
+      init[fd.label] = row ? row[fd.col || fd.label] || '' : ''
+    })
+    setForm(init)
+    setModal({ kind: 'form', title: title || (row ? `编辑${spec.title}` : `新增${spec.title}`), idx, row })
+  }
+
+  const save = () => {
+    const missing = (spec.form || []).find((fd) => fd.required && !String(form[fd.label] || '').trim())
+    if (missing) { show(`请填写${missing.label}`); return }
+    const next = rows.slice()
+    if (modal?.idx !== undefined) {
+      const row = { ...next[modal.idx] }
+      ;(spec.form || []).forEach((fd) => { row[fd.col || fd.label] = form[fd.label] || '' })
+      next[modal.idx] = row
+    } else {
+      const row: Row = {}
+      spec.columns.forEach((c) => {
+        const fd = (spec.form || []).find((x) => (x.col || x.label) === c)
+        row[c] = fd ? form[fd.label] || '' : c === '状态' ? '启用' : c === '创建时间' ? nowText() : c === '排序' ? String(rows.length + 1) : c === '标识' ? 'ID' + (rows.length + 1) : ''
+      })
+      ;(spec.form || []).forEach((fd) => {
+        if (!spec.columns.includes(fd.col || fd.label)) return
+      })
+      next.unshift(row)
+    }
+    setRows(next)
+    setModal(null)
+    show('保存成功')
+  }
+
+  const remove = (idx: number) => {
+    setRows(rows.filter((_, i) => i !== idx))
+    setModal(null)
+    show('删除成功')
+  }
+
+  const onOp = (op: string, row: Row) => {
+    const realIdx = rows.indexOf(row)
+    switch (op) {
+      case '查看':
+      case '详情':
+        setDetail(row)
+        setModal({ kind: 'view', title: `${spec.title}详情`, idx: realIdx, row })
+        break
+      case '编辑':
+      case '修改':
+        openForm(row, realIdx)
+        break
+      case '删除':
+        setModal({ kind: 'confirm', title: '确认删除？', idx: realIdx, row, op: '删除' })
+        break
+      case '启用':
+      case '停用':
+      case '启动':
+      case '停止':
+        setModal({ kind: 'confirm', title: `确认${op}？`, idx: realIdx, row, op })
+        break
+      case '通知记录':
+      case '流转记录':
+      case '日志':
+        setModal({ kind: 'records', title: op, idx: realIdx, row, op })
+        break
+      case '采集设备':
+      case '绑定设备':
+        setModal({ kind: 'bind', title: '采集设备', idx: realIdx, row })
+        break
+      case '变量管理':
+        setModal({ kind: 'variables', title: '变量管理', idx: realIdx, row })
+        break
+      case '运行状态':
+        setModal({ kind: 'records', title: '运行状态', idx: realIdx, row, op: '运行状态' })
+        break
+      case '配置':
+        setModal({ kind: 'scopeForm', title: '权限配置', idx: realIdx, row })
+        break
+      case '权限设置':
+        setModal({ kind: 'perm', title: '权限配置', idx: realIdx, row })
+        break
+      case '列表':
+        setModal({ kind: 'dict', title: `${row['字典名称'] || ''} - 字典列表`, idx: realIdx, row })
+        break
+      case '处理':
+        setProcessText('')
+        setModal({ kind: 'process', title: '告警处理结果', idx: realIdx, row })
+        break
+      case '执行':
+        show('执行成功! 正在执行下发到设备，可能存在时延...')
+        break
+      case '新增子':
+      case '添加子类型':
+        openForm(undefined, undefined, op === '新增子' ? '添加子分类' : '添加子类型')
+        break
+      case '新增下级':
+        openForm(undefined, undefined, '新增下级机构')
+        break
+      case '导入':
+      case '批量导入':
+        setModal({ kind: 'regionImport', title: op === '导入' ? '行政区划数据导入' : '批量导入' })
+        break
+      case '导出':
+        setModal({ kind: 'regionExport', title: '行政区划导出确认' })
+        break
+      case '调试':
+        setModal({ kind: 'debug', title: '行政区划数据调试' })
+        break
+      default:
+        show(`${op}成功`)
+    }
+  }
+
   return (
     <div className="iot-page">
       <div className="iot-card iot-filtercard">
-        <div className="iot-toolbar">
+        <div className="iot-toolbar iot-toolbar--wrap">
           <div className="iot-toolbar__left">
-            {cfg.filters.map((f) => (
-              <input key={f} placeholder={f} />
+            {spec.filters.map((fd, i) => (
+              fd.type === 'select' ? (
+                <IotSelect
+                  key={fd.label}
+                  className="iot-input iot-input--sm"
+                  options={fd.options || []}
+                  placeholder={fd.label}
+                  value={filters[i]}
+                  onChange={(e) => { const n = filters.slice(); n[i] = e.target.value; setFilters(n) }}
+                />
+              ) : fd.type === 'date' ? (
+                <IotInput key={fd.label} className="iot-input iot-input--sm" type="datetime-local" placeholder={fd.label} value={filters[i]} onChange={(e) => { const n = filters.slice(); n[i] = e.target.value; setFilters(n) }} />
+              ) : (
+                <IotInput key={fd.label} className="iot-input iot-input--sm" placeholder={fd.label} value={filters[i]} onChange={(e) => { const n = filters.slice(); n[i] = e.target.value; setFilters(n) }} />
+              )
             ))}
-            <button className="iot-btn iot-btn--primary">查 询</button>
-            <button className="iot-btn">重 置</button>
+            <button className="iot-btn iot-btn--primary" onClick={() => { setApplied(filters); setPageNo(1); show('查询完成') }}>查 询</button>
+            <button className="iot-btn" onClick={() => { setFilters(spec.filters.map(() => '')); setApplied(spec.filters.map(() => '')); setPageNo(1) }}>重 置</button>
           </div>
         </div>
       </div>
+
       <div className="iot-card">
-        {!ex?.noAdd && (
-          <div className="iot-toolbar">
-            <div className="iot-toolbar__left">
-              <button className="iot-btn iot-btn--primary">+ 新增</button>
-            </div>
+        <div className="iot-toolbar">
+          <div className="iot-toolbar__left">
+            {!spec.noAdd && <button className="iot-btn iot-btn--primary" onClick={() => openForm()}>+ {spec.addLabel || '新增'}</button>}
           </div>
-        )}
+          <div className="iot-toolbar__right">
+            {(spec.toolbar || []).map((b) => (
+              <button key={b} className="iot-btn" onClick={() => onOp(b, {})}>{b}</button>
+            ))}
+          </div>
+        </div>
         <table className="iot-table">
           <thead>
             <tr>
-              {cols.map((c) => <th key={c}>{c}</th>)}
-              {ops.length > 0 && <th>操作</th>}
+              {spec.columns.map((c) => <th key={c}>{c}</th>)}
+              {spec.ops.length > 0 && <th>操作</th>}
             </tr>
           </thead>
           <tbody>
-            {rows.length === 0 ? (
-              <tr><td colSpan={cols.length + (ops.length ? 1 : 0)}><div className="iot-empty">{ex?.empty || '暂无数据'}</div></td></tr>
-            ) : rows.map((r, i) => (
-              <tr key={i}>
-                {cols.map((c, ci) => (
-                  <td key={c}>{c === '状态' || c === '处理状态' || c === '事件状态' || c === '采集器状态' || c === '是否封存' ? tag(r[ci] || '') : (r[ci] ?? '')}</td>
+            {view.length === 0 ? (
+              <tr><td colSpan={spec.columns.length + (spec.ops.length ? 1 : 0)}><div className="iot-empty">{spec.empty || '暂无数据'}</div></td></tr>
+            ) : view.map((r) => (
+              <tr key={JSON.stringify(r)}>
+                {spec.columns.map((c) => (
+                  <td key={c}>{c === '状态' || c === '处理状态' || c === '事件状态' || c === '采集器状态' || c === '是否封存' || c === '设备状态' ? <StatusTag value={r[c] || ''} /> : r[c]}</td>
                 ))}
-                {ops.length > 0 && <td className="iot-ops">{ops.map((o) => <a key={o}>{o}</a>)}</td>}
+                {spec.ops.length > 0 && (
+                  <td className="iot-ops">
+                    {spec.ops.map((o) => <a key={o} onClick={() => onOp(o, r)}>{o}</a>)}
+                  </td>
+                )}
               </tr>
             ))}
           </tbody>
         </table>
         <div className="iot-pager">
-          <span>{ex?.total || `共 ${rows.length} 条记录 第 1/1页`}</span>
-          <button disabled>‹</button>
-          <button className="is-active">1</button>
-          <button disabled>›</button>
-          <select><option>10 条/页</option></select>
+          <span>{spec.total || `共 ${list.length} 条记录 第 ${pageNo}/${pages}页`}</span>
+          <button disabled={pageNo <= 1} onClick={() => setPageNo(pageNo - 1)}>‹</button>
+          {Array.from({ length: pages }, (_, i) => i + 1).slice(0, 7).map((p) => (
+            <button key={p} className={p === pageNo ? 'is-active' : ''} onClick={() => setPageNo(p)}>{p}</button>
+          ))}
+          <button disabled={pageNo >= pages} onClick={() => setPageNo(pageNo + 1)}>›</button>
+          <select value={pageSize} onChange={(e) => { setPageSize(Number(e.target.value)); setPageNo(1) }}>
+            {[10, 20, 50].map((n) => <option key={n} value={n}>{n} 条/页</option>)}
+          </select>
         </div>
       </div>
+
+      <IotModal
+        open={!!modal}
+        title={modal?.title || ''}
+        width={modal?.kind === 'form' ? 640 : modal?.kind === 'bind' ? 680 : 520}
+        onClose={() => setModal(null)}
+        footer={
+          modal?.kind === 'view' ? (
+            <button className="iot-btn iot-btn--primary" onClick={() => setModal(null)}>关闭</button>
+          ) : modal?.kind === 'form' ? (
+            <>
+              <button className="iot-btn" onClick={() => setModal(null)}>取消</button>
+              <button className="iot-btn iot-btn--primary" onClick={save}>确定</button>
+            </>
+          ) : modal?.kind === 'confirm' ? (
+            <>
+              <button className="iot-btn" onClick={() => setModal(null)}>取消</button>
+              <button className="iot-btn iot-btn--primary" onClick={() => {
+                if (modal.idx === undefined) { setModal(null); return }
+                if (modal.op === '删除') remove(modal.idx)
+                else {
+                  const next = rows.slice()
+                  const row = { ...next[modal.idx] }
+                  const key = ['状态', '事件状态', '采集器状态', '设备状态'].find((k) => k in row) || '状态'
+                  row[key] = modal.op === '启用' || modal.op === '启动' ? '启用' : '停用'
+                  next[modal.idx] = row
+                  setRows(next)
+                  setModal(null)
+                  show('操作成功')
+                }
+              }}>确定</button>
+            </>
+          ) : modal?.kind === 'process' ? (
+            <>
+              <button className="iot-btn" onClick={() => setModal(null)}>取消</button>
+              <button className="iot-btn iot-btn--primary" onClick={() => {
+                if (!processText.trim()) { show('请输入处理结果'); return }
+                if (modal.idx !== undefined) {
+                  const next = rows.slice()
+                  next[modal.idx] = { ...next[modal.idx], 处理状态: '已处理' }
+                  setRows(next)
+                }
+                setModal(null)
+                show('保存成功')
+              }}>确定</button>
+            </>
+          ) : modal?.kind === 'regionExport' ? (
+            <>
+              <button className="iot-btn" onClick={() => setModal(null)}>取消</button>
+              <button className="iot-btn iot-btn--primary" onClick={() => { setModal(null); show('行政区划数据导出中...') }}>确定</button>
+            </>
+          ) : modal?.kind === 'regionImport' ? (
+            <>
+              <button className="iot-btn" onClick={() => setModal(null)}>取消</button>
+              <button className="iot-btn iot-btn--primary" onClick={() => { setModal(null); show('导入成功') }}>确定</button>
+            </>
+          ) : modal?.kind === 'debug' ? (
+            <>
+              <button className="iot-btn" onClick={() => setModal(null)}>关闭</button>
+              <button className="iot-btn iot-btn--primary" onClick={() => show('调试完成')}>开始调试</button>
+            </>
+          ) : modal?.kind === 'bind' ? (
+            <>
+              <button className="iot-btn" onClick={() => setModal(null)}>取消</button>
+              <button className="iot-btn iot-btn--primary" onClick={() => { setModal(null); show('操作成功') }}>确定</button>
+            </>
+          ) : modal?.kind === 'scopeForm' ? (
+            <>
+              <button className="iot-btn" onClick={() => setModal(null)}>取消</button>
+              <button className="iot-btn iot-btn--primary" onClick={() => { setModal(null); show('保存成功') }}>确定</button>
+            </>
+          ) : (
+            <button className="iot-btn iot-btn--primary" onClick={() => setModal(null)}>确定</button>
+          )
+        }
+      >
+        {modal?.kind === 'form' && (
+          <div className="iot-form-grid">
+            {(spec.form || []).map((fd) => (
+              <IotField key={fd.label} label={fd.label} required={fd.required} wide={fd.wide} hint={fd.type === 'upload' ? '支持 jpg、png、jpeg 格式' : undefined}>
+                {fd.type === 'select' ? (
+                  <IotSelect options={fd.options || []} placeholder="请选择" value={form[fd.label] || ''} onChange={(e) => setForm({ ...form, [fd.label]: e.target.value })} />
+                ) : fd.type === 'textarea' ? (
+                  <IotTextarea rows={3} placeholder={fd.placeholder} value={form[fd.label] || ''} onChange={(e) => setForm({ ...form, [fd.label]: e.target.value })} />
+                ) : fd.type === 'upload' ? (
+                  <div className="iot-uploadbox iot-uploadbox--sm" onClick={() => show('上传成功')}>
+                    <p>点击上传</p>
+                  </div>
+                ) : (
+                  <IotInput type={fd.type === 'number' ? 'number' : fd.type === 'date' ? 'date' : 'text'} placeholder={fd.placeholder} value={form[fd.label] || ''} onChange={(e) => setForm({ ...form, [fd.label]: e.target.value })} />
+                )}
+              </IotField>
+            ))}
+          </div>
+        )}
+        {modal?.kind === 'view' && <DetailGrid row={detail} />}
+        {modal?.kind === 'confirm' && <p className="iot-confirm-text">{modal.title}</p>}
+        {modal?.kind === 'records' && modal.row && (
+          modal.op === '流转记录' ? (
+            <table className="iot-table">
+              <thead><tr><th>流转名称</th><th>执行时间</th><th>执行结果</th><th>操作</th></tr></thead>
+              <tbody>
+                <tr><td>日志推送-all</td><td>2026-12-11 10:30:00</td><td><StatusTag value="成功" /></td><td className="iot-ops"><a onClick={() => show('查看流转详情')}>详情</a></td></tr>
+                <tr><td>日志推送-all</td><td>2026-12-11 09:30:00</td><td><StatusTag value="失败" /></td><td className="iot-ops"><a onClick={() => show('查看流转详情')}>详情</a></td></tr>
+              </tbody>
+            </table>
+          ) : modal.op === '日志' ? (
+            <table className="iot-table">
+              <thead><tr><th>时间</th><th>节点</th><th>日志级别</th><th>内容</th></tr></thead>
+              <tbody>
+                <tr><td>2026-12-11 10:30:00</td><td>trigger</td><td>INFO</td><td>设备离线触发规则</td></tr>
+                <tr><td>2026-12-11 10:30:01</td><td>action</td><td>INFO</td><td>执行消息通知成功</td></tr>
+              </tbody>
+            </table>
+          ) : modal.op === '运行状态' ? (
+            <>
+              <div className="iot-detail-grid">
+                <div><span>采集器名称</span><b>{modal.row['采集器名称']}</b></div>
+                <div><span>运行状态</span><b>运行正常</b></div>
+                <div><span>最后采集时间</span><b>2026-12-11 11:30:12</b></div>
+                <div><span>今日采集次数</span><b>1,286</b></div>
+              </div>
+              <h4 className="iot-subtitle">采集信息</h4>
+              <table className="iot-table">
+                <thead><tr><th>时间</th><th>类型</th><th>状态</th><th>报文内容</th></tr></thead>
+                <tbody><tr><td>11:30:12</td><td>心跳</td><td><StatusTag value="成功" /></td><td>0x01 0x03 0x00 0x00</td></tr></tbody>
+              </table>
+            </>
+          ) : (
+            <table className="iot-table">
+              <thead><tr><th>通知时间</th><th>状态</th><th>收信人</th><th>操作</th></tr></thead>
+              <tbody>
+                <tr><td>2026-12-11 10:20:00</td><td><StatusTag value="成功" /></td><td>管理员</td><td className="iot-ops"><a onClick={() => show('查看通知数据')}>查看数据</a></td></tr>
+              </tbody>
+            </table>
+          )
+        )}
+        {modal?.kind === 'bind' && (
+          <table className="iot-table">
+            <thead><tr><th style={{ width: 42 }} /><th>设备CODE</th><th>设备名称</th><th>产品名称</th><th>状态</th></tr></thead>
+            <tbody>
+              {groupDevices.map((d) => (
+                <tr key={d['设备CODE']}>
+                  <td><input type="checkbox" defaultChecked /></td>
+                  <td>{d['设备CODE']}</td><td>{d['名称']}</td><td>{d['产品名称']}</td><td><StatusTag value={d['状态']} /></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+        {modal?.kind === 'variables' && (
+          <table className="iot-table">
+            <thead><tr><th>变量标识</th><th>变量名称</th><th>变量地址</th><th>操作</th></tr></thead>
+            <tbody>
+              <tr><td>voltage_a</td><td>A相电压</td><td>40001</td><td className="iot-ops"><a onClick={() => show('编辑变量')}>编辑</a><a onClick={() => show('删除成功')}>删除</a></td></tr>
+            </tbody>
+          </table>
+        )}
+        {modal?.kind === 'process' && (
+          <IotField label="处理结果" required wide hint="处理结果不超过100个字符">
+            <IotTextarea rows={4} maxLength={100} value={processText} onChange={(e) => setProcessText(e.target.value)} placeholder="请输入处理结果" />
+          </IotField>
+        )}
+        {modal?.kind === 'dict' && (
+          <>
+            <div className="iot-inline">
+              <IotInput placeholder="请输入字典标签" />
+              <button className="iot-btn iot-btn--primary" onClick={() => show('新增成功')}>+ 新增</button>
+            </div>
+            <table className="iot-table">
+              <thead><tr><th>字典标签</th><th>字典值</th><th>排序</th><th>操作</th></tr></thead>
+              <tbody>
+                <tr><td>男</td><td>1</td><td>1</td><td className="iot-ops"><a onClick={() => show('修改成功')}>修改</a><a onClick={() => show('删除成功')}>删除</a></td></tr>
+                <tr><td>女</td><td>2</td><td>2</td><td className="iot-ops"><a onClick={() => show('修改成功')}>修改</a><a onClick={() => show('删除成功')}>删除</a></td></tr>
+              </tbody>
+            </table>
+          </>
+        )}
+        {modal?.kind === 'perm' && (
+          <>
+            <IotTabs tabs={['菜单权限', '数据权限', '接口权限']} active={permTab} onChange={setPermTab} />
+            <IotCheckTree items={permTree} checked={permChecked} onToggle={(v) => setPermChecked(permChecked.includes(v) ? permChecked.filter((k) => k !== v) : [...permChecked, v])} />
+          </>
+        )}
+        {modal?.kind === 'scopeForm' && (
+          <div className="iot-form-grid">
+            {page === 'authorityDataScope' ? (
+              <>
+                <IotField label="权限名称" required><IotInput defaultValue={modal.row?.['菜单名称']} /></IotField>
+                <IotField label="权限字段" required><IotInput placeholder="请输入权限字段" /></IotField>
+                <IotField label="规则类型"><IotSelect options={['全部', '本人', '本部门', '自定义']} placeholder="请选择规则类型" /></IotField>
+                <IotField label="权限类名"><IotInput placeholder="请输入权限类名" /></IotField>
+                <IotField label="可见字段" wide><IotInput placeholder="请输入可见字段" /></IotField>
+                <IotField label="规则值" wide><IotInput placeholder="请输入规则值" /></IotField>
+                <IotField label="备注" wide><IotTextarea rows={3} placeholder="请输入备注" /></IotField>
+              </>
+            ) : (
+              <>
+                <IotField label="权限名称" required><IotInput defaultValue={modal.row?.['菜单名称']} /></IotField>
+                <IotField label="权限路径" required wide><IotInput placeholder="请输入权限路径" /></IotField>
+                <IotField label="规则类型"><IotSelect options={['全部', '指定接口']} placeholder="请选择规则类型" /></IotField>
+                <IotField label="备注" wide><IotTextarea rows={3} placeholder="请输入备注" /></IotField>
+              </>
+            )}
+          </div>
+        )}
+        {modal?.kind === 'regionImport' && (
+          <div className="iot-form-grid">
+            <div className="iot-uploadbox"><p>将文件拖到此处，或点击上传</p><span>请上传 .xls、.xlsx 格式的文件</span></div>
+            <IotField label="数据覆盖" wide><label><input type="checkbox" /> 导入时覆盖同编码数据</label></IotField>
+          </div>
+        )}
+        {modal?.kind === 'regionExport' && <p className="iot-confirm-text">是否导出行政区划数据？</p>}
+        {modal?.kind === 'debug' && (
+          <div className="iot-form-grid">
+            <IotField label="调试内容" wide><IotTextarea rows={4} placeholder="请输入调试内容" /></IotField>
+            <pre className="iot-code">等待调试...</pre>
+          </div>
+        )}
+      </IotModal>
+      <ToastBox msg={toast} />
     </div>
   )
 }

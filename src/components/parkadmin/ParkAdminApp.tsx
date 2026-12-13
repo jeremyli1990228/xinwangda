@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Home, ChevronDown, ChevronRight, Plus, X, Download } from 'lucide-react'
 import { useUi } from '../../ui/UiProvider'
+import { MultiPersonPage, AreaPage, AppPage } from './CustomPages'
 import './parkadmin.css'
 
 type Col = { title: string; w?: number }
@@ -640,6 +641,12 @@ export default function ParkAdminApp() {
           </nav>
           {active === 'parkInfo' ? (
             <ParkInfoForm />
+          ) : active === 'multiPerson' ? (
+            <MultiPersonPage key="multiPerson" />
+          ) : active === 'area' ? (
+            <AreaPage key="area" />
+          ) : active === 'app' ? (
+            <AppPage key="app" />
           ) : active === 'alarmAnalysis' ? (
             <Dashboard key="alarm" kind="alarm" />
           ) : active === 'realtime' ? (

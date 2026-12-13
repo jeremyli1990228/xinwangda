@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
-import { Users, UserRound, Car, CarFront } from 'lucide-react'
+import { Car, UserRound, Users } from 'lucide-react'
 import './bigscreen.css'
 
 const IMG = {
@@ -59,11 +59,11 @@ const CATS = [
 ]
 
 const DONUT = [
-  { name: '消防', value: '23746', pct: '29.8%', color: '#3ad6b5' },
-  { name: '安防', value: '5731', pct: '7.2%', color: '#3b82f6' },
-  { name: '空调', value: '3216', pct: '4.0%', color: '#f2b544' },
-  { name: '其他', value: '35672', pct: '44.8%', color: '#7c5cff' },
-  { name: '配电', value: '19221', pct: '14.1%', color: '#f26d6d' }
+  { name: '消防', value: '23746', pct: '29.8%', color: '#65d4ff' },
+  { name: '安防', value: '5731', pct: '7.2%', color: '#f9c152' },
+  { name: '空调', value: '3216', pct: '4.0%', color: '#b185ff' },
+  { name: '其他', value: '35672', pct: '44.8%', color: '#ff7f50' },
+  { name: '配电', value: '19221', pct: '14.1%', color: '#50e3c2' }
 ]
 
 const CARBON = [
@@ -99,8 +99,8 @@ function Donut() {
     <div className="bs-donut">
       <div className="bs-donut__ring" />
       <div className="bs-donut__center">
-        <b>79,586</b>
-        <span>总人数</span>
+        <b>79586</b>
+        <span>总数</span>
       </div>
     </div>
   )
@@ -261,14 +261,20 @@ export default function BigScreen() {
             <Panel title="公司简介" className="bs-panel--intro">
               <div className="bs-intro">
                 <h4>欣旺达电子股份有限公司</h4>
-                <p>全球锂离子电池领军企业，致力于为社会提供更多绿色、<br />快速、高效的新能源一体化解决方案</p>
+                <p>全球锂离子电池领军企业，致力于为社会提供更多绿色、快速、高效的新能源一体化解决方案</p>
                 <div className="bs-milegrid">
                   <span className="bs-badge">近30年</span>
-                  <div className="bs-mile"><b>NO.1</b><em>电池研发与生产手机电池全球出货量</em></div>
-                  <div className="bs-mile"><b>NO.1</b><em>笔记本电脑及平板电脑电池全球出货量</em></div>
-                  <span className="bs-badge">TOD10</span>
-                  <div className="bs-mile"><b>NO.1</b><em>动力电池全球装机量</em></div>
-                  <div className="bs-mile"><em>储能系统全球出货量</em></div>
+                  <b className="bs-milehead">NO.1</b>
+                  <b className="bs-milehead">NO.2</b>
+                  <p>电池研发与生产制造经验</p>
+                  <p>手机电池全球出货量</p>
+                  <p>笔记本电脑及平板电脑电池全球出货量</p>
+                  <b className="bs-milehead">TOP10</b>
+                  <b className="bs-milehead">TOP10</b>
+                  <b className="bs-milehead">TOP10</b>
+                  <p>动力电池全球装机量</p>
+                  <p>储能电池全球出货量</p>
+                  <p>储能系统全球市场出货量</p>
                 </div>
               </div>
             </Panel>
@@ -276,12 +282,18 @@ export default function BigScreen() {
             <Panel title="全球园区数据" className="bs-panel--data">
               <div className="bs-datacards">
                 <div className="bs-datacard">
-                  <span>园区总数</span>
-                  <p><b>22</b><em>个</em></p>
+                  <i />
+                  <div>
+                    <span>园区总数</span>
+                    <p><b>22</b><em>个</em></p>
+                  </div>
                 </div>
                 <div className="bs-datacard">
-                  <span>总占地面积</span>
-                  <p><b>177,377.74</b><em>㎡</em></p>
+                  <i />
+                  <div>
+                    <span>总占地面积</span>
+                    <p><b>177,377.74</b><em>㎡</em></p>
+                  </div>
                 </div>
               </div>
             </Panel>
@@ -289,20 +301,20 @@ export default function BigScreen() {
             <Panel title="全球园区概览" className="bs-panel--overview">
               <div className="bs-quad">
                 <div>
-                  <i className="bs-quad__icon"><Users size={15} /></i>
-                  <section><span>全球基地总人数</span><b>63,696</b></section>
+                  <i><UserRound size={18} /></i>
+                  <div><span>全球基地总人数</span><b>63,696</b></div>
                 </div>
                 <div>
-                  <i className="bs-quad__icon"><UserRound size={15} /></i>
-                  <section><span>在园人数</span><b>47,351</b></section>
+                  <i><Users size={18} /></i>
+                  <div><span>在园人数</span><b>47,351</b></div>
                 </div>
                 <div>
-                  <i className="bs-quad__icon"><Car size={15} /></i>
-                  <section><span>全球基地总车位</span><b>4,532</b></section>
+                  <i><Car size={18} /></i>
+                  <div><span>全球基地总车位</span><b>4,532</b></div>
                 </div>
                 <div>
-                  <i className="bs-quad__icon"><CarFront size={15} /></i>
-                  <section><span>入园车辆</span><b>3,981</b></section>
+                  <i><Users size={18} /></i>
+                  <div><span>入园车辆</span><b>3,981</b></div>
                 </div>
               </div>
               <div className="bs-overview">
@@ -312,8 +324,8 @@ export default function BigScreen() {
                     <li key={d.name}>
                       <i style={{ background: d.color }} />
                       <span>{d.name}</span>
-                      <b>{d.value}</b>
-                      <em>{d.pct}</em>
+                      <b style={{ color: d.color }}>{d.value}</b>
+                      <em style={{ color: d.color }}>{d.pct}</em>
                     </li>
                   ))}
                 </ul>

@@ -569,3 +569,46 @@
 .pk-trend svg { width: 100%; height: 100%; display: block; }
 .pk-trend__ylab { font-size: 11px; fill: #8a99af; font-family: 'PingFang SC', 'Microsoft YaHei', Arial, sans-serif; }
 .pk-trend__xlab { font-size: 10.5px; fill: #8a99af; font-family: 'PingFang SC', 'Microsoft YaHei', Arial, sans-serif; }
+
+/* ---------- 园区用户角色管理 ---------- */
+.pk-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: 64px;
+  height: 24px;
+  border: 0;
+  border-radius: 12px;
+  background: #d9dee8;
+  color: #fff;
+  font-size: 11.5px;
+  cursor: pointer;
+  padding: 0 5px;
+  font-family: inherit;
+}
+.pk-switch span { flex: 1; text-align: center; }
+.pk-switch i { width: 16px; height: 16px; border-radius: 50%; background: #fff; display: block; flex: none; }
+.pk-switch:not(.is-on) { flex-direction: row-reverse; }
+.pk-switch.is-on { background: #1a6efb; }
+.pk-rolebar { display: flex; gap: 10px; justify-content: flex-end; margin-bottom: 14px; }
+.pk-btn--dangerline { color: #f5222d; border-color: #ffb3b3; background: #fff; }
+.pk-btn--dangerline:hover { color: #fff; background: #f5222d; border-color: #f5222d; }
+.pk-ops--stack { display: flex; flex-direction: column; gap: 4px; }
+.pk-ops--stack span { display: flex; gap: 12px; }
+.pk-orgtree__children--deeper .pk-orgnode { padding-left: 70px; }
+.pk-infofilters--admin { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.pk-tabs--inner { margin: 0 0 14px; }
+.pk-permtree { max-height: 360px; overflow-y: auto; }
+.pk-permtree__group { margin-bottom: 8px; }
+.pk-permtree__row { display: flex; align-items: center; gap: 8px; height: 30px; color: #33455f; font-size: 13px; }
+.pk-permtree__children { padding-left: 24px; }
+.pk-authscope { display: grid; grid-template-columns: 260px 1fr; gap: 20px; }
+.pk-authscope__tree { border: 1px solid #eef2f8; border-radius: 4px; padding: 10px 12px; max-height: 320px; overflow-y: auto; }
+.pk-authscope__title { font-size: 13px; color: #33455f; font-weight: 600; margin-bottom: 6px; }
+.pk-authscope__main { display: flex; flex-direction: column; gap: 16px; }
+.pk-radio--block { flex-direction: column; align-items: flex-start; gap: 10px; }
+.pk-selectedbox { border: 1px solid #eef2f8; border-radius: 4px; padding: 10px 12px; min-height: 96px; font-size: 12.5px; color: #5a6b82; }
+.pk-selectedbox div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.pk-selectedbox em { font-style: normal; padding: 2px 8px; background: #eef5ff; color: #1a6efb; border-radius: 3px; font-size: 12px; }
+.pk-pager em { font-style: normal; color: #8a99af; padding: 0 4px; }
+.pk-pager select { height: 28px; border: 1px solid #dbe4f2; border-radius: 4px; color: #4a5a73; font-size: 12.5px; padding: 0 6px; margin-left: 8px; }

@@ -3,6 +3,7 @@ import { Home, ChevronDown, ChevronRight, Plus, X, Download } from 'lucide-react
 import { useUi } from '../../ui/UiProvider'
 import { MultiPersonPage, AreaPage, AppPage } from './CustomPages'
 import { MsgTemplatePage, AlarmRulePage, AlarmInfoPage, AlarmAnalysisPage } from './AlarmPages'
+import { PersonViewPage, StructurePage, AdminConfigPage, RolePage } from './AuthorityPages'
 import './parkadmin.css'
 
 type Col = { title: string; w?: number }
@@ -656,6 +657,14 @@ export default function ParkAdminApp() {
             <AlarmInfoPage key="alarmInfo" />
           ) : active === 'alarmAnalysis' ? (
             <AlarmAnalysisPage key="alarmAnalysis" />
+          ) : active === 'parkPerson' ? (
+            <PersonViewPage key="parkPerson" />
+          ) : active === 'structure' ? (
+            <StructurePage key="structure" />
+          ) : active === 'admin' ? (
+            <AdminConfigPage key="admin" />
+          ) : active === 'role' ? (
+            <RolePage key="role" />
           ) : active === 'realtime' ? (
             <Dashboard key="realtime" kind="realtime" />
           ) : spec ? (

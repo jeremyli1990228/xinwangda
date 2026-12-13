@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
+import { Users, UserRound, Car, CarFront } from 'lucide-react'
 import './bigscreen.css'
 
 const IMG = {
@@ -22,7 +23,8 @@ const PARKS: Record<string, Park[]> = {
     { name: '摩洛哥园区', img: IMG.parking },
     { name: '匈牙利园区', img: IMG.elevator },
     { name: '泰国园区', img: IMG.visitor },
-    { name: '越南园区', img: IMG.campus }
+    { name: '越南园区', img: IMG.campus },
+    { name: '南昌园区基地', img: IMG.campusClean }
   ],
   总部: [{ name: '石龙仔园区', img: IMG.campusClean }],
   研发中心: [
@@ -138,16 +140,22 @@ function TrendChart() {
           <g key={i}>
             <circle cx={x(i)} cy={y(v)} r="2.6" fill="#9fe0ff" />
             {i === TREND.length - 1 && (
-              <text x={x(i) - 4} y={y(v) - 8} textAnchor="end" className="bs-trend__tip">
-                1,488,901.51
-              </text>
+              <g>
+                <rect x={x(i) - 92} y={y(v) - 27} width="88" height="16" rx="2" fill="rgba(60,140,220,.3)" stroke="rgba(120,210,255,.6)" />
+                <text x={x(i) - 48} y={y(v) - 15} textAnchor="middle" className="bs-trend__tip">
+                  1,488,901.51
+                </text>
+              </g>
             )}
           </g>
         ))}
         {TREND_YEARS.map((yr, i) => (
           <text key={yr} x={x(i)} y={H - 8} textAnchor="middle" className="bs-trend__x">{yr}</text>
         ))}
-        <text x={padL + 8} y={y(1000000) - 6} className="bs-trend__mark">1,000,000</text>
+        <g>
+          <rect x={padL + 6} y={y(1000000) - 17} width="64" height="14" rx="2" fill="rgba(255,214,102,.12)" stroke="rgba(255,214,102,.45)" />
+          <text x={padL + 38} y={y(1000000) - 6} textAnchor="middle" className="bs-trend__mark">1,000,000</text>
+        </g>
       </svg>
     </div>
   )
@@ -251,23 +259,25 @@ export default function BigScreen() {
             <Panel title="公司简介" className="bs-panel--intro">
               <div className="bs-intro">
                 <h4>欣旺达电子股份有限公司</h4>
-                <p>全球锂离子电池领军企业，致力于为社会提供更多绿色、快速、高效的新能源一体化解决方案</p>
-                <div className="bs-ranks">
-                  <div><b>NO.1</b><span>电池研发与生产手机电池全球出货量</span></div>
-                  <div><b>NO.2</b><span>笔记本电脑及平板电脑电池全球出货量</span></div>
-                  <div><b>TOD10</b><span>动力电池全球装机量</span></div>
-                  <div><b>NO.1</b><span>储能系统全球出货量</span></div>
+                <p>全球锂离子电池领军企业，致力于为社会提供更多绿色、<br />快速、高效的新能源一体化解决方案</p>
+                <div className="bs-milegrid">
+                  <span className="bs-badge">近30年</span>
+                  <div className="bs-mile"><b>NO.1</b><em>电池研发与生产手机电池全球出货量</em></div>
+                  <div className="bs-mile"><b>NO.1</b><em>笔记本电脑及平板电脑电池全球出货量</em></div>
+                  <span className="bs-badge">TOD10</span>
+                  <div className="bs-mile"><b>NO.1</b><em>动力电池全球装机量</em></div>
+                  <div className="bs-mile"><em>储能系统全球出货量</em></div>
                 </div>
               </div>
             </Panel>
 
-            <Panel title="全球园区数据">
-              <div className="bs-duo">
-                <div className="bs-duo__item">
+            <Panel title="全球园区数据" className="bs-panel--data">
+              <div className="bs-datacards">
+                <div className="bs-datacard">
                   <span>园区总数</span>
                   <p><b>22</b><em>个</em></p>
                 </div>
-                <div className="bs-duo__item">
+                <div className="bs-datacard">
                   <span>总占地面积</span>
                   <p><b>177,377.74</b><em>㎡</em></p>
                 </div>
@@ -276,10 +286,22 @@ export default function BigScreen() {
 
             <Panel title="全球园区概览" className="bs-panel--overview">
               <div className="bs-quad">
-                <div><span>全球基地总人数</span><b>63,696</b></div>
-                <div><span>在园人数</span><b>47,351</b></div>
-                <div><span>全球基地总车位</span><b>4,532</b></div>
-                <div><span>入园车辆</span><b>3,981</b></div>
+                <div>
+                  <i className="bs-quad__icon"><Users size={15} /></i>
+                  <section><span>全球基地总人数</span><b>63,696</b></section>
+                </div>
+                <div>
+                  <i className="bs-quad__icon"><UserRound size={15} /></i>
+                  <section><span>在园人数</span><b>47,351</b></section>
+                </div>
+                <div>
+                  <i className="bs-quad__icon"><Car size={15} /></i>
+                  <section><span>全球基地总车位</span><b>4,532</b></section>
+                </div>
+                <div>
+                  <i className="bs-quad__icon"><CarFront size={15} /></i>
+                  <section><span>入园车辆</span><b>3,981</b></section>
+                </div>
               </div>
               <div className="bs-overview">
                 <Donut />
@@ -321,7 +343,7 @@ export default function BigScreen() {
           </section>
 
           <aside className="bs-col">
-            <Panel title="年度光伏发电量">
+            <Panel title="年度光伏发电量" className="bs-panel--pv">
               <ul className="bs-rows">
                 {PHOTOVOLTAIC.map(([k, v, u]) => (
                   <li key={k}>
@@ -332,7 +354,7 @@ export default function BigScreen() {
               </ul>
             </Panel>
 
-            <Panel title="园区碳排放统计">
+            <Panel title="园区碳排放统计" className="bs-panel--carbon">
               <ul className="bs-rows bs-rows--dense">
                 {CARBON.map(([k, v]) => (
                   <li key={k}>

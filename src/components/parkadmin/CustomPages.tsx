@@ -18,7 +18,7 @@ import type { LucideIcon } from 'lucide-react'
 import { useUi } from '../../ui/UiProvider'
 
 /* ========================================================= 通用弹窗 */
-function PkModal({
+export function PkModal({
   title,
   width,
   onClose,

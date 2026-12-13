@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Home, ChevronDown, ChevronRight, Plus, X, Download } from 'lucide-react'
 import { useUi } from '../../ui/UiProvider'
 import { MultiPersonPage, AreaPage, AppPage } from './CustomPages'
+import { MsgTemplatePage, AlarmRulePage, AlarmInfoPage, AlarmAnalysisPage } from './AlarmPages'
 import './parkadmin.css'
 
 type Col = { title: string; w?: number }
@@ -647,8 +648,14 @@ export default function ParkAdminApp() {
             <AreaPage key="area" />
           ) : active === 'app' ? (
             <AppPage key="app" />
+          ) : active === 'msgTemplate' ? (
+            <MsgTemplatePage key="msgTemplate" />
+          ) : active === 'alarmRule' ? (
+            <AlarmRulePage key="alarmRule" />
+          ) : active === 'alarmInfo' ? (
+            <AlarmInfoPage key="alarmInfo" />
           ) : active === 'alarmAnalysis' ? (
-            <Dashboard key="alarm" kind="alarm" />
+            <AlarmAnalysisPage key="alarmAnalysis" />
           ) : active === 'realtime' ? (
             <Dashboard key="realtime" kind="realtime" />
           ) : spec ? (

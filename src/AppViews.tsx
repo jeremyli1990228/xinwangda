@@ -18,6 +18,7 @@ import IotPlatformPage from './components/pages/IotPlatformPage'
 import { AssetCenterPage, ScreenCenterPage } from './components/pages/CenterPages'
 import { LoginPage } from './components/UserMenuPages'
 import ParkAdminApp from './components/parkadmin/ParkAdminApp'
+import BigScreen from './components/bigscreen/BigScreen'
 
 export default function AppViews() {
   const { view } = useUi()
@@ -76,6 +77,8 @@ export default function AppViews() {
       return <AssetCenterPage />
     case 'parkAdmin':
       return <ParkAdminApp />
+    case 'bigScreen':
+      return <BigScreen />
     case 'login':
       return <LoginPage />
     default:

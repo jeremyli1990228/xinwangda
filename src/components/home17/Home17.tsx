@@ -26,6 +26,7 @@ import { newsData } from '../../data/news'
 import { iconMap } from '../iconMap'
 import AppsConfig from '../AppsConfig'
 import AlertView from '../AlertView'
+import { ParkInfoModal, ProfileModal } from '../UserMenuPages'
 import { heroArtInner } from './heroArt'
 import '../../styles/home17.css'
 
@@ -293,6 +294,8 @@ export default function Home17() {
   const [park, setPark] = useState('总部智慧园区')
   const [parkOpen, setParkOpen] = useState(false)
   const [userOpen, setUserOpen] = useState(false)
+  const [profileOpen, setProfileOpen] = useState(false)
+  const [parksOpen, setParksOpen] = useState(false)
   const [alertOpen, setAlertOpen] = useState(false)
   const [configOpen, setConfigOpen] = useState(false)
   const [selection, setSelection] = useState<Selection>(buildSelection)
@@ -486,18 +489,40 @@ export default function Home17() {
             <span className="user__name">管理员</span>
             <ChevronDown size={13} />
             {userOpen && (
-              <div className="tb-menu" onClick={(e) => e.stopPropagation()}>
-                {['个人中心', '账号设置', '退出登录'].map((t) => (
-                  <button
-                    key={t}
-                    onClick={() => {
-                      setUserOpen(false)
-                      notify(`${t}功能暂未开放`)
-                    }}
-                  >
-                    {t}
-                  </button>
-                ))}
+              <div className="tb-menu tb-menu--user" onClick={(e) => e.stopPropagation()}>
+                <div className="tb-menu__role">超级管理员</div>
+                <button
+                  onClick={() => {
+                    setUserOpen(false)
+                    setProfileOpen(true)
+                  }}
+                >
+                  个人基本信息
+                </button>
+                <button
+                  onClick={() => {
+                    setUserOpen(false)
+                    setParksOpen(true)
+                  }}
+                >
+                  我的园区信息
+                </button>
+                <button
+                  onClick={() => {
+                    setUserOpen(false)
+                    navigate({ name: 'parkAdmin' })
+                  }}
+                >
+                  园区管理入口
+                </button>
+                <button
+                  onClick={() => {
+                    setUserOpen(false)
+                    navigate({ name: 'login' })
+                  }}
+                >
+                  退出登录
+                </button>
               </div>
             )}
           </div>
@@ -790,6 +815,8 @@ export default function Home17() {
         />
       )}
       {alertOpen && <AlertView open onClose={() => setAlertOpen(false)} />}
+      {profileOpen && <ProfileModal onClose={() => setProfileOpen(false)} />}
+      {parksOpen && <ParkInfoModal onClose={() => setParksOpen(false)} />}
 
       {newsDetail &&
         createPortal(

@@ -16,6 +16,7 @@ import { DormModule, ChargingModule, MediaModule, ServiceSimpleModule } from './
 import FaceRecognitionPage from './components/pages/FaceRecognitionPage'
 import IotPlatformPage from './components/pages/IotPlatformPage'
 import { AssetCenterPage, ScreenCenterPage } from './components/pages/CenterPages'
+import { LoginPage, ParkAdminPage } from './components/UserMenuPages'
 
 export default function AppViews() {
   const { view } = useUi()
@@ -72,6 +73,10 @@ export default function AppViews() {
       return <ScreenCenterPage />
     case 'asset':
       return <AssetCenterPage />
+    case 'parkAdmin':
+      return <ParkAdminPage />
+    case 'login':
+      return <LoginPage />
     default:
       return null
   }

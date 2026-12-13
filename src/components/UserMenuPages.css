@@ -1,0 +1,341 @@
+/* 顶部用户菜单：个人信息 / 园区信息 / 园区管理入口 / 登录页 */
+.um-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  background: rgba(15, 28, 46, 0.45);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 9vh;
+}
+.um-modal {
+  width: 560px;
+  max-width: calc(100vw - 32px);
+  background: #fff;
+  border-radius: 6px;
+  box-shadow: 0 18px 60px rgba(15, 28, 46, 0.28);
+  overflow: hidden;
+}
+.um-modal--parks { width: 780px; }
+.um-modal__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 24px 8px;
+}
+.um-modal__head h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #1f2d3d;
+}
+.um-modal__close {
+  border: 0;
+  background: transparent;
+  color: #8a99af;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 3px;
+}
+.um-modal__close:hover { color: #1a6efb; background: #f2f7ff; }
+
+.um-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px 22px;
+  padding: 12px 24px 28px;
+}
+.um-field { display: flex; flex-direction: column; gap: 6px; }
+.um-field--wide { grid-column: 1 / -1; }
+.um-field__label {
+  font-size: 13px;
+  color: #5a6b82;
+}
+.um-field__label em { color: #f5222d; font-style: normal; margin-right: 2px; }
+.um-input {
+  height: 38px;
+  border: 1px solid #e6ebf3;
+  border-radius: 4px;
+  background: #f7f9fc;
+  color: #6b7c93;
+  padding: 0 12px;
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+}
+.um-radio { display: flex; align-items: center; gap: 22px; height: 38px; color: #8a99af; font-size: 13px; }
+.um-radio span { display: inline-flex; align-items: center; gap: 7px; }
+.um-radio__dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid #c9d6e8;
+  display: inline-block;
+  position: relative;
+}
+.um-radio__dot.is-on { border-color: #1a6efb; }
+.um-radio__dot.is-on::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  background: #1a6efb;
+  border-radius: 50%;
+}
+
+.um-parks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px 26px;
+  padding: 10px 24px 26px;
+  max-height: 68vh;
+  overflow-y: auto;
+}
+.um-park { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
+.um-park__thumb {
+  width: 62px;
+  height: 62px;
+  border-radius: 6px;
+  object-fit: cover;
+  flex: none;
+  background: #f4f7fc;
+}
+.um-park__info { min-width: 0; }
+.um-park__info b { display: block; font-size: 13.5px; color: #1f2d3d; margin-bottom: 4px; }
+.um-park__info p {
+  margin: 0;
+  font-size: 12.5px;
+  color: #8a99af;
+  line-height: 1.65;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 园区管理入口 */
+.pk {
+  position: fixed;
+  inset: 0;
+  z-index: 130;
+  overflow-y: auto;
+  background: #eef2f8;
+  font-family: 'PingFang SC', 'Microsoft YaHei', Arial, sans-serif;
+}
+.pk-head {
+  height: 64px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 24px;
+  background: linear-gradient(90deg, #1a6efb, #1358d8);
+  color: #fff;
+}
+.pk-head__logo { height: 30px; }
+.pk-head__title { font-size: 19px; letter-spacing: 0.5px; }
+.pk-head__sep { width: 1px; height: 22px; background: rgba(255, 255, 255, 0.4); margin: 0 6px; }
+.pk-head__home {
+  border: 0;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 3px;
+}
+.pk-head__home:hover { background: rgba(255, 255, 255, 0.16); }
+.pk-head__date { margin-left: auto; font-size: 13px; opacity: 0.95; }
+.pk-main { padding: 18px 28px 40px; }
+.pk-crumb { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #5a6b82; margin-bottom: 12px; }
+.pk-crumb a { color: #5a6b82; cursor: pointer; }
+.pk-crumb a:hover { color: #1a6efb; }
+.pk-crumb em { font-style: normal; color: #1f2d3d; }
+.pk-card {
+  background: #fff;
+  border-radius: 6px;
+  padding: 26px 32px 34px;
+  box-shadow: 0 1px 3px rgba(20, 40, 80, 0.06);
+}
+.pk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 26px; }
+.pk-field { display: flex; flex-direction: column; gap: 7px; }
+.pk-field--wide { grid-column: 1 / -1; }
+.pk-field > span { font-size: 13.5px; color: #33455f; }
+.pk-field input,
+.pk-field textarea {
+  height: 42px;
+  border: 1px solid #e6ebf3;
+  border-radius: 4px;
+  background: #f7f9fc;
+  color: #6b7c93;
+  padding: 0 12px;
+  font-size: 13px;
+  outline: none;
+  font-family: inherit;
+}
+.pk-field textarea { height: auto; padding: 10px 12px; line-height: 1.7; resize: none; }
+.pk-logo {
+  width: 96px;
+  height: 96px;
+  border: 1px dashed #d6dfec;
+  border-radius: 4px;
+  background: #f7f9fc;
+}
+.pk-field--code { gap: 8px; }
+.pk-radio { display: flex; gap: 26px; color: #5a6b82; font-size: 13px; }
+.pk-radio span { display: inline-flex; align-items: center; gap: 7px; }
+.pk-select {
+  height: 42px;
+  border: 1px solid #e6ebf3;
+  border-radius: 4px;
+  background: #f7f9fc;
+  color: #6b7c93;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  width: 100%;
+}
+.pk-select i {
+  width: 0;
+  height: 0;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 5px solid #9aa7bf;
+}
+.pk-field--map { grid-column: 1 / -1; }
+.pk-map { position: relative; border-radius: 4px; overflow: hidden; height: 230px; }
+.pk-map img { width: 100%; height: 100%; object-fit: cover; display: block; filter: saturate(0.55) brightness(1.06); }
+.pk-map em {
+  position: absolute;
+  left: 8px;
+  bottom: 6px;
+  font-style: normal;
+  font-size: 11px;
+  color: #7d8ba1;
+}
+
+/* 登录页 */
+.lg {
+  position: fixed;
+  inset: 0;
+  z-index: 320;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: radial-gradient(1200px 600px at 50% 10%, #eaf2ff 0%, #f7faff 55%, #fdfefe 100%);
+  font-family: 'PingFang SC', 'Microsoft YaHei', Arial, sans-serif;
+}
+.lg-card {
+  width: 372px;
+  max-width: calc(100vw - 40px);
+  margin-top: 9vh;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+.lg-logo {
+  width: 168px;
+  margin: 0 auto 26px;
+  display: block;
+  filter: brightness(0) saturate(100%) invert(19%) sepia(96%) saturate(4700%) hue-rotate(352deg) brightness(92%) contrast(96%);
+}
+.um-park__thumb--logo {
+  object-fit: contain;
+  padding: 7px;
+  filter: brightness(0) saturate(100%) invert(19%) sepia(96%) saturate(4700%) hue-rotate(352deg) brightness(92%) contrast(96%);
+}
+.lg-tab {
+  text-align: center;
+  font-size: 14px;
+  color: #1a6efb;
+  padding-bottom: 12px;
+  position: relative;
+  margin-bottom: 22px;
+}
+.lg-tab::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 88px;
+  height: 2px;
+  background: #1a6efb;
+  transform: translateX(-50%);
+}
+.lg-input {
+  height: 50px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  background: #fff;
+  border: 1px solid #dbe4f2;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  color: #9aa7bf;
+}
+.lg-input input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  font-size: 14px;
+  color: #33455f;
+  background: transparent;
+  font-family: inherit;
+}
+.lg-input input::placeholder { color: #b7c2d4; }
+.lg-clear, .lg-eye {
+  border: 0;
+  background: transparent;
+  color: #9aa7bf;
+  cursor: pointer;
+  padding: 2px;
+  display: inline-flex;
+}
+.lg-clear { font-size: 16px; }
+.lg-code { display: flex; gap: 12px; }
+.lg-code .lg-input { flex: 1; margin-bottom: 16px; }
+.lg-captcha {
+  width: 112px;
+  height: 50px;
+  border: 1px solid #dbe4f2;
+  border-radius: 8px;
+  background: #eef4ff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  cursor: pointer;
+  flex: none;
+  position: relative;
+}
+.lg-captcha i {
+  font-style: italic;
+  font-weight: 700;
+  font-size: 19px;
+  letter-spacing: 1px;
+  color: #3f6bd8;
+}
+.lg-captcha i:nth-child(2n) { color: #22a06b; transform: rotate(8deg); }
+.lg-captcha i:nth-child(3n) { color: #d9822b; transform: rotate(-7deg); }
+.lg-captcha svg { position: absolute; right: 4px; top: 4px; color: #9aa7bf; }
+.lg-submit {
+  height: 48px;
+  border: 0;
+  border-radius: 6px;
+  background: #1a6efb;
+  color: #fff;
+  font-size: 16px;
+  letter-spacing: 6px;
+  cursor: pointer;
+  margin-top: 4px;
+}
+.lg-submit:hover { background: #1560e0; }
+.lg-foot {
+  margin-top: auto;
+  padding: 30px 0 18px;
+  font-size: 12px;
+  color: #8a99af;
+}

@@ -74,7 +74,7 @@ function parseHash(h: string): ViewState | null {
   if (h === '#/pda') return { name: 'pda' }
   if (h === '#/screen') return { name: 'screen' }
   if (h === '#/asset') return { name: 'asset' }
-  if (h === '#/parkadmin') return { name: 'parkAdmin' }
+  if (h.startsWith('#/parkadmin')) return { name: 'parkAdmin' }
   if (h === '#/login') return { name: 'login' }
   const ck = h.match(/^#\/cockpit\/(training\/[ltws]|logistics|manage|hr|audit)$/)
   if (ck) return { name: 'cockpit', page: ck[1] }

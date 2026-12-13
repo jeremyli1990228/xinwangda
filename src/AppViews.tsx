@@ -15,7 +15,7 @@ import { CockpitModule, WorkOrderModule } from './components/pages/SmartOperatio
 import { DormModule, ChargingModule, MediaModule, ServiceSimpleModule } from './components/pages/SmartServicePages'
 import FaceRecognitionPage from './components/pages/FaceRecognitionPage'
 import IotPlatformPage from './components/pages/IotPlatformPage'
-import { AssetCenterPage, ScreenCenterPage } from './components/pages/CenterPages'
+import { AssetCenterPage } from './components/pages/CenterPages'
 import { LoginPage } from './components/UserMenuPages'
 import ParkAdminApp from './components/parkadmin/ParkAdminApp'
 import BigScreen from './components/bigscreen/BigScreen'
@@ -72,7 +72,7 @@ export default function AppViews() {
     case 'iot':
       return <IotPlatformPage page={view.page} />
     case 'screen':
-      return <ScreenCenterPage />
+      return <BigScreen />
     case 'asset':
       return <AssetCenterPage />
     case 'parkAdmin':

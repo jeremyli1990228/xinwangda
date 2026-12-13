@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react'
+﻿import { useEffect, useState } from 'react'
 import { Home, ChevronDown, ChevronRight, Plus, X, Download } from 'lucide-react'
 import { useUi } from '../../ui/UiProvider'
 import { MultiPersonPage, AreaPage, AppPage } from './CustomPages'
 import { MsgTemplatePage, AlarmRulePage, AlarmInfoPage, AlarmAnalysisPage } from './AlarmPages'
 import { PersonViewPage, StructurePage, AdminConfigPage, RolePage } from './AuthorityPages'
+import { RealTimePage, DictPage, MenuPage, SystemRelativePage } from './SystemPages'
 import './parkadmin.css'
 
 type Col = { title: string; w?: number }
@@ -666,7 +667,15 @@ export default function ParkAdminApp() {
           ) : active === 'role' ? (
             <RolePage key="role" />
           ) : active === 'realtime' ? (
-            <Dashboard key="realtime" kind="realtime" />
+            <RealTimePage key="realtime" />
+          ) : active === 'sysDict' ? (
+            <DictPage key="sysDict" kind="sys" />
+          ) : active === 'bizDict' ? (
+            <DictPage key="bizDict" kind="biz" />
+          ) : active === 'menu' ? (
+            <MenuPage key="menu" />
+          ) : active === 'relative' ? (
+            <SystemRelativePage key="relative" />
           ) : spec ? (
             <SpecPage key={spec.key} spec={spec} onGo={go} />
           ) : (
@@ -1047,50 +1056,3 @@ function ParkInfoForm() {
   )
 }
 
-/* ========================================================= 数据分析 / 实时统计 */
-function Dashboard({ kind }: { kind: 'alarm' | 'realtime' }) {
-  const { notify } = useUi()
-  const [range, setRange] = useState(kind === 'alarm' ? '最近7天' : '今日')
-  const ranges = kind === 'alarm' ? ['今日', '最近7天', '最近30天'] : ['今日', '本周', '本月', '本年']
-  const bars = kind === 'alarm' ? [42, 30, 18, 26, 12, 20, 8] : [18, 26, 22, 34, 28, 16, 24]
-  const cats = kind === 'alarm' ? ['设备离线', '运行故障', '业务告警', '消防告警', '环境告警', '其他'] : ['智慧安防', '智慧办公', '智慧服务', '数智安全', '绿色低碳', '智慧通行']
-  return (
-    <>
-      <div className="pk-card pk-dashhead">
-        <div className="pk-dashhead__tabs">
-          {ranges.map((r) => <button key={r} className={range === r ? 'is-active' : ''} onClick={() => setRange(r)}>{r}</button>)}
-        </div>
-        <div className="pk-dashhead__range">
-          <input type="date" placeholder="开始日期" /><span>~</span><input type="date" placeholder="结束日期" />
-          <button className="pk-btn pk-btn--primary" onClick={() => notify('查询完成')}>查 询</button>
-        </div>
-      </div>
-      <div className="pk-kpis">
-        {[
-          ['告警总数', kind === 'alarm' ? '156' : '1,286', '次'],
-          ['待处理', kind === 'alarm' ? '12' : '36', '条'],
-          ['已处理', kind === 'alarm' ? '138' : '1,196', '条'],
-          ['处理率', kind === 'alarm' ? '88.5' : '93.0', '%']
-        ].map(([k, v, u]) => (
-          <div className="pk-kpi" key={k}><span>{k}</span><b>{v}<i>{u}</i></b></div>
-        ))}
-      </div>
-      <div className="pk-dashgrid">
-        <section className="pk-card">
-          <h4 className="pk-charttitle">趋势分析（{range}）</h4>
-          <div className="pk-bars">
-            {bars.map((h, i) => <div className="pk-bars__col" key={i}><i style={{ height: h + 18 }} /><span>{['一', '二', '三', '四', '五', '六', '日'][i]}</span></div>)}
-          </div>
-        </section>
-        <section className="pk-card">
-          <h4 className="pk-charttitle">分类分布</h4>
-          <div className="pk-legend">
-            {cats.map((c, i) => (
-              <div key={c}><i style={{ background: ['#1a6efb', '#22b573', '#f5a623', '#7c5cff', '#12b8c8', '#f05b5b'][i % 6] }} /><span>{c}</span><b>{[36, 28, 22, 18, 12, 8][i]}%</b></div>
-            ))}
-          </div>
-        </section>
-      </div>
-    </>
-  )
-}

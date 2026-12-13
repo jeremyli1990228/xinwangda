@@ -165,7 +165,9 @@ function Globe({ selected }: { selected: string }) {
   return (
     <div className="bs-globe">
       <div className="bs-globe__stage">
-        <div className="bs-globe__earth" style={{ backgroundImage: `url(${IMG.earth})` }} />
+        <div className="bs-globe__earth">
+          <img src={IMG.earth} alt="earth" />
+        </div>
         <div className="bs-globe__shade" />
         <svg viewBox="0 0 640 640" className="bs-globe__overlay">
           <defs>

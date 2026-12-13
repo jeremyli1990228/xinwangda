@@ -297,7 +297,8 @@
 .pk-kpi b { font-size: 26px; color: #1f2d3d; }
 .pk-kpi b i { font-style: normal; font-size: 12px; color: #9aa7bf; margin-left: 3px; }
 .pk-dashgrid { display: grid; grid-template-columns: 1.6fr 1fr; gap: 14px; }
-.pk-charttitle { margin: 0 0 16px; font-size: 14px; color: #1f2d3d; }
+.pk-charttitle { display: flex; align-items: center; gap: 8px; margin: 0 0 16px; font-size: 14px; color: #1f2d3d; }
+.pk-charttitle i { width: 3px; height: 14px; background: #1a6efb; border-radius: 2px; }
 .pk-bars { display: flex; align-items: flex-end; gap: 18px; height: 200px; padding: 0 6px; }
 .pk-bars__col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; height: 100%; }
 .pk-bars__col i { width: 60%; background: linear-gradient(180deg, #5b9bff, #1a6efb); border-radius: 3px 3px 0 0; display: block; }
@@ -563,3 +564,8 @@
   color: #b7c2d4;
   font-size: 13px;
 }
+.pk-analysis__trend { margin-top: 14px; }
+.pk-trend { height: 300px; padding: 4px 4px 0; }
+.pk-trend svg { width: 100%; height: 100%; display: block; }
+.pk-trend__ylab { font-size: 11px; fill: #8a99af; font-family: 'PingFang SC', 'Microsoft YaHei', Arial, sans-serif; }
+.pk-trend__xlab { font-size: 10.5px; fill: #8a99af; font-family: 'PingFang SC', 'Microsoft YaHei', Arial, sans-serif; }

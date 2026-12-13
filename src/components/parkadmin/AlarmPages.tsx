@@ -1026,10 +1026,91 @@ export function AlarmAnalysisPage() {
             <BarChart data={WARN_DATA} color="#4a8fe7" />
             <BarChart data={TREND_DATA} color="#4ec9a5" />
           </div>
-          <h4 className="pk-charttitle pk-charttitle--sub"><i />告警次数走势</h4>
-          <div className="pk-chart pk-chart--empty">暂无数据</div>
         </section>
       </div>
+
+      <section className="pk-card pk-analysis__trend">
+        <h4 className="pk-charttitle"><i />告警次数走势</h4>
+        <TrendChart />
+      </section>
     </>
+  )
+}
+
+/* ---------- 告警次数走势（折线图） ---------- */
+const TREND_TICKS = [
+  '20260122', '20260208', '20260216', '20260503', '20260524', '20260613', '20260630',
+  '20260716', '20260801', '20260820', '20260905', '20260921', '20261008', '20261024'
+]
+
+const fmtDay = (d: Date) => {
+  const p = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}`
+}
+
+const TREND_SERIES: { d: string; v: number }[] = (() => {
+  const start = new Date(2026, 0, 1)
+  const out: { d: string; v: number }[] = []
+  for (let i = 0; i < 304; i++) {
+    const day = new Date(start.getTime() + i * 86400000)
+    let v = 0
+    if (i < 172) {
+      v = i % 11 === 0 ? 90 : i % 5 === 0 ? 30 : 0
+    } else {
+      const raw = 1900 + 1500 * Math.sin(i * 1.07) + 800 * Math.sin(i * 0.37) + 400 * Math.sin(i * 2.1)
+      v = Math.max(0, Math.min(4700, raw))
+      if (i === 190 || i === 231 || i === 263 || i === 281) v = 0
+      if (i === 300 || i === 301) v = 500 + (i - 300) * 900
+    }
+    out.push({ d: fmtDay(day), v: Math.round(v) })
+  }
+  return out
+})()
+
+function TrendChart() {
+  const W = 1200
+  const H = 300
+  const padL = 58
+  const padR = 12
+  const padT = 10
+  const padB = 28
+  const max = 5000
+  const n = TREND_SERIES.length
+  const x = (i: number) => padL + (i / (n - 1)) * (W - padL - padR)
+  const y = (v: number) => padT + (1 - v / max) * (H - padT - padB)
+  const points = TREND_SERIES.map((p, i) => `${x(i).toFixed(1)},${y(p.v).toFixed(1)}`).join(' ')
+  const tickX = (k: number) => padL + (k / (TREND_TICKS.length - 1)) * (W - padL - padR)
+
+  return (
+    <div className="pk-trend">
+      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none">
+        {[0, 1, 2, 3, 4, 5].map((k) => {
+          const v = k * 1000
+          return (
+            <g key={k}>
+              <line x1={padL} x2={W - padR} y1={y(v)} y2={y(v)} stroke="#eef2f8" strokeWidth="1" />
+              <text x={padL - 8} y={y(v) + 4} textAnchor="end" className="pk-trend__ylab">
+                {v.toLocaleString()}
+              </text>
+            </g>
+          )
+        })}
+        <polyline points={points} fill="none" stroke="#5b8def" strokeWidth="1.6" vectorEffect="non-scaling-stroke" />
+        {TREND_SERIES.map((p, i) => (
+          <circle key={i} cx={x(i)} cy={y(p.v)} r="1.7" fill="#5b8def" />
+        ))}
+        {TREND_TICKS.map((t, k) => (
+          <text
+            key={t}
+            x={tickX(k)}
+            y={H - 8}
+            textAnchor={k === 0 ? 'start' : k === TREND_TICKS.length - 1 ? 'end' : 'middle'}
+            className="pk-trend__xlab"
+          >
+            {t}
+          </text>
+        ))}
+      </svg>
+    </div>
   )
 }

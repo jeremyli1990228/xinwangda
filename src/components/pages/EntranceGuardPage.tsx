@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useUi } from '../../ui/UiProvider'
+import { adminTabs, goAdminTab } from './AdminShell'
+import { BizHomeBtn, BizUserMenu } from './BizHeader'
 import {
   BlackAlarmPage,
   BlacklistPage,
@@ -15,7 +17,6 @@ import './entranceGuard.css'
 
 /* ---------- 数据（与真实页面当前值一致） ---------- */
 const sideMenus = ['智慧门禁', '智慧访客', '智慧停车', '智慧梯控']
-const headerTabs = ['智慧运营', '智慧办公', '智慧服务', '数智安全', '绿色低碳', '智慧通行', '人脸识别']
 const chips: { label: string; v: number[]; x: string; y: string }[] = []
 const actions: { label: string; view: EgView }[] = [
   { label: '设备管理', view: 'deviceManage' },
@@ -72,9 +73,16 @@ export default function EntranceGuardPage() {
           </span>
           <span className="eg-brand__name">智慧园区综合管理平台</span>
         </div>
+        <BizHomeBtn />
         <nav className="eg-tabs">
-          {headerTabs.map((t) => (
-            <button key={t} className={`eg-tab${t === '智慧通行' ? ' is-active' : ''}`}>
+          {adminTabs.map((t) => (
+            <button
+              key={t}
+              className={`eg-tab${t === '智慧通行' ? ' is-active' : ''}`}
+              onClick={() => {
+                if (t !== '智慧通行') goAdminTab(t, navigate)
+              }}
+            >
               {t}
             </button>
           ))}
@@ -82,7 +90,7 @@ export default function EntranceGuardPage() {
         <div className="eg-meta">
           <span>2026年12月10日 星期四 农历初二</span>
           <span className="eg-meta__dot" />
-          <span>蒙文宝</span>
+          <BizUserMenu />
         </div>
       </header>
 

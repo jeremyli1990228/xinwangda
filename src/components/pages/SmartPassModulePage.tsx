@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { useUi } from '../../ui/UiProvider'
+import { adminTabs, goAdminTab } from './AdminShell'
+import { BizHomeBtn, BizUserMenu } from './BizHeader'
 import { ElevatorStage, ParkingStage, VisitorStage, moduleMeta, type ModuleKey } from './SmartPassDashboards'
 import {
   ElevatorAnalysisPage,
@@ -21,7 +23,6 @@ import {
 } from './SmartPassLists'
 import './entranceGuard.css'
 
-const tabs = ['智慧运营', '智慧办公', '智慧服务', '数智安全', '绿色低碳', '智慧通行', '人脸识别']
 const side = [
   { key: 'guard', label: '智慧门禁' },
   { key: 'visitor', label: '智慧访客' },
@@ -133,15 +134,24 @@ export default function SmartPassModulePage({ module, page: initPage }: { module
           </span>
           <span className="eg-brand__name">智慧园区综合管理平台</span>
         </div>
+        <BizHomeBtn />
         <nav className="eg-tabs">
-          {tabs.map((t) => (
-            <button key={t} className={`eg-tab${t === '智慧通行' ? ' is-active' : ''}`}>{t}</button>
+          {adminTabs.map((t) => (
+            <button
+              key={t}
+              className={`eg-tab${t === '智慧通行' ? ' is-active' : ''}`}
+              onClick={() => {
+                if (t !== '智慧通行') goAdminTab(t, navigate)
+              }}
+            >
+              {t}
+            </button>
           ))}
         </nav>
         <div className="eg-meta">
           <span>2026年12月10日 星期四 农历初二</span>
           <span className="eg-meta__dot" />
-          <span>蒙文宝</span>
+          <BizUserMenu />
         </div>
       </header>
       {body}

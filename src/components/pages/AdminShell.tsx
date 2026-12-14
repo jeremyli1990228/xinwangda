@@ -1,12 +1,23 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { ChevronDown } from 'lucide-react'
-import { useUi } from '../../ui/UiProvider'
+import { useUi, type ViewState } from '../../ui/UiProvider'
+import { BizHomeBtn, BizUserMenu } from './BizHeader'
 import './entranceGuard.css'
 import './adminModules.css'
 
 export type AdminTab = '智慧运营' | '智慧办公' | '智慧服务' | '数智安全' | '绿色低碳' | '智慧通行' | '人脸识别'
 
 export const adminTabs: AdminTab[] = ['智慧运营', '智慧办公', '智慧服务', '数智安全', '绿色低碳', '智慧通行', '人脸识别']
+
+export function goAdminTab(t: AdminTab, navigate: (v: ViewState) => void) {
+  if (t === '智慧运营') navigate({ name: 'hardware', page: 'dashboard' })
+  else if (t === '智慧办公') navigate({ name: 'spaceManage', page: 'dashboard' })
+  else if (t === '智慧服务') navigate({ name: 'smartCanteen', page: 'dashboard' })
+  else if (t === '数智安全') navigate({ name: 'security', page: 'dashboard' })
+  else if (t === '绿色低碳') navigate({ name: 'carbon', page: 'dashboard' })
+  else if (t === '智慧通行') navigate({ name: 'entranceGuard' })
+  else if (t === '人脸识别') navigate({ name: 'face', page: 'overview' })
+}
 
 export type SideItem = { key: string; label: string; expandable?: boolean; char?: string; level?: number }
 
@@ -46,7 +57,7 @@ export function AdminShell({
   wideNav?: boolean
   children: ReactNode
 }) {
-  const { closeView, navigate, notify } = useUi()
+  const { closeView, navigate } = useUi()
   const clock = useClock()
   const [openGroups, setOpenGroups] = useState<string[]>(() => {
     const keys: string[] = []
@@ -80,14 +91,7 @@ export function AdminShell({
 
   const openTab = (t: AdminTab) => {
     if (t === tab) return
-    if (t === '智慧运营') navigate({ name: 'hardware', page: 'dashboard' })
-    else if (t === '智慧办公') navigate({ name: 'spaceManage', page: 'dashboard' })
-    else if (t === '智慧服务') navigate({ name: 'smartCanteen', page: 'dashboard' })
-    else if (t === '数智安全') navigate({ name: 'security', page: 'dashboard' })
-    else if (t === '绿色低碳') navigate({ name: 'carbon', page: 'dashboard' })
-    else if (t === '智慧通行') navigate({ name: 'entranceGuard' })
-    else if (t === '人脸识别') navigate({ name: 'face', page: 'overview' })
-    else notify('该模块暂未包含在本原型范围内')
+    goAdminTab(t, navigate)
   }
 
   return (
@@ -100,6 +104,7 @@ export function AdminShell({
           </span>
           <span className="eg-brand__name">智慧园区综合管理平台</span>
         </div>
+        <BizHomeBtn />
         <nav className="eg-tabs">
           {adminTabs.map((t) => (
             <button key={t} className={`eg-tab${t === tab ? ' is-active' : ''}`} onClick={() => openTab(t)}>
@@ -110,7 +115,7 @@ export function AdminShell({
         <div className="eg-meta">
           <span>{clock.cn}</span>
           <span className="eg-meta__dot" />
-          <span>蒙文宝</span>
+          <BizUserMenu />
         </div>
       </header>
 

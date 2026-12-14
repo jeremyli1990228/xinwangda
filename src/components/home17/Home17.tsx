@@ -441,11 +441,14 @@ export default function Home17() {
               key={c.id}
               className={`nav__item${c.id === 'biz' ? ' is-active' : ''}`}
               onClick={() => {
-                if (c.id === 'biz') {
-                  notify('当前已在业务中心')
-                  return
-                }
-                const hash = c.id === 'iot' ? '#/iot/workplace' : c.id === 'screen' ? '#/screen' : '#/asset'
+                const hash =
+                  c.id === 'biz'
+                    ? '#/hardware/dashboard'
+                    : c.id === 'iot'
+                      ? '#/iot/workplace'
+                      : c.id === 'screen'
+                        ? '#/screen'
+                        : '#/asset'
                 window.open(`${window.location.origin}${window.location.pathname}${hash}`, '_blank', 'noopener')
               }}
             >

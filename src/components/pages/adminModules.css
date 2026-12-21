@@ -2091,11 +2091,16 @@
 .sc-dupcard__name > span:first-child { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .sc-addcard__name { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
 .sc-addcard__name > span:first-child { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.sc-spice { display: inline-flex; align-items: center; flex: none; line-height: 0; white-space: nowrap; }
-.sc-spice--icons { gap: 1px; }
-.sc-spice--sm { gap: 0; }
-.sc-spice--sm svg + svg { margin-left: -3px; }
-.sc-spice svg { display: block; flex: none; }
+.sc-spice { display: inline-flex; align-items: center; gap: 4px; flex: none; padding: 1px 7px; border: 1px solid transparent; border-radius: 10px; font-size: 11px; line-height: 1.6; white-space: nowrap; }
+.sc-spice--sm { gap: 3px; padding: 0 6px; font-size: 10.5px; line-height: 1.65; }
+.sc-spice__text { font-weight: 500; }
+.sc-spice__icons { display: inline-flex; align-items: center; line-height: 0; }
+.sc-spice__icons svg { display: block; flex: none; }
+.sc-spice__icons svg + svg { margin-left: -3px; }
+.sc-spice--none { color: #3f7d63; background: #eef8f2; border-color: #cfe9da; }
+.sc-spice--mild { color: #b0700a; background: #fff6e0; border-color: #f5dfa8; }
+.sc-spice--mid { color: #d2520d; background: #ffefe2; border-color: #f7cfb2; }
+.sc-spice--hot { color: #c62828; background: #ffeceb; border-color: #f6c1be; }
 .sc-spice-select { display: flex; align-items: center; gap: 10px; }
 .sc-spice-select .sc-select { flex: 1; min-width: 0; }
 .sc-hint { color: #9aa7ba; font-size: 11.5px; }

@@ -1761,20 +1761,25 @@ function ChiliIcon({ size = 12, color = '#e5482d' }: { size?: number; color?: st
   )
 }
 
-/** 辣度标识：不辣无图标，微辣1个、中辣2个、特辣3个小辣椒 */
+/** 辣度标识：文字 + 小辣椒图标（不辣无图标，微辣1个、中辣2个、特辣3个） */
 function SpiceTag({ level, small }: { level: SpiceLevel; small?: boolean }) {
   const count = SPICE_COUNT[level] ?? 0
-  if (count === 0) return null
-  const size = small ? 13 : 16
+  const tone = level === '不辣' ? 'none' : level === '微辣' ? 'mild' : level === '中辣' ? 'mid' : 'hot'
+  const size = small ? 12 : 14
   return (
     <span
-      className={`sc-spice sc-spice--icons${small ? ' sc-spice--sm' : ''}`}
-      title={`辣度标识：${level}`}
+      className={`sc-spice sc-spice--${tone}${small ? ' sc-spice--sm' : ''}`}
+      title={`辣度标识：${level}（${level === '不辣' ? '无辣椒' : `${count}个小辣椒`}）`}
       aria-label={`辣度标识：${level}`}
     >
-      {Array.from({ length: count }).map((_, i) => (
-        <ChiliIcon key={i} size={size} color={SPICE_COLOR[level]} />
-      ))}
+      <span className="sc-spice__text">{level}</span>
+      {count > 0 && (
+        <span className="sc-spice__icons">
+          {Array.from({ length: count }).map((_, i) => (
+            <ChiliIcon key={i} size={size} color={SPICE_COLOR[level]} />
+          ))}
+        </span>
+      )}
     </span>
   )
 }

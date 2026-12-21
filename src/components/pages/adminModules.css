@@ -2077,3 +2077,27 @@
 .sc-addcard__name { margin-top: 6px; color: #41536d; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sc-delmark { position: absolute; top: 3px; right: 3px; display: grid; place-items: center; width: 18px; height: 18px; padding: 0; border: 1px solid #ff4d4f; border-radius: 50%; background: #fff; color: #ff4d4f; font-size: 12px; line-height: 1; cursor: pointer; }
 .sc-delmark.is-on { background: #ff4d4f; color: #fff; }
+
+/* 菜品真实图片与辣度标识 */
+.sc-dishphoto { display: block; width: 100%; height: 100%; overflow: hidden; border-radius: 2px; background: #eef3fb; }
+.sc-dishphoto img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.sc-dishphoto__loading { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; color: #8fa6c4; font-size: 11px; }
+.sc-addcard__pic { overflow: hidden; }
+.sc-chip { padding: 2px 6px 2px 4px; }
+.sc-chip__pic { flex: none; display: block; width: 20px; height: 20px; overflow: hidden; border-radius: 50%; }
+.sc-chip__pic .sc-dishphoto img { object-fit: cover; }
+.sc-chip__name { max-width: 110px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.sc-dupcard__name { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.sc-dupcard__name > span:first-child { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.sc-addcard__name { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
+.sc-addcard__name > span:first-child { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.sc-spice { display: inline-flex; align-items: center; gap: 2px; flex: none; padding: 1px 7px; border: 1px solid transparent; border-radius: 10px; font-size: 11px; line-height: 1.6; white-space: nowrap; }
+.sc-spice--sm { padding: 0 5px; font-size: 10px; line-height: 1.55; }
+.sc-spice--none { color: #4f8b72; background: #eef8f2; border-color: #d3ecdd; }
+.sc-spice--mild { color: #c4820d; background: #fff7e3; border-color: #f6e2b3; }
+.sc-spice--mid { color: #e2651b; background: #fff0e4; border-color: #f8d3ba; }
+.sc-spice--hot { color: #d92d20; background: #ffeceb; border-color: #f8c6c3; }
+.sc-spice-select { display: flex; align-items: center; gap: 10px; }
+.sc-spice-select .sc-select { flex: 1; min-width: 0; }
+.sc-hint { color: #9aa7ba; font-size: 11.5px; }
+.sc-orderdetail__head { display: flex; align-items: center; justify-content: space-between; padding: 0 2px 2px; color: #1b2a4a; font-size: 13.5px; }

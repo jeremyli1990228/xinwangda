@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
-import { Bell, X } from 'lucide-react'
+import { Bell, Flame, X } from 'lucide-react'
 import { useUi } from '../../ui/UiProvider'
 import {
   AdminShell,
@@ -13,6 +13,15 @@ import {
   type SideItem
 } from './AdminShell'
 import { Btn, Card, Field, Input, Select, regions } from './EntranceGuardSubPages'
+import {
+  SPICE_LEVELS,
+  defaultDishImage,
+  dishSpice,
+  knownDishImage,
+  rememberDishSpice,
+  searchDishImage,
+  type SpiceLevel
+} from './dishImages'
 import './adminModules.css'
 
 const menu: SideItem[] = [
@@ -1714,7 +1723,7 @@ const dishWeeks = [
 
 const dishTypes = ['凉菜', '热菜', '荤菜', '素菜']
 
-type LibraryDish = { id: number; name: string; types: string[]; dup?: boolean }
+type LibraryDish = { id: number; name: string; types: string[]; spice?: SpiceLevel; dup?: boolean }
 
 const initialLibrary: LibraryDish[] = [
   { id: 1, name: '12345', types: ['热菜'], dup: true },
@@ -1731,20 +1740,49 @@ const initialLibrary: LibraryDish[] = [
   { id: 12, name: '红烧狮子头', types: ['热菜', '荤菜'], dup: true }
 ]
 
-function DishThumb({ name }: { name: string }) {
-  let h = 0
-  for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) % 360
-  const hue = h < 20 ? h + 40 : h
+function SpiceTag({ level, small }: { level: SpiceLevel; small?: boolean }) {
+  const tone = level === '不辣' ? 'none' : level === '微辣' ? 'mild' : level === '中辣' ? 'mid' : 'hot'
   return (
-    <span
-      className="sc-dishthumb"
-      style={{
-        background: `radial-gradient(circle at 50% 48%, hsl(${hue} 58% 88%) 0 33%, hsl(${hue} 48% 74%) 34% 37%, hsl(${hue} 30% 94%) 38% 100%)`
-      }}
-    >
-      <i style={{ background: `hsl(${(hue + 35) % 360} 55% 58%)` }} />
-      <i style={{ background: `hsl(${(hue + 70) % 360} 50% 66%)` }} />
-      <i style={{ background: `hsl(${(hue + 110) % 360} 48% 60%)` }} />
+    <span className={`sc-spice sc-spice--${tone}${small ? ' sc-spice--sm' : ''}`} title={`辣度标识：${level}`}>
+      {level !== '不辣' && <Flame size={small ? 10 : 11} />}
+      {level}
+    </span>
+  )
+}
+
+/** 按菜品名称展示真实菜品图片（新增菜品自动在线检索） */
+function DishPhoto({ name }: { name: string }) {
+  const [src, setSrc] = useState(() => knownDishImage(name))
+  useEffect(() => {
+    let alive = true
+    const known = knownDishImage(name)
+    if (known) {
+      setSrc(known)
+      return
+    }
+    setSrc('')
+    void searchDishImage(name).then((url) => {
+      if (alive) setSrc(url)
+    })
+    return () => {
+      alive = false
+    }
+  }, [name])
+  return (
+    <span className="sc-dishphoto">
+      {src ? (
+        <img
+          src={src}
+          alt={name}
+          loading="lazy"
+          onError={() => {
+            const fb = defaultDishImage()
+            if (src !== fb) setSrc(fb)
+          }}
+        />
+      ) : (
+        <span className="sc-dishphoto__loading">图片搜索中…</span>
+      )}
     </span>
   )
 }
@@ -1794,7 +1832,11 @@ function DishModal({ row, onClose, notify }: { row: CookbookRow; onClose: () => 
                 <div className="sc-dishmeal__chips">
                   {meals[meal].map((d) => (
                     <span className="sc-chip" key={d}>
-                      {d}
+                      <span className="sc-chip__pic">
+                        <DishPhoto name={d} />
+                      </span>
+                      <span className="sc-chip__name">{d}</span>
+                      <SpiceTag level={dishSpice(d)} small />
                       <button aria-label={`移除${d}`} onClick={() => setDelDish({ meal, name: d })}>
                         ×
                       </button>
@@ -1949,10 +1991,13 @@ function DishDuplicateModal({ onClose }: { onClose: () => void }) {
           {shown.map((d) => (
             <div className="sc-dupcard" key={d.id}>
               <div className="sc-dupcard__pic">
-                <DishThumb name={d.name} />
+                <DishPhoto name={d.name} />
                 {d.badge && <span className="sc-badge-dup">重复</span>}
               </div>
-              <div className="sc-dupcard__name">{d.name}</div>
+              <div className="sc-dupcard__name">
+                <span>{d.name}</span>
+                <SpiceTag level={dishSpice(d.name)} small />
+              </div>
               <div className="sc-dupcard__foot">
                 <span>重复次数：{d.occurrences.length}</span>
                 <button className="sc-linkbtn" onClick={() => setDetail(d)}>查看详情</button>
@@ -1972,6 +2017,10 @@ function DishDetailModal({ dish, onClose }: { dish: DupDish; onClose: () => void
   return (
     <ScModal title="明细" width={380} onClose={onClose}>
       <div className="sc-orderdetail">
+        <div className="sc-orderdetail__head">
+          <b>{dish.name}</b>
+          <SpiceTag level={dishSpice(dish.name)} />
+        </div>
         {dish.occurrences.map((o, i) => (
           <div className="sc-orderdetail__row" key={i}>
             <span>{o.date}</span>
@@ -2091,7 +2140,7 @@ function AddDishModal({
                 }}
               >
                 <div className="sc-addcard__pic">
-                  <DishThumb name={d.name} />
+                  <DishPhoto name={d.name} />
                   {d.dup && <span className="sc-badge-dup">重复</span>}
                   {delMode && (
                     <button
@@ -2106,7 +2155,10 @@ function AddDishModal({
                     </button>
                   )}
                 </div>
-                <div className="sc-addcard__name">{d.name}</div>
+                <div className="sc-addcard__name">
+                  <span>{d.name}</span>
+                  <SpiceTag level={d.spice ?? dishSpice(d.name)} small />
+                </div>
               </div>
             )
           })}
@@ -2117,6 +2169,7 @@ function AddDishModal({
         <AddNewDishModal
           onClose={() => setAddNew(false)}
           onSubmit={(nd) => {
+            rememberDishSpice(nd.name, nd.spice)
             setLib([{ id: Date.now(), ...nd, dup: false }, ...lib])
             setAddNew(false)
             notify('添加成功')
@@ -2147,10 +2200,11 @@ function AddNewDishModal({
   onSubmit
 }: {
   onClose: () => void
-  onSubmit: (d: { name: string; types: string[] }) => void
+  onSubmit: (d: { name: string; types: string[]; spice: SpiceLevel }) => void
 }) {
   const [name, setName] = useState('')
   const [type, setType] = useState('')
+  const [spice, setSpice] = useState<SpiceLevel>('不辣')
   const [pic, setPic] = useState(false)
   const [err, setErr] = useState('')
   return (
@@ -2165,7 +2219,7 @@ function AddNewDishModal({
             onClick={() => {
               if (!name.trim()) { setErr('请输入菜品名称'); return }
               if (!type) { setErr('请选择菜品类型'); return }
-              onSubmit({ name: name.trim(), types: [type] })
+              onSubmit({ name: name.trim(), types: [type], spice })
             }}
           >
             提 交
@@ -2177,7 +2231,16 @@ function AddNewDishModal({
       <div className="sc-form-grid" style={{ gridTemplateColumns: '1fr' }}>
         <Fld label="菜品名称" required><ScInput value={name} onChange={setName} /></Fld>
         <Fld label="菜品类型"><ScSelect value={type} onChange={setType} options={dishTypes} placeholder="请输入" /></Fld>
-        <Fld label="菜品图片"><UploadBox done={pic} onClick={() => setPic(!pic)} /></Fld>
+        <Fld label="辣度标识">
+          <span className="sc-spice-select">
+            <ScSelect value={spice} onChange={(v) => setSpice((v || '不辣') as SpiceLevel)} options={SPICE_LEVELS} />
+            <SpiceTag level={spice} />
+          </span>
+        </Fld>
+        <Fld label="菜品图片">
+          <UploadBox done={pic} onClick={() => setPic(!pic)} />
+          <span className="sc-hint">保存后将根据菜品名称自动搜索并匹配真实菜品图片</span>
+        </Fld>
       </div>
       {err && <div className="sc-err" style={{ marginTop: 8 }}>{err}</div>}
     </ScModal>

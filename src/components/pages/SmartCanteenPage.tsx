@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
-import { Bell, X } from 'lucide-react'
+import { X } from 'lucide-react'
 import { useUi } from '../../ui/UiProvider'
 import {
   AdminShell,
@@ -2669,7 +2669,6 @@ function CanteenListPage({ notify }: { notify: (m: string) => void }) {
   const [form, setForm] = useState<{ mode: 'add' | 'edit' | 'view'; row?: CanteenRow } | null>(null)
   const [delTarget, setDelTarget] = useState<CanteenRow | null>(null)
   const [noticeFor, setNoticeFor] = useState<CanteenRow | null>(null)
-  const [screen, setScreen] = useState<CanteenRow | null>(null)
   const [notices, setNotices] = useState<Record<number, NoticeRecord[]>>({ 1: initialNoticeRecords })
 
   const filtered = useMemo(() => rows.filter((r) => !applied || r.name.includes(applied)), [rows, applied])
@@ -2680,6 +2679,18 @@ function CanteenListPage({ notify }: { notify: (m: string) => void }) {
   const removeRow = (id: number) => {
     setRows(rows.filter((r) => r.id !== id))
     notify('删除成功')
+  }
+
+  /** 点击「食堂大屏」：以新窗口方式打开大屏页面 */
+  const openScreenWindow = (r: CanteenRow) => {
+    const w = window.open('', '_blank', 'width=1600,height=900,menubar=no,toolbar=no,location=no,status=no')
+    if (!w) {
+      notify('浏览器拦截了新窗口，请允许弹出窗口后重试')
+      return
+    }
+    w.document.open()
+    w.document.write(buildCanteenScreenHtml(r, notices[r.id] ?? []))
+    w.document.close()
   }
 
   return (
@@ -2739,7 +2750,7 @@ function CanteenListPage({ notify }: { notify: (m: string) => void }) {
             r.updater,
             r.updatedAt,
             <span className="adm-ops" key="ops">
-              {link('食堂大屏', () => setScreen(r))}
+              {link('食堂大屏', () => openScreenWindow(r))}
               {link('发布大屏通知', () => setNoticeFor(r))}
               {link('编辑', () => setForm({ mode: 'edit', row: r }))}
               {link('删除', () => setDelTarget(r), true)}
@@ -2787,7 +2798,6 @@ function CanteenListPage({ notify }: { notify: (m: string) => void }) {
           notify={notify}
         />
       )}
-      {screen && <CanteenScreen row={screen} notices={notices[screen.id] ?? []} onClose={() => setScreen(null)} />}
     </>
   )
 }
@@ -3044,104 +3054,199 @@ function NoticeModal({
   )
 }
 
-function CanteenScreen({ row, notices, onClose }: { row: CanteenRow; notices: NoticeRecord[]; onClose: () => void }) {
-  const clock = useClock()
-  const date = clock.date.split(' ')[0]
-  const week = clock.date.split(' ')[1]
-  const time = clock.time.split(' ')[1]
-  const [slide, setSlide] = useState(0)
-  const [meal, setMeal] = useState('早餐')
-  const dishes = DEFAULT_MEALS[meal] ?? []
+function escapeHtml(v: string): string {
+  return v
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+}
+
+function chiliSvgHtml(size: number, color: string): string {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.2 5.6c.9-.8 2-1.4 3.3-1.6.5-.1 1 .3.9.8-.1.8-.5 1.5-1 2 .8.6 1.4 1.6 1.6 2.8.7 4-1.4 8.2-5 10.3-2.8 1.6-5.8 1.6-8.2.5-1.2-.6-1.3-1.7-.2-2.3 1.1-.6 2-1.4 2.8-2.5 1.4-1.9 2-4.1 2.1-6.2.1-1.6.7-2.9 1.8-3.8z" fill="${color}"/><path d="M15.2 5.6c.5-1.3 1.6-2.3 3-2.7.4-.1.7.3.5.6-.4.8-.9 1.4-1.5 1.9" fill="none" stroke="#3c9a4e" stroke-width="1.8" stroke-linecap="round"/></svg>`
+}
+
+function spiceBadgeHtml(level: SpiceLevel): string {
+  const count = SPICE_COUNT[level] ?? 0
+  const tone = level === '不辣' ? 'none' : level === '微辣' ? 'mild' : level === '中辣' ? 'mid' : 'hot'
+  const icons =
+    count > 0
+      ? `<span class="spice__icons">${Array.from({ length: count })
+          .map(() => chiliSvgHtml(12, SPICE_COLOR[level]))
+          .join('')}</span>`
+      : ''
+  return `<span class="spice spice--${tone}" title="辣度标识：${level}"><span class="spice__text">${level}</span>${icons}</span>`
+}
+
+/** 生成「食堂大屏」新窗口页面（含真实菜品图、餐次切换、辣度标识与实时时钟） */
+function buildCanteenScreenHtml(row: CanteenRow, notices: NoticeRecord[]): string {
+  const absUrl = (name: string) => {
+    const known = knownDishImage(name) || defaultDishImage()
+    try {
+      return new URL(known, document.baseURI).href
+    } catch {
+      return known
+    }
+  }
+  const mealPanels = MEAL_TABS.map((meal, mi) => {
+    const cards = (DEFAULT_MEALS[meal] ?? [])
+      .map(
+        (d) => `
+          <div class="dish">
+            <span class="dishpic"><img src="${absUrl(d)}" alt="${escapeHtml(d)}" /></span>
+            <div class="dishrow"><span class="dishname">${escapeHtml(d)}</span>${spiceBadgeHtml(dishSpice(d))}</div>
+          </div>`
+      )
+      .join('')
+    return `<div class="dishes" data-meal="${meal}" style="display:${mi === 0 ? 'flex' : 'none'}">${cards}</div>`
+  }).join('')
+  const tabs = MEAL_TABS.map((m, i) => `<button class="${i === 0 ? 'is-active' : ''}" data-meal="${m}">${m}</button>`).join('')
   const activeNotice = notices.find((n) => n.status === '发布中')
-  return (
-    <div className="sc-screen">
-      <div className="sc-screen__head">
-        <div className="sc-screen__brand">
-          <b>SUNWODA</b>
-          <i>欣旺达</i>
-        </div>
-        <div className="sc-screen__divider" />
-        <div className="sc-screen__title">{row.name}</div>
-        <div className="sc-screen__bell"><Bell size={22} /></div>
-        <div className="sc-screen__clock">
-          <div className="sc-screen__date">
-            <b>{date}</b>
-            <span>{week}</span>
-          </div>
-          <div className="sc-screen__time">{time}</div>
-        </div>
-      </div>
-      <div className="sc-screen__notice">
-        <Bell size={16} />
-        <span>{activeNotice ? activeNotice.content : ''}</span>
-      </div>
-      <div className="sc-screen__body">
-        <section className="sc-screen__card sc-screen__main">
-          <header className="sc-screen__cardhead">
-            <b>今日菜品</b>
-            <div className="sc-screen__tabs">
-              {MEAL_TABS.map((m) => (
-                <button key={m} className={m === meal ? 'is-active' : ''} onClick={() => setMeal(m)}>
-                  {m}
-                </button>
-              ))}
-            </div>
-          </header>
-          <div className="sc-screen__dishes">
-            {dishes.map((d) => (
-              <div className="sc-screen__dish" key={d}>
-                <span className="sc-screen__dishpic">
-                  <DishPhoto name={d} />
-                </span>
-                <div className="sc-screen__dishrow">
-                  <span className="sc-screen__dishname">{d}</span>
-                  <SpiceTag level={dishSpice(d)} small />
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-        <aside className="sc-screen__side">
-          <section className="sc-screen__card">
-            <header className="sc-screen__cardhead">
-              <b>食堂证件</b>
-            </header>
-            <div className="sc-screen__cert">
-              <div className="sc-screen__certbig">{slide + 1}</div>
-              <div className="sc-screen__dots">
-                {[0, 1, 2].map((i) => (
-                  <i key={i} className={i === slide ? 'is-on' : ''} onClick={() => setSlide(i)} />
-                ))}
-              </div>
-            </div>
-            <div className="sc-screen__thumbs">
-              {[0, 1, 2].map((i) => (
-                <button key={i} className={i === slide ? 'is-active' : ''} onClick={() => setSlide(i)}>
-                  {i + 1}
-                </button>
-              ))}
-            </div>
-          </section>
-          <section className="sc-screen__qr">
-            <div className="sc-screen__qrart">
-              <span>智慧食堂 · 投诉建议</span>
-              <i />
-              <i />
-            </div>
-            <div className="sc-screen__qrcode">
-              <div className="sc-screen__qrgrid">
-                {Array.from({ length: 36 }).map((_, i) => (
-                  <i key={i} className={(i * 7) % 5 < 2 ? 'is-on' : ''} />
-                ))}
-              </div>
-              <em>食堂投诉二维码</em>
-            </div>
-          </section>
-        </aside>
-      </div>
-      <button className="sc-screen__close" onClick={onClose}>关闭预览</button>
+  const dots = [0, 1, 2].map((i) => `<i${i === 0 ? ' class="is-on"' : ''}></i>`).join('')
+  const thumbs = [1, 2, 3].map((n) => `<button data-n="${n}" class="${n === 1 ? 'is-active' : ''}">${n}</button>`).join('')
+  const qrCells = Array.from({ length: 36 })
+    .map((_, i) => `<i${(i * 7) % 5 < 2 ? ' class="on"' : ''}></i>`)
+    .join('')
+  const bellBig =
+    '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>'
+  const bellSmall =
+    '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>'
+
+  return `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>${escapeHtml(row.name)} - 食堂大屏</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { font-family: "Microsoft YaHei", "PingFang SC", "Helvetica Neue", Arial, sans-serif; background: radial-gradient(ellipse at 50% 0%, #123a6e 0%, #081b38 46%, #051226 100%); color: #dcecff; overflow: hidden; }
+  .screen { display: flex; flex-direction: column; height: 100vh; padding: 10px 14px 14px; }
+  .head { flex: none; display: flex; align-items: center; gap: 14px; padding: 4px 6px 12px; }
+  .brand { display: flex; flex-direction: column; line-height: 1; color: #fff; }
+  .brand b { font-size: clamp(18px, 1.7vw, 26px); font-style: italic; letter-spacing: .5px; }
+  .brand i { margin-top: 4px; font-style: normal; font-size: clamp(9px, .7vw, 12px); letter-spacing: 5px; color: #9fc8ff; }
+  .divider { width: 1px; height: 34px; background: rgba(140,195,255,.4); }
+  .title { color: #fff; font-size: clamp(20px, 1.9vw, 30px); font-weight: 800; letter-spacing: 3px; }
+  .bell { margin-left: 4px; color: #ffc53d; display: inline-flex; }
+  .clock { margin-left: auto; display: flex; align-items: center; gap: 16px; color: #fff; }
+  .date { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; color: #cfe4ff; font-size: clamp(11px, .8vw, 14px); }
+  .time { font-size: clamp(26px, 2.4vw, 40px); font-weight: 700; letter-spacing: 2px; line-height: 1; }
+  .notice { flex: none; display: flex; align-items: center; gap: 8px; height: clamp(30px, 2.4vw, 40px); margin-bottom: 10px; padding: 0 14px; border: 1px solid rgba(90,160,255,.22); border-radius: 2px; background: linear-gradient(90deg, rgba(20,62,118,.65), rgba(8,30,62,.35)); color: #fff2c2; font-size: clamp(12px, .9vw, 16px); }
+  .body { flex: 1; min-height: 0; display: flex; gap: 12px; }
+  .card { border: 1px solid rgba(90,160,255,.22); border-radius: 2px; background: linear-gradient(180deg, rgba(12,46,90,.78), rgba(6,24,52,.78)); display: flex; flex-direction: column; overflow: hidden; }
+  .main { flex: 1; min-width: 0; }
+  .side { flex: none; width: clamp(230px, 27%, 400px); min-height: 0; display: flex; flex-direction: column; gap: 12px; }
+  .cardhead { flex: none; display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-bottom: 1px solid rgba(90,160,255,.2); background: linear-gradient(90deg, rgba(30,90,170,.55), rgba(12,46,90,.1)); }
+  .cardhead b { color: #fff; font-size: clamp(13px, .95vw, 18px); }
+  .tabs { margin-left: auto; display: flex; align-items: center; gap: 4px; }
+  .tabs button { padding: 3px 12px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: #bcd8fa; font-size: clamp(11px, .72vw, 13.5px); cursor: pointer; font-family: inherit; }
+  .tabs button:hover { color: #fff; }
+  .tabs button.is-active { color: #fff; border-bottom-color: #6fb6ff; background: rgba(47,109,242,.45); }
+  .dishes { flex: 1; min-height: 0; flex-wrap: wrap; align-content: flex-start; gap: 12px; padding: 14px 16px; overflow: auto; }
+  .dish { flex: none; width: clamp(140px, 11vw, 184px); padding: 7px; border: 1px solid rgba(90,160,255,.25); border-radius: 3px; background: linear-gradient(180deg, rgba(20,66,126,.72), rgba(8,34,70,.72)); box-shadow: 0 2px 8px rgba(0,0,0,.22); }
+  .dishpic { display: block; height: clamp(70px, 6.4vw, 104px); overflow: hidden; border-radius: 2px; background: #0e2a4e; }
+  .dishpic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .dishrow { display: flex; align-items: center; justify-content: space-between; gap: 5px; margin-top: 7px; }
+  .dishname { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: #eaf6ff; font-size: clamp(11px, .75vw, 14px); }
+  .spice { display: inline-flex; align-items: center; gap: 3px; flex: none; padding: 0 6px; border: 1px solid transparent; border-radius: 10px; font-size: 10.5px; line-height: 1.65; white-space: nowrap; }
+  .spice__text { font-weight: 500; }
+  .spice__icons { display: inline-flex; align-items: center; line-height: 0; }
+  .spice__icons svg { display: block; flex: none; }
+  .spice__icons svg + svg { margin-left: -3px; }
+  .spice--none { color: #3f7d63; background: #eef8f2; border-color: #cfe9da; }
+  .spice--mild { color: #b0700a; background: #fff6e0; border-color: #f5dfa8; }
+  .spice--mid { color: #d2520d; background: #ffefe2; border-color: #f7cfb2; }
+  .spice--hot { color: #c62828; background: #ffebe9; border-color: #f6c1be; }
+  .cert { padding: 10px 12px 0; }
+  .certbig { display: grid; place-items: center; height: clamp(110px, 20vh, 190px); border: 1px solid rgba(100,170,255,.35); background: linear-gradient(160deg, rgba(30,90,170,.55), rgba(10,40,84,.6)); color: #fff; font-size: clamp(26px, 2vw, 40px); font-weight: 700; }
+  .dots { display: flex; justify-content: center; gap: 5px; padding: 7px 0 4px; }
+  .dots i { display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: rgba(160,200,255,.35); cursor: pointer; }
+  .dots i.is-on { width: 12px; border-radius: 3px; background: #6fb6ff; }
+  .thumbs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 4px 12px 12px; }
+  .thumbs button { height: clamp(52px, 9vh, 86px); border: 1px solid rgba(100,170,255,.3); background: rgba(12,48,94,.7); color: #dcecff; font-size: clamp(13px, 1vw, 18px); cursor: pointer; font-family: inherit; }
+  .thumbs button.is-active { border-color: #6fb6ff; color: #fff; box-shadow: inset 0 0 0 1px rgba(111,182,255,.55); }
+  .qr { flex: 1; min-height: 120px; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid rgba(90,160,255,.22); border-radius: 2px; background: linear-gradient(135deg, #a9d2f5, #dcecff 55%, #b9dcfa); }
+  .qrart { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 6px; color: #2a5d9c; font-size: clamp(11px, .75vw, 14px); font-weight: 700; }
+  .qrart i { display: block; width: 70%; height: 6px; border-radius: 3px; background: rgba(42,93,156,.35); }
+  .qrcode { flex: none; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px; border-radius: 4px; background: #fff; box-shadow: 0 2px 8px rgba(20,60,120,.18); }
+  .qrgrid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1px; width: clamp(54px, 4.4vw, 76px); height: clamp(54px, 4.4vw, 76px); }
+  .qrgrid i { background: transparent; }
+  .qrgrid i.on { background: #14213d; }
+  .qrcode em { font-style: normal; padding: 1px 6px; border-radius: 2px; background: #2f6df2; color: #fff; font-size: 9.5px; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="screen">
+  <div class="head">
+    <div class="brand"><b>SUNWODA</b><i>欣旺达</i></div>
+    <div class="divider"></div>
+    <div class="title">${escapeHtml(row.name)}</div>
+    <span class="bell">${bellBig}</span>
+    <div class="clock">
+      <div class="date"><b id="date"></b><span id="week"></span></div>
+      <div class="time" id="time"></div>
     </div>
-  )
+  </div>
+  <div class="notice">${bellSmall}<span>${activeNotice ? escapeHtml(activeNotice.content) : ''}</span></div>
+  <div class="body">
+    <div class="card main">
+      <div class="cardhead">
+        <b>今日菜品</b>
+        <div class="tabs">${tabs}</div>
+      </div>
+      ${mealPanels}
+    </div>
+    <div class="side">
+      <div class="card">
+        <div class="cardhead"><b>食堂证件</b></div>
+        <div class="cert"><div class="certbig" id="certbig">1</div><div class="dots">${dots}</div></div>
+        <div class="thumbs">${thumbs}</div>
+      </div>
+      <div class="qr">
+        <div class="qrart"><span>智慧食堂 · 投诉建议</span><i></i><i></i></div>
+        <div class="qrcode"><div class="qrgrid">${qrCells}</div><em>食堂投诉二维码</em></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var tabs = document.querySelectorAll('.tabs button');
+  var panels = document.querySelectorAll('.dishes');
+  tabs.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      tabs.forEach(function (b) { b.classList.remove('is-active'); });
+      btn.classList.add('is-active');
+      panels.forEach(function (p) { p.style.display = p.getAttribute('data-meal') === btn.getAttribute('data-meal') ? 'flex' : 'none'; });
+    });
+  });
+  var thumbs = document.querySelectorAll('.thumbs button');
+  var dots = document.querySelectorAll('.dots i');
+  var big = document.getElementById('certbig');
+  function slide(n) {
+    big.textContent = String(n);
+    thumbs.forEach(function (b) { b.classList.toggle('is-active', b.getAttribute('data-n') === String(n)); });
+    dots.forEach(function (d, i) { d.classList.toggle('is-on', i === n - 1); });
+  }
+  thumbs.forEach(function (b) { b.addEventListener('click', function () { slide(Number(b.getAttribute('data-n'))); }); });
+  dots.forEach(function (d, i) { d.addEventListener('click', function () { slide(i + 1); }); });
+  function pad(n) { return String(n).padStart(2, '0'); }
+  var weeks = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+  function tick() {
+    var d = new Date();
+    document.getElementById('date').textContent = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+    document.getElementById('week').textContent = weeks[d.getDay()];
+    document.getElementById('time').textContent = pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+  }
+  tick();
+  setInterval(tick, 1000);
+})();
+</script>
+</body>
+</html>`
 }
 
 /* ================= 食堂巡检（智能巡检） ================= */

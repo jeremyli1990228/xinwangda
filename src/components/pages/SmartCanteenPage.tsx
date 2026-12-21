@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
-import { Bell, Flame, X } from 'lucide-react'
+import { Bell, X } from 'lucide-react'
 import { useUi } from '../../ui/UiProvider'
 import {
   AdminShell,
@@ -1740,12 +1740,41 @@ const initialLibrary: LibraryDish[] = [
   { id: 12, name: '红烧狮子头', types: ['热菜', '荤菜'], dup: true }
 ]
 
-function SpiceTag({ level, small }: { level: SpiceLevel; small?: boolean }) {
-  const tone = level === '不辣' ? 'none' : level === '微辣' ? 'mild' : level === '中辣' ? 'mid' : 'hot'
+const SPICE_COUNT: Record<SpiceLevel, number> = { 不辣: 0, 微辣: 1, 中辣: 2, 特辣: 3 }
+const SPICE_COLOR: Record<SpiceLevel, string> = { 不辣: 'transparent', 微辣: '#ef8a2b', 中辣: '#e5482d', 特辣: '#c62828' }
+
+function ChiliIcon({ size = 12, color = '#e5482d' }: { size?: number; color?: string }) {
   return (
-    <span className={`sc-spice sc-spice--${tone}${small ? ' sc-spice--sm' : ''}`} title={`辣度标识：${level}`}>
-      {level !== '不辣' && <Flame size={small ? 10 : 11} />}
-      {level}
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        d="M15.2 5.6c.9-.8 2-1.4 3.3-1.6.5-.1 1 .3.9.8-.1.8-.5 1.5-1 2 .8.6 1.4 1.6 1.6 2.8.7 4-1.4 8.2-5 10.3-2.8 1.6-5.8 1.6-8.2.5-1.2-.6-1.3-1.7-.2-2.3 1.1-.6 2-1.4 2.8-2.5 1.4-1.9 2-4.1 2.1-6.2.1-1.6.7-2.9 1.8-3.8z"
+        fill={color}
+      />
+      <path
+        d="M15.2 5.6c.5-1.3 1.6-2.3 3-2.7.4-.1.7.3.5.6-.4.8-.9 1.4-1.5 1.9"
+        fill="none"
+        stroke="#3c9a4e"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+    </svg>
+  )
+}
+
+/** 辣度标识：不辣无图标，微辣1个、中辣2个、特辣3个小辣椒 */
+function SpiceTag({ level, small }: { level: SpiceLevel; small?: boolean }) {
+  const count = SPICE_COUNT[level] ?? 0
+  if (count === 0) return null
+  const size = small ? 13 : 16
+  return (
+    <span
+      className={`sc-spice sc-spice--icons${small ? ' sc-spice--sm' : ''}`}
+      title={`辣度标识：${level}`}
+      aria-label={`辣度标识：${level}`}
+    >
+      {Array.from({ length: count }).map((_, i) => (
+        <ChiliIcon key={i} size={size} color={SPICE_COLOR[level]} />
+      ))}
     </span>
   )
 }

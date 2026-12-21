@@ -2091,12 +2091,11 @@
 .sc-dupcard__name > span:first-child { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .sc-addcard__name { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
 .sc-addcard__name > span:first-child { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.sc-spice { display: inline-flex; align-items: center; gap: 2px; flex: none; padding: 1px 7px; border: 1px solid transparent; border-radius: 10px; font-size: 11px; line-height: 1.6; white-space: nowrap; }
-.sc-spice--sm { padding: 0 5px; font-size: 10px; line-height: 1.55; }
-.sc-spice--none { color: #4f8b72; background: #eef8f2; border-color: #d3ecdd; }
-.sc-spice--mild { color: #c4820d; background: #fff7e3; border-color: #f6e2b3; }
-.sc-spice--mid { color: #e2651b; background: #fff0e4; border-color: #f8d3ba; }
-.sc-spice--hot { color: #d92d20; background: #ffeceb; border-color: #f8c6c3; }
+.sc-spice { display: inline-flex; align-items: center; flex: none; line-height: 0; white-space: nowrap; }
+.sc-spice--icons { gap: 1px; }
+.sc-spice--sm { gap: 0; }
+.sc-spice--sm svg + svg { margin-left: -3px; }
+.sc-spice svg { display: block; flex: none; }
 .sc-spice-select { display: flex; align-items: center; gap: 10px; }
 .sc-spice-select .sc-select { flex: 1; min-width: 0; }
 .sc-hint { color: #9aa7ba; font-size: 11.5px; }

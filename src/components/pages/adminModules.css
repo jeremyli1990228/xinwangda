@@ -1881,6 +1881,8 @@
 .sc-input::placeholder, .sc-textarea::placeholder { color: #a9b5c7; }
 .sc-input:disabled, .sc-select:disabled, .sc-textarea:disabled { background: #f5f7fb; color: #7c8ba3; }
 .sc-range { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.sc-range .sc-input { min-width: 0; flex: 1; color-scheme: light; }
+.sc-range .sc-input::-webkit-calendar-picker-indicator { cursor: pointer; }
 .sc-range em { flex: none; font-style: normal; color: #9aa7ba; }
 .sc-err { margin-top: 2px; color: #ff4d4f; font-size: 12px; }
 .sc-section-title { display: flex; align-items: center; gap: 7px; margin: 14px 0 10px; color: #1b2a4a; font-size: 13px; font-weight: 600; }

@@ -510,9 +510,23 @@ function ScRange({
 }) {
   return (
     <span className="sc-range">
-      <input className="sc-input" value={start} placeholder={placeholders[0]} disabled={disabled} onChange={(e) => onStart?.(e.target.value)} />
+      <input
+        type="date"
+        className="sc-input"
+        value={start}
+        placeholder={placeholders[0]}
+        disabled={disabled}
+        onChange={(e) => onStart?.(e.target.value)}
+      />
       <em>→</em>
-      <input className="sc-input" value={end} placeholder={placeholders[1]} disabled={disabled} onChange={(e) => onEnd?.(e.target.value)} />
+      <input
+        type="date"
+        className="sc-input"
+        value={end}
+        placeholder={placeholders[1]}
+        disabled={disabled}
+        onChange={(e) => onEnd?.(e.target.value)}
+      />
     </span>
   )
 }
@@ -2992,6 +3006,7 @@ function NoticeModal({
 
   const submit = () => {
     if (!start || !end) { setErr('请选择发布开始——结束时间'); return }
+    if (end < start) { setErr('结束日期不能早于开始日期'); return }
     if (!content.trim()) { setErr('请输入发布内容'); return }
     setErr('')
     onRecords([
@@ -3020,13 +3035,13 @@ function NoticeModal({
       </div>
       <div className="sc-section-title">发布信息记录</div>
       <Table
-        minWidth={640}
+        minWidth={720}
         cols={[
           { label: '序号', width: '46px' },
           { label: '食堂名称', width: '110px' },
           { label: '发布信息内容', width: 'minmax(150px,1.6fr)' },
-          { label: '发布时间', width: '140px' },
-          { label: '结束时间', width: '140px' },
+          { label: '发布时间', width: '158px' },
+          { label: '结束时间', width: '158px' },
           { label: '状态', width: '68px' },
           { label: '操作', width: '56px' }
         ]}
@@ -3135,6 +3150,7 @@ function buildCanteenScreenHtml(row: CanteenRow, notices: NoticeRecord[]): strin
   .date { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; color: #cfe4ff; font-size: clamp(11px, .8vw, 14px); }
   .time { font-size: clamp(26px, 2.4vw, 40px); font-weight: 700; letter-spacing: 2px; line-height: 1; }
   .notice { flex: none; display: flex; align-items: center; gap: 8px; height: clamp(30px, 2.4vw, 40px); margin-bottom: 10px; padding: 0 14px; border: 1px solid rgba(90,160,255,.22); border-radius: 2px; background: linear-gradient(90deg, rgba(20,62,118,.65), rgba(8,30,62,.35)); color: #fff2c2; font-size: clamp(12px, .9vw, 16px); }
+  .notice span { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 600; letter-spacing: .5px; }
   .body { flex: 1; min-height: 0; display: flex; gap: 12px; }
   .card { border: 1px solid rgba(90,160,255,.22); border-radius: 2px; background: linear-gradient(180deg, rgba(12,46,90,.78), rgba(6,24,52,.78)); display: flex; flex-direction: column; overflow: hidden; }
   .main { flex: 1; min-width: 0; }

@@ -2037,3 +2037,43 @@
 .sc-donut b { color: #41536d; font-size: 20px; line-height: 1.2; }
 .sc-donut span { color: #8a99af; font-size: 11px; }
 .sc-chart-empty { display: flex; align-items: flex-end; gap: 10px; min-height: 60px; padding: 6px 8px 0; }
+
+/* 每周菜谱：复制菜谱 / 设置菜品 / 菜品查重 / 添加菜品 */
+.sc-modal__foot--center { justify-content: center; }
+.sc-confirm__icon.is-error { background: #ff4d4f; }
+.sc-dish-toolbar { display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 8px; }
+.sc-dishthumb { position: relative; display: block; width: 100%; height: 100%; border-radius: 2px; overflow: hidden; }
+.sc-dishthumb i { position: absolute; border-radius: 50%; box-shadow: 0 1px 2px rgba(60, 40, 10, .22); }
+.sc-dishthumb i:nth-child(1) { left: 34%; top: 36%; width: 32%; height: 32%; }
+.sc-dishthumb i:nth-child(2) { left: 21%; top: 52%; width: 21%; height: 21%; }
+.sc-dishthumb i:nth-child(3) { right: 20%; top: 50%; width: 19%; height: 19%; }
+.sc-tabsline--chips { gap: 8px; flex-wrap: wrap; }
+.sc-tabsline--chips button { margin: 0; padding: 4px 14px; border: 1px solid #dfe7f3; border-radius: 2px; font-size: 12px; }
+.sc-tabsline--chips button.is-active { border-color: #2f6df2; background: #eef4ff; }
+.sc-typefilter { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; margin: 2px 0 10px; color: #41536d; font-size: 12.5px; }
+.sc-typefilter > span { color: #5b6b85; }
+.sc-typefilter label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+.sc-typefilter input { accent-color: #2f6df2; cursor: pointer; }
+.sc-dupgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; min-height: 200px; }
+.sc-dupcard { padding: 8px; border: 1px solid #e3ebf6; border-radius: 4px; background: #fff; }
+.sc-dupcard__pic { position: relative; height: 112px; border-radius: 2px; overflow: hidden; }
+.sc-dupcard__name { margin-top: 7px; color: #1b2a4a; font-size: 12.5px; font-weight: 600; }
+.sc-dupcard__foot { display: flex; align-items: center; justify-content: space-between; margin-top: 4px; color: #7c8ba3; font-size: 11.5px; }
+.sc-badge-dup { position: absolute; top: 5px; right: 5px; padding: 1px 6px; border-radius: 2px; background: rgba(108, 118, 134, .82); color: #fff; font-size: 10px; line-height: 1.5; }
+.sc-loadall { padding: 14px 0 2px; color: #9aa7ba; font-size: 12px; text-align: center; }
+.sc-orderdetail { display: flex; flex-direction: column; gap: 10px; padding: 4px 8px 12px; }
+.sc-orderdetail__row { display: grid; grid-template-columns: 1.3fr .8fr .8fr; align-items: center; padding: 9px 10px; border: 1px solid #eef2f8; border-radius: 3px; color: #41536d; font-size: 13px; }
+.sc-orderdetail__row span:nth-child(2), .sc-orderdetail__row span:nth-child(3) { text-align: center; }
+.sc-adddish-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.sc-adddish-search { display: flex; align-items: center; gap: 8px; }
+.sc-adddish-search .sc-input { width: 220px; }
+.sc-adddish-btns { display: flex; gap: 8px; }
+.sc-addgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; max-height: 386px; padding: 2px 4px 2px 2px; overflow: auto; }
+.sc-addcard { padding: 8px; border: 1px solid #e3ebf6; border-radius: 4px; background: #fff; cursor: pointer; user-select: none; }
+.sc-addcard:hover { border-color: #9dc0fb; }
+.sc-addcard.is-sel { border-color: #2f6df2; box-shadow: inset 0 0 0 1px #2f6df2; }
+.sc-addcard.is-del { border-color: #ff4d4f; box-shadow: inset 0 0 0 1px #ff4d4f; }
+.sc-addcard__pic { position: relative; height: 86px; border-radius: 2px; }
+.sc-addcard__name { margin-top: 6px; color: #41536d; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sc-delmark { position: absolute; top: 3px; right: 3px; display: grid; place-items: center; width: 18px; height: 18px; padding: 0; border: 1px solid #ff4d4f; border-radius: 50%; background: #fff; color: #ff4d4f; font-size: 12px; line-height: 1; cursor: pointer; }
+.sc-delmark.is-on { background: #ff4d4f; color: #fff; }

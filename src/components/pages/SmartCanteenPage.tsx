@@ -329,12 +329,14 @@ function ScModal({
   width = 560,
   onClose,
   footer,
+  centerFoot,
   children
 }: {
   title: string
   width?: number
   onClose: () => void
   footer?: ReactNode
+  centerFoot?: boolean
   children: ReactNode
 }) {
   useEffect(() => {
@@ -359,13 +361,29 @@ function ScModal({
           </button>
         </header>
         <div className="sc-modal__body">{children}</div>
-        {footer && <footer className="sc-modal__foot">{footer}</footer>}
+        {footer && <footer className={`sc-modal__foot${centerFoot ? ' sc-modal__foot--center' : ''}`}>{footer}</footer>}
       </div>
     </div>
   )
 }
 
-function ScConfirm({ text, title = '删除确认', onCancel, onOk }: { text: string; title?: string; onCancel: () => void; onOk: () => void }) {
+function ScConfirm({
+  text,
+  title = '删除确认',
+  icon = 'warn',
+  bodyTitle = true,
+  okKind = 'danger',
+  onCancel,
+  onOk
+}: {
+  text: string
+  title?: string
+  icon?: 'warn' | 'error'
+  bodyTitle?: boolean
+  okKind?: 'danger' | 'primary'
+  onCancel: () => void
+  onOk: () => void
+}) {
   return (
     <div className="sc-mask" style={{ zIndex: 96 }} onClick={onCancel}>
       <div className="sc-modal" style={{ width: 420 }} onClick={(e) => e.stopPropagation()}>
@@ -377,9 +395,9 @@ function ScConfirm({ text, title = '删除确认', onCancel, onOk }: { text: str
         </header>
         <div className="sc-modal__body">
           <div className="sc-confirm">
-            <span className="sc-confirm__icon">!</span>
+            <span className={`sc-confirm__icon${icon === 'error' ? ' is-error' : ''}`}>!</span>
             <div>
-              <div className="sc-confirm__title">{title}</div>
+              {bodyTitle && <div className="sc-confirm__title">{title}</div>}
               <div className="sc-confirm__text">{text}</div>
             </div>
           </div>
@@ -388,7 +406,7 @@ function ScConfirm({ text, title = '删除确认', onCancel, onOk }: { text: str
           <button className="sc-btn" onClick={onCancel}>
             取 消
           </button>
-          <button className="sc-btn sc-btn--danger" onClick={onOk}>
+          <button className={`sc-btn ${okKind === 'primary' ? 'sc-btn--primary' : 'sc-btn--danger'}`} onClick={onOk}>
             确 定
           </button>
         </footer>
@@ -1389,6 +1407,7 @@ function CookbookPage({ notify }: { notify: (m: string) => void }) {
   const [delOne, setDelOne] = useState<CookbookRow | null>(null)
   const [delBatch, setDelBatch] = useState(false)
   const [dishRow, setDishRow] = useState<CookbookRow | null>(null)
+  const [copyRow, setCopyRow] = useState<CookbookRow | null>(null)
 
   const shown = rows.filter(
     (r) =>
@@ -1491,11 +1510,7 @@ function CookbookPage({ notify }: { notify: (m: string) => void }) {
                 {link('编辑', () => setForm({ mode: 'edit', row: r }))}
                 {link('删除', () => setDelOne(r), true)}
                 {link('查看', () => setForm({ mode: 'view', row: r }))}
-                {link('复制菜谱', () => {
-                  const id = Math.max(0, ...rows.map((x) => x.id)) + 1
-                  setRows([{ ...r, id, name: `${r.name}-副本`, publishDate: nowStr().slice(0, 10), creator: '蒙文宝', operator: '蒙文宝' }, ...rows])
-                  notify('复制成功')
-                })}
+                {link('复制菜谱', () => setCopyRow(r))}
                 {link('设置菜品', () => setDishRow(r))}
               </span>
             ])}
@@ -1546,7 +1561,89 @@ function CookbookPage({ notify }: { notify: (m: string) => void }) {
         />
       )}
       {dishRow && <DishModal row={dishRow} onClose={() => setDishRow(null)} notify={notify} />}
+      {copyRow && (
+        <CopyCookbookModal
+          row={copyRow}
+          onClose={() => setCopyRow(null)}
+          onCopy={(data) => {
+            const id = Math.max(0, ...rows.map((x) => x.id)) + 1
+            setRows([
+              {
+                ...copyRow,
+                ...data,
+                id,
+                publishDate: nowStr().slice(0, 10),
+                status: '已发布',
+                creator: '蒙文宝',
+                operator: '蒙文宝'
+              },
+              ...rows
+            ])
+            notify('复制成功')
+            setCopyRow(null)
+          }}
+        />
+      )}
     </>
+  )
+}
+
+function CopyCookbookModal({
+  row,
+  onClose,
+  onCopy
+}: {
+  row: CookbookRow
+  onClose: () => void
+  onCopy: (data: { name: string; canteen: string; hall: string; valid: string; remark: string }) => void
+}) {
+  const [name, setName] = useState('')
+  const [canteen, setCanteen] = useState(row.canteen)
+  const [hall, setHall] = useState(row.hall)
+  const [start, setStart] = useState(row.valid ? row.valid.split('/')[0] : '')
+  const [end, setEnd] = useState(row.valid ? row.valid.split('/')[1] : '')
+  const [remark, setRemark] = useState(row.remark ?? '')
+  const [err, setErr] = useState('')
+
+  const submit = () => {
+    if (!name.trim()) { setErr('请输入新菜谱名称'); return }
+    if (!canteen) { setErr('请选择食堂'); return }
+    if (!hall) { setErr('请选择档口'); return }
+    if (!start || !end) { setErr('请选择菜谱有效时间'); return }
+    onCopy({ name: name.trim(), canteen, hall, valid: `${start}/${end}`, remark })
+  }
+
+  return (
+    <ScModal
+      title="复制菜谱"
+      width={600}
+      centerFoot
+      onClose={onClose}
+      footer={
+        <>
+          <button className="sc-btn sc-btn--primary" onClick={submit}>提 交</button>
+          <button className="sc-btn" onClick={onClose}>取 消</button>
+        </>
+      }
+    >
+      <div className="sc-form-grid">
+        <Fld label="复制对象"><ScInput value={row.name} disabled /></Fld>
+        <Fld label="新菜谱名称" required><ScInput value={name} onChange={setName} /></Fld>
+        <Fld label="食堂" required>
+          <ScSelect
+            value={canteen}
+            onChange={setCanteen}
+            options={canteen && !canteens.includes(canteen) ? [canteen, ...canteens.slice(1)] : canteens.slice(1)}
+          />
+        </Fld>
+        <Fld label="档口" required>
+          <ScSelect value={hall} onChange={setHall} options={hall && !cookbookHalls.includes(hall) ? [hall, ...cookbookHalls] : cookbookHalls} />
+        </Fld>
+        <Fld label="菜谱有效时间" required><ScRange start={start} end={end} onStart={setStart} onEnd={setEnd} /></Fld>
+        <Fld label="备注信息" full><ScTextarea value={remark} onChange={setRemark} placeholder="请输入" /></Fld>
+      </div>
+      {err && <div className="sc-err" style={{ marginTop: 8 }}>{err}</div>}
+    </ScModal>
   )
 }
 
@@ -1615,6 +1712,43 @@ const dishWeeks = [
   [30, 1, 2, 3, 4, 5, 6]
 ]
 
+const dishTypes = ['凉菜', '热菜', '荤菜', '素菜']
+
+type LibraryDish = { id: number; name: string; types: string[]; dup?: boolean }
+
+const initialLibrary: LibraryDish[] = [
+  { id: 1, name: '12345', types: ['热菜'], dup: true },
+  { id: 2, name: 'huaghhh', types: ['热菜'], dup: true },
+  { id: 3, name: '土豆炒肉片', types: ['热菜', '素菜'] },
+  { id: 4, name: '宫保鸡丁11', types: ['热菜', '荤菜'] },
+  { id: 5, name: '酸菜肉沫河粉', types: ['热菜', '荤菜'] },
+  { id: 6, name: '榨菜肉丝', types: ['热菜', '素菜'] },
+  { id: 7, name: '榨菜肉丝', types: ['热菜', '素菜'] },
+  { id: 8, name: '红烧肉', types: ['热菜', '荤菜'] },
+  { id: 9, name: '小炒鸡', types: ['热菜', '荤菜'] },
+  { id: 10, name: '干烧鱼', types: ['热菜', '荤菜'] },
+  { id: 11, name: '卤菜', types: ['凉菜', '荤菜'] },
+  { id: 12, name: '红烧狮子头', types: ['热菜', '荤菜'], dup: true }
+]
+
+function DishThumb({ name }: { name: string }) {
+  let h = 0
+  for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) % 360
+  const hue = h < 20 ? h + 40 : h
+  return (
+    <span
+      className="sc-dishthumb"
+      style={{
+        background: `radial-gradient(circle at 50% 48%, hsl(${hue} 58% 88%) 0 33%, hsl(${hue} 48% 74%) 34% 37%, hsl(${hue} 30% 94%) 38% 100%)`
+      }}
+    >
+      <i style={{ background: `hsl(${(hue + 35) % 360} 55% 58%)` }} />
+      <i style={{ background: `hsl(${(hue + 70) % 360} 50% 66%)` }} />
+      <i style={{ background: `hsl(${(hue + 110) % 360} 48% 60%)` }} />
+    </span>
+  )
+}
+
 function DishModal({ row, onClose, notify }: { row: CookbookRow; onClose: () => void; notify: (m: string) => void }) {
   const [day, setDay] = useState(23)
   const [meals, setMeals] = useState<Record<string, string[]>>({
@@ -1623,81 +1757,429 @@ function DishModal({ row, onClose, notify }: { row: CookbookRow; onClose: () => 
     晚餐: ['12345', '土豆炒肉片', '宫保鸡丁11', '红烧肉'],
     夜宵: ['12345', '土豆炒肉片', '宫保鸡丁11', '红烧肉']
   })
-  const [adding, setAdding] = useState('')
-  const [dish, setDish] = useState('')
+  const [delDish, setDelDish] = useState<{ meal: string; name: string } | null>(null)
+  const [dupOpen, setDupOpen] = useState(false)
+  const [addMeal, setAddMeal] = useState('')
 
   return (
-    <ScModal
-      title="设置菜品"
-      width={860}
-      onClose={onClose}
-      footer={
-        <>
-          <button className="sc-btn" onClick={() => notify('查重完成：无重复菜品')}>菜品查重</button>
+    <>
+      <ScModal title="设置菜品" width={880} onClose={onClose}>
+        <div className="sc-dish-toolbar">
+          <button className="sc-btn" onClick={() => setDupOpen(true)}>菜品查重</button>
           <button className="sc-btn sc-btn--primary" onClick={() => notify(`已发布「${row.name}」菜品`)}>发 布</button>
-        </>
-      }
-    >
-      <div className="sc-dishwrap">
-        <div className="sc-dishcal">
-          <div className="sc-dishcal__week">
-            {['一', '二', '三', '四', '五', '六', '日'].map((w) => <span key={w}>{w}</span>)}
-          </div>
-          {dishWeeks.map((week, wi) => (
-            <div className="sc-dishcal__row" key={wi}>
-              {week.map((d, i) => (
-                <button
-                  key={`${wi}-${i}`}
-                  className={`sc-dishcal__day${day === d && ((wi === 4 && i < 6) || (wi === 5 && i === 0)) ? ' is-active' : ''}`}
-                  onClick={() => setDay(d)}
-                >
-                  {String(d).padStart(2, '0')}
-                </button>
-              ))}
+        </div>
+        <div className="sc-dishwrap">
+          <div className="sc-dishcal">
+            <div className="sc-dishcal__week">
+              {['一', '二', '三', '四', '五', '六', '日'].map((w) => <span key={w}>{w}</span>)}
             </div>
+            {dishWeeks.map((week, wi) => (
+              <div className="sc-dishcal__row" key={wi}>
+                {week.map((d, i) => (
+                  <button
+                    key={`${wi}-${i}`}
+                    className={`sc-dishcal__day${day === d && ((wi === 4 && i < 6) || (wi === 5 && i === 0)) ? ' is-active' : ''}`}
+                    onClick={() => setDay(d)}
+                  >
+                    {String(d).padStart(2, '0')}
+                  </button>
+                ))}
+              </div>
+            ))}
+          </div>
+          <div className="sc-dishmeals">
+            {Object.keys(meals).map((meal) => (
+              <div className="sc-dishmeal" key={meal}>
+                <div className="sc-dishmeal__title">{meal}</div>
+                <div className="sc-dishmeal__chips">
+                  {meals[meal].map((d) => (
+                    <span className="sc-chip" key={d}>
+                      {d}
+                      <button aria-label={`移除${d}`} onClick={() => setDelDish({ meal, name: d })}>
+                        ×
+                      </button>
+                    </span>
+                  ))}
+                  <button className="sc-dishmeal__add" onClick={() => setAddMeal(meal)}>
+                    添 加
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </ScModal>
+      {delDish && (
+        <ScConfirm
+          title="提示"
+          icon="error"
+          bodyTitle={false}
+          okKind="primary"
+          text="确定删除吗?"
+          onCancel={() => setDelDish(null)}
+          onOk={() => {
+            setMeals({ ...meals, [delDish.meal]: meals[delDish.meal].filter((x) => x !== delDish.name) })
+            setDelDish(null)
+            notify('删除成功')
+          }}
+        />
+      )}
+      {dupOpen && <DishDuplicateModal onClose={() => setDupOpen(false)} />}
+      {addMeal && (
+        <AddDishModal
+          meal={addMeal}
+          onClose={() => setAddMeal('')}
+          notify={notify}
+          onConfirm={(names) => {
+            const merged = [...(meals[addMeal] ?? [])]
+            names.forEach((n) => {
+              if (!merged.includes(n)) merged.push(n)
+            })
+            setMeals({ ...meals, [addMeal]: merged })
+            setAddMeal('')
+            notify(`已添加 ${names.length} 个菜品至${addMeal}`)
+          }}
+        />
+      )}
+    </>
+  )
+}
+
+type DishOccurrence = { date: string; week: string; meal: string }
+type DupDish = { id: number; name: string; types: string[]; occurrences: DishOccurrence[]; badge?: boolean }
+
+const dupDishes: DupDish[] = [
+  {
+    id: 1,
+    name: '榨菜肉丝',
+    types: ['热菜', '素菜'],
+    occurrences: [
+      { date: '2026-11-23', week: '周一', meal: '早餐' },
+      { date: '2026-11-27', week: '周五', meal: '午餐' }
+    ]
+  },
+  {
+    id: 2,
+    name: '12345',
+    types: ['热菜'],
+    badge: true,
+    occurrences: [
+      { date: '2026-11-23', week: '周一', meal: '早餐' },
+      { date: '2026-11-24', week: '周二', meal: '午餐' },
+      { date: '2026-11-27', week: '周五', meal: '晚餐' }
+    ]
+  },
+  {
+    id: 3,
+    name: '土豆炒肉片',
+    types: ['热菜', '素菜'],
+    occurrences: [
+      { date: '2026-11-23', week: '周一', meal: '早餐' },
+      { date: '2026-11-23', week: '周一', meal: '午餐' },
+      { date: '2026-11-24', week: '周二', meal: '晚餐' },
+      { date: '2026-11-27', week: '周五', meal: '夜宵' }
+    ]
+  },
+  {
+    id: 4,
+    name: '宫保鸡丁11',
+    types: ['热菜', '荤菜'],
+    occurrences: [
+      { date: '2026-11-23', week: '周一', meal: '早餐' },
+      { date: '2026-11-24', week: '周二', meal: '午餐' },
+      { date: '2026-11-25', week: '周三', meal: '晚餐' },
+      { date: '2026-11-26', week: '周四', meal: '夜宵' },
+      { date: '2026-11-27', week: '周五', meal: '午餐' },
+      { date: '2026-11-28', week: '周六', meal: '早餐' }
+    ]
+  },
+  {
+    id: 5,
+    name: '红烧肉',
+    types: ['热菜', '荤菜'],
+    occurrences: [
+      { date: '2026-11-23', week: '周一', meal: '午餐' },
+      { date: '2026-11-24', week: '周二', meal: '晚餐' },
+      { date: '2026-11-25', week: '周三', meal: '早餐' },
+      { date: '2026-11-26', week: '周四', meal: '午餐' },
+      { date: '2026-11-27', week: '周五', meal: '晚餐' },
+      { date: '2026-11-28', week: '周六', meal: '夜宵' }
+    ]
+  }
+]
+
+function TypeFilter({ types, onToggle }: { types: string[]; onToggle: (t: string) => void }) {
+  return (
+    <div className="sc-typefilter">
+      <span>类型：</span>
+      {dishTypes.map((t) => (
+        <label key={t}>
+          <input type="checkbox" checked={types.includes(t)} onChange={() => onToggle(t)} />
+          {t}
+        </label>
+      ))}
+    </div>
+  )
+}
+
+function DishDuplicateModal({ onClose }: { onClose: () => void }) {
+  const [tab, setTab] = useState('全部')
+  const [types, setTypes] = useState<string[]>([])
+  const [detail, setDetail] = useState<DupDish | null>(null)
+  const shown = dupDishes.filter(
+    (d) =>
+      (tab === '全部' || d.occurrences.some((o) => o.meal === tab)) &&
+      (types.length === 0 || d.types.some((t) => types.includes(t)))
+  )
+  return (
+    <>
+      <ScModal title="菜品查重" width={880} onClose={onClose}>
+        <div className="sc-tabsline sc-tabsline--chips">
+          {['全部', '早餐', '午餐', '晚餐', '夜宵'].map((t) => (
+            <button key={t} className={tab === t ? 'is-active' : ''} onClick={() => setTab(t)}>
+              {t}
+            </button>
           ))}
         </div>
-        <div className="sc-dishmeals">
-          {Object.keys(meals).map((meal) => (
-            <div className="sc-dishmeal" key={meal}>
-              <div className="sc-dishmeal__title">{meal}</div>
-              <div className="sc-dishmeal__chips">
-                {meals[meal].map((d) => (
-                  <span className="sc-chip" key={d}>
-                    {d}
-                    <button
-                      aria-label={`移除${d}`}
-                      onClick={() => setMeals({ ...meals, [meal]: meals[meal].filter((x) => x !== d) })}
-                    >
-                      ×
-                    </button>
-                  </span>
-                ))}
-                {adding === meal ? (
-                  <span className="sc-dishadd">
-                    <input className="sc-input" value={dish} placeholder="输入菜品" onChange={(e) => setDish(e.target.value)} />
-                    <button
-                      className="sc-linkbtn"
-                      onClick={() => {
-                        if (dish.trim()) {
-                          setMeals({ ...meals, [meal]: [...meals[meal], dish.trim()] })
-                          setDish('')
-                          setAdding('')
-                        }
-                      }}
-                    >
-                      确定
-                    </button>
-                    <button className="sc-linkbtn" onClick={() => { setAdding(''); setDish('') }}>取消</button>
-                  </span>
-                ) : (
-                  <button className="sc-dishmeal__add" onClick={() => { setAdding(meal); setDish('') }}>添 加</button>
-                )}
+        <TypeFilter
+          types={types}
+          onToggle={(t) => setTypes((prev) => (prev.includes(t) ? prev.filter((x) => x !== t) : [...prev, t]))}
+        />
+        <div className="sc-dupgrid">
+          {shown.map((d) => (
+            <div className="sc-dupcard" key={d.id}>
+              <div className="sc-dupcard__pic">
+                <DishThumb name={d.name} />
+                {d.badge && <span className="sc-badge-dup">重复</span>}
+              </div>
+              <div className="sc-dupcard__name">{d.name}</div>
+              <div className="sc-dupcard__foot">
+                <span>重复次数：{d.occurrences.length}</span>
+                <button className="sc-linkbtn" onClick={() => setDetail(d)}>查看详情</button>
               </div>
             </div>
           ))}
+          {shown.length === 0 && <EmptyArt text="暂无数据" />}
         </div>
+        <div className="sc-loadall">已加载全部内容</div>
+      </ScModal>
+      {detail && <DishDetailModal dish={detail} onClose={() => setDetail(null)} />}
+    </>
+  )
+}
+
+function DishDetailModal({ dish, onClose }: { dish: DupDish; onClose: () => void }) {
+  return (
+    <ScModal title="明细" width={380} onClose={onClose}>
+      <div className="sc-orderdetail">
+        {dish.occurrences.map((o, i) => (
+          <div className="sc-orderdetail__row" key={i}>
+            <span>{o.date}</span>
+            <span>{o.week}</span>
+            <span>{o.meal}</span>
+          </div>
+        ))}
       </div>
+    </ScModal>
+  )
+}
+
+function AddDishModal({
+  onClose,
+  onConfirm,
+  notify
+}: {
+  meal: string
+  onClose: () => void
+  onConfirm: (names: string[]) => void
+  notify: (m: string) => void
+}) {
+  const [lib, setLib] = useState<LibraryDish[]>(initialLibrary)
+  const [keyword, setKeyword] = useState('')
+  const [search, setSearch] = useState('')
+  const [types, setTypes] = useState<string[]>([])
+  const [selected, setSelected] = useState<number[]>([])
+  const [delMode, setDelMode] = useState(false)
+  const [toDel, setToDel] = useState<number[]>([])
+  const [confirmDel, setConfirmDel] = useState(false)
+  const [addNew, setAddNew] = useState(false)
+
+  const shown = lib.filter(
+    (d) =>
+      (!search || d.name.includes(search)) && (types.length === 0 || d.types.some((t) => types.includes(t)))
+  )
+
+  return (
+    <>
+      <ScModal
+        title="添加菜品"
+        width={900}
+        onClose={onClose}
+        footer={
+          <>
+            <button className="sc-btn" onClick={onClose}>取 消</button>
+            <button
+              className="sc-btn sc-btn--primary"
+              onClick={() => {
+                if (selected.length === 0) {
+                  notify('请先选择菜品')
+                  return
+                }
+                onConfirm(lib.filter((d) => selected.includes(d.id)).map((d) => d.name))
+              }}
+            >
+              确 定
+            </button>
+          </>
+        }
+      >
+        <div className="sc-adddish-top">
+          <div className="sc-adddish-search">
+            <input
+              className="sc-input"
+              value={keyword}
+              placeholder="请输入关键字"
+              onChange={(e) => setKeyword(e.target.value)}
+            />
+            <button className="sc-btn sc-btn--primary" onClick={() => setSearch(keyword.trim())}>搜 索</button>
+          </div>
+          <div className="sc-adddish-btns">
+            <button className="sc-btn sc-btn--primary" disabled={delMode} onClick={() => setAddNew(true)}>
+              添加菜品
+            </button>
+            {delMode ? (
+              <button
+                className="sc-btn sc-btn--danger"
+                onClick={() => {
+                  if (toDel.length === 0) {
+                    notify('请选择要删除的菜品')
+                    return
+                  }
+                  setConfirmDel(true)
+                }}
+              >
+                完成删除
+              </button>
+            ) : (
+              <button
+                className="sc-btn sc-btn--danger"
+                onClick={() => {
+                  setDelMode(true)
+                  setToDel([])
+                }}
+              >
+                删除菜品
+              </button>
+            )}
+          </div>
+        </div>
+        <TypeFilter
+          types={types}
+          onToggle={(t) => setTypes((prev) => (prev.includes(t) ? prev.filter((x) => x !== t) : [...prev, t]))}
+        />
+        <div className="sc-addgrid">
+          {shown.map((d) => {
+            const isSel = selected.includes(d.id) && !delMode
+            const isDel = toDel.includes(d.id)
+            return (
+              <div
+                key={d.id}
+                className={`sc-addcard${isSel ? ' is-sel' : ''}${isDel ? ' is-del' : ''}`}
+                onClick={() => {
+                  if (delMode) return
+                  setSelected((prev) => (prev.includes(d.id) ? prev.filter((k) => k !== d.id) : [...prev, d.id]))
+                }}
+              >
+                <div className="sc-addcard__pic">
+                  <DishThumb name={d.name} />
+                  {d.dup && <span className="sc-badge-dup">重复</span>}
+                  {delMode && (
+                    <button
+                      className={`sc-delmark${isDel ? ' is-on' : ''}`}
+                      aria-label={`删除${d.name}`}
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        setToDel((prev) => (prev.includes(d.id) ? prev.filter((k) => k !== d.id) : [...prev, d.id]))
+                      }}
+                    >
+                      ×
+                    </button>
+                  )}
+                </div>
+                <div className="sc-addcard__name">{d.name}</div>
+              </div>
+            )
+          })}
+          {shown.length === 0 && <EmptyArt text="暂无数据" />}
+        </div>
+      </ScModal>
+      {addNew && (
+        <AddNewDishModal
+          onClose={() => setAddNew(false)}
+          onSubmit={(nd) => {
+            setLib([{ id: Date.now(), ...nd, dup: false }, ...lib])
+            setAddNew(false)
+            notify('添加成功')
+          }}
+        />
+      )}
+      {confirmDel && (
+        <ScConfirm
+          title="删除确认"
+          text="确定删除选中菜品?"
+          onCancel={() => setConfirmDel(false)}
+          onOk={() => {
+            setLib(lib.filter((d) => !toDel.includes(d.id)))
+            setSelected(selected.filter((k) => !toDel.includes(k)))
+            setToDel([])
+            setDelMode(false)
+            setConfirmDel(false)
+            notify('删除成功')
+          }}
+        />
+      )}
+    </>
+  )
+}
+
+function AddNewDishModal({
+  onClose,
+  onSubmit
+}: {
+  onClose: () => void
+  onSubmit: (d: { name: string; types: string[] }) => void
+}) {
+  const [name, setName] = useState('')
+  const [type, setType] = useState('')
+  const [pic, setPic] = useState(false)
+  const [err, setErr] = useState('')
+  return (
+    <ScModal
+      title="添加新菜谱"
+      width={520}
+      onClose={onClose}
+      footer={
+        <>
+          <button
+            className="sc-btn sc-btn--primary"
+            onClick={() => {
+              if (!name.trim()) { setErr('请输入菜品名称'); return }
+              if (!type) { setErr('请选择菜品类型'); return }
+              onSubmit({ name: name.trim(), types: [type] })
+            }}
+          >
+            提 交
+          </button>
+          <button className="sc-btn" onClick={onClose}>取 消</button>
+        </>
+      }
+    >
+      <div className="sc-form-grid" style={{ gridTemplateColumns: '1fr' }}>
+        <Fld label="菜品名称" required><ScInput value={name} onChange={setName} /></Fld>
+        <Fld label="菜品类型"><ScSelect value={type} onChange={setType} options={dishTypes} placeholder="请输入" /></Fld>
+        <Fld label="菜品图片"><UploadBox done={pic} onClick={() => setPic(!pic)} /></Fld>
+      </div>
+      {err && <div className="sc-err" style={{ marginTop: 8 }}>{err}</div>}
     </ScModal>
   )
 }

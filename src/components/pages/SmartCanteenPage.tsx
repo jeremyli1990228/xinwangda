@@ -1821,14 +1821,24 @@ function DishPhoto({ name }: { name: string }) {
   )
 }
 
+const MEAL_TABS = ['早餐', '午餐', '晚餐', '夜宵']
+
+/** 默认各餐次菜品（设置菜品与食堂大屏共用） */
+const DEFAULT_MEALS: Record<string, string[]> = {
+  早餐: ['土豆炒肉片', '红烧肉', '小炒鸡', '宫保鸡丁11', '榨菜肉丝'],
+  午餐: ['12345', '土豆炒肉片', '宫保鸡丁11', '红烧肉'],
+  晚餐: ['12345', '土豆炒肉片', '宫保鸡丁11', '红烧肉'],
+  夜宵: ['12345', '土豆炒肉片', '宫保鸡丁11', '红烧肉']
+}
+
 function DishModal({ row, onClose, notify }: { row: CookbookRow; onClose: () => void; notify: (m: string) => void }) {
   const [day, setDay] = useState(23)
-  const [meals, setMeals] = useState<Record<string, string[]>>({
-    早餐: ['土豆炒肉片', '红烧肉', '小炒鸡', '宫保鸡丁11', '榨菜肉丝'],
-    午餐: ['12345', '土豆炒肉片', '宫保鸡丁11', '红烧肉'],
-    晚餐: ['12345', '土豆炒肉片', '宫保鸡丁11', '红烧肉'],
-    夜宵: ['12345', '土豆炒肉片', '宫保鸡丁11', '红烧肉']
-  })
+  const [meals, setMeals] = useState<Record<string, string[]>>(() => ({
+    早餐: [...DEFAULT_MEALS.早餐],
+    午餐: [...DEFAULT_MEALS.午餐],
+    晚餐: [...DEFAULT_MEALS.晚餐],
+    夜宵: [...DEFAULT_MEALS.夜宵]
+  }))
   const [delDish, setDelDish] = useState<{ meal: string; name: string } | null>(null)
   const [dupOpen, setDupOpen] = useState(false)
   const [addMeal, setAddMeal] = useState('')
@@ -3040,6 +3050,8 @@ function CanteenScreen({ row, notices, onClose }: { row: CanteenRow; notices: No
   const week = clock.date.split(' ')[1]
   const time = clock.time.split(' ')[1]
   const [slide, setSlide] = useState(0)
+  const [meal, setMeal] = useState('早餐')
+  const dishes = DEFAULT_MEALS[meal] ?? []
   const activeNotice = notices.find((n) => n.status === '发布中')
   return (
     <div className="sc-screen">
@@ -3068,17 +3080,25 @@ function CanteenScreen({ row, notices, onClose }: { row: CanteenRow; notices: No
           <header className="sc-screen__cardhead">
             <b>今日菜品</b>
             <div className="sc-screen__tabs">
-              <i className="is-active" />
-              <i>主菜2</i>
+              {MEAL_TABS.map((m) => (
+                <button key={m} className={m === meal ? 'is-active' : ''} onClick={() => setMeal(m)}>
+                  {m}
+                </button>
+              ))}
             </div>
           </header>
-          <div className="sc-screen__empty">
-            <svg viewBox="0 0 64 46" width="54" height="40" aria-hidden="true">
-              <ellipse cx="32" cy="36" rx="26" ry="5" fill="rgba(140,195,255,.16)" />
-              <path d="M14 22c0-8 8-14 18-14s18 6 18 14z" fill="none" stroke="rgba(160,205,255,.75)" strokeWidth="2" />
-              <path d="M11 24h42c0 8-9 14-21 14S11 32 11 24z" fill="none" stroke="rgba(160,205,255,.75)" strokeWidth="2" />
-            </svg>
-            <span>~当前没有菜品~</span>
+          <div className="sc-screen__dishes">
+            {dishes.map((d) => (
+              <div className="sc-screen__dish" key={d}>
+                <span className="sc-screen__dishpic">
+                  <DishPhoto name={d} />
+                </span>
+                <div className="sc-screen__dishrow">
+                  <span className="sc-screen__dishname">{d}</span>
+                  <SpiceTag level={dishSpice(d)} small />
+                </div>
+              </div>
+            ))}
           </div>
         </section>
         <aside className="sc-screen__side">

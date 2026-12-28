@@ -703,6 +703,9 @@
 .sx3d-cat__num { flex: none; color: #8fa9c6; font-size: 10px; }
 .sx3d-cat__num b { color: #eaf6ff; font-size: 11.5px; margin-right: 1px; }
 .sx3d-cat__online { flex: none; width: 56px; text-align: right; color: #4fe0a0; font-size: 10px; }
+.sx3d-online__foot { flex: none; margin-top: auto; padding: 8px 11px 9px; border-top: 1px dashed rgba(90, 150, 230, 0.22); background: rgba(5, 20, 44, 0.35); }
+.sx3d-online__foot b { display: block; font-size: 10px; font-weight: 600; color: #a9c9ec; margin-bottom: 3px; letter-spacing: 0.4px; }
+.sx3d-online__foot span { display: block; font-size: 9.5px; line-height: 1.55; color: #7e9fc4; }
 
 .sx3d-quick { flex: none; }
 .sx3d-quickgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 8px; }

@@ -11,7 +11,13 @@ import SecurityKeyAreaPage from './security/SecurityKeyAreaPage'
 import './adminModules.css'
 
 const menu: SideItem[] = [
-  { key: 'security', label: '智慧安防' },
+  { key: 'security', label: '智慧安防', expandable: true },
+  { key: 'securityDashboard', label: '智慧安防首页', level: 1 },
+  { key: 'device', label: '设备管理', level: 1 },
+  { key: 'video', label: '视频监控', level: 1 },
+  { key: 'trajectory', label: '人/车辆轨迹', level: 1 },
+  { key: 'keyArea', label: '重点区域管理', level: 1 },
+  { key: 'alarm', label: '安防告警', level: 1 },
   { key: 'patrol', label: '智慧巡更' },
   { key: 'fire', label: '智慧消防' },
   { key: 'emergency', label: '应急指挥调度', expandable: true },
@@ -98,13 +104,13 @@ export default function SecurityPage({ page: init }: { page: string }) {
   const go = (key: string) => navigate({ name: 'security', page: key })
   const open = (key: string) => go(key)
   const onMenu = (key: string) => {
-    if (key === 'security') go('dashboard')
+    if (key === 'security' || key === 'securityDashboard') go('dashboard')
     else if (key === 'emergency') go('emergencyEvent')
     else if (key === 'blackwhite') go('personRecognition')
     else go(key)
   }
 
-  const activeKey = page === 'dashboard' ? 'security' : subParent[page] || page
+  const activeKey = page === 'dashboard' ? 'securityDashboard' : subParent[page] || page
 
   return (
     <AdminShell tab="数智安全" menu={menu} active={activeKey} onMenu={onMenu}>

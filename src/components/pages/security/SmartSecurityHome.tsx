@@ -11,10 +11,7 @@ import {
   Radio,
   Search,
   ShieldCheck,
-  Siren,
   Target,
-  Users,
-  Video,
   X
 } from 'lucide-react'
 import { useClock } from '../AdminShell'
@@ -43,14 +40,6 @@ const HIDE_CSS = `
 `
 
 type ViewState = { mode: 'park' | 'stack' | 'room'; building?: BuildingKey; floor?: number }
-
-const quickActions = [
-  { key: 'device', label: '设备管理', desc: '台账 · 详情 · 日志', icon: Camera },
-  { key: 'video', label: '视频监控', desc: '6分屏 · 云台 · 回放', icon: Video },
-  { key: 'trajectory', label: '人/车辆轨迹', desc: '选时间 · 搜对象 · 轨迹', icon: Users },
-  { key: 'keyArea', label: '重点区域管理', desc: '打点 · 绑定 · 报警历史', icon: MapPin },
-  { key: 'alarm', label: '安防告警', desc: '筛选 · 抓拍 · 回执', icon: Siren }
-]
 
 const liveBuildingIds: BuildingKey[] = ['A', 'B', 'C', 'D']
 
@@ -538,27 +527,9 @@ export default function SmartSecurityHome({ go }: { go: (page: string) => void }
               )
             })}
           </div>
-        </section>
-
-        <section className="sx3d-panel sx3d-quick">
-          <div className="sx3d-panel__hd">
-            <span><ShieldCheck size={15} />快捷入口</span>
-            <em>业务闭环</em>
-          </div>
-          <div className="sx3d-quickgrid">
-            {quickActions.map((a) => {
-              const Icon = a.icon
-              return (
-                <button type="button" key={a.key} onClick={() => go(a.key)}>
-                  <span className="sx3d-quick__icon"><Icon size={18} /></span>
-                  <span className="sx3d-quick__text">
-                    <b>{a.label}</b>
-                    <em>{a.desc}</em>
-                  </span>
-                  <ChevronRight size={14} />
-                </button>
-              )
-            })}
+          <div className="sx3d-online__foot">
+            <b>口径说明</b>
+            <span>全部设备 = 在线 + 故障 + 离线；分类勾选仅过滤地图与设备统计，不影响今日告警。各业务子页面请从左侧「智慧安防」子菜单进入。</span>
           </div>
         </section>
       </aside>

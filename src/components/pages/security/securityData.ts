@@ -452,6 +452,10 @@ BUILDINGS.forEach((b) => {
 })
 
 export const DEVICES: Device[] = ALL_DEVICES
+export const DEVICE_BY_CODE: Record<string, Device> = DEVICES.reduce((acc, d) => {
+  acc[d.code] = d
+  return acc
+}, {} as Record<string, Device>)
 export const DEVICE_TOTAL = DEVICES.length
 export const STATS = {
   total: DEVICES.length,

@@ -5,6 +5,7 @@ import {
   ChevronRight,
   Crosshair,
   Eye,
+  EyeOff,
   Focus,
   MapPin,
   Maximize2,
@@ -16,22 +17,24 @@ import {
 } from 'lucide-react'
 import { useClock } from '../AdminShell'
 import {
-  ALARM_TYPE_STATS,
+  ALARMS,
+  ALARM_TYPES,
   BUILDINGS,
   BUILDING_MAP,
   BUILDING_STATS,
-  CATEGORY_STATS,
+  DEVICE_BY_CODE,
   DEVICES,
   KEY_AREAS,
-  STATS,
-  TODAY_ALARMS,
-  TODAY_ALARM_STATS,
   TODAY,
+  TODAY_ALARMS,
+  VIDEO_CATEGORIES,
   type AlarmRecord,
   type BuildingKey,
   type Device
 } from './securityData'
 import { AlarmDetailDrawer, FeedPlayer, PtzPanel, SxModal, StatusDot } from './securityUi'
+import { loadMarkers, markerToDevice, persistMarkers, type MarkerScope, type PointMarker } from './securityMarkers'
+import MarkerConfigModal from './MarkerConfigModal'
 
 const HIDE_CSS = `
   #logo,#actions,#tools,#nav,#assoc,#help,#toast,#compass,#selector,#menu,#levels,#presets,#rooms,#ranges,#labels,#zoom{display:none!important}
@@ -40,6 +43,10 @@ const HIDE_CSS = `
 `
 
 type ViewState = { mode: 'park' | 'stack' | 'room'; building?: BuildingKey; floor?: number }
+type CampusApi = {
+  setMarkers: (list: unknown[]) => void
+  setHighlight: (id: string | null) => void
+}
 
 const liveBuildingIds: BuildingKey[] = ['A', 'B', 'C', 'D']
 
@@ -61,7 +68,19 @@ export default function SmartSecurityHome({ go }: { go: (page: string) => void }
   const [topView, setTopView] = useState(false)
   const [autoRotate, setAutoRotate] = useState(false)
   const [notice, setNotice] = useState('')
+  // —— 3D 设备打点 / 图标显隐 / 楼栋绿色高亮 ——
+  const [markers, setMarkers] = useState<PointMarker[]>(() => loadMarkers())
+  const [markersOn, setMarkersOn] = useState(true)
+  const [markerModal, setMarkerModal] = useState(false)
+  const [hoverBuilding, setHoverBuilding] = useState<BuildingKey | null>(null)
   const toastTimer = useRef<number | undefined>(undefined)
+  const markersRef = useRef(markers)
+  markersRef.current = markers
+  const markersOnRef = useRef(markersOn)
+  markersOnRef.current = markersOn
+  const highlightRef = useRef<BuildingKey | null>(null)
+  const lastMarkerKeyRef = useRef<string | null>(null)
+  const lastHighlightRef = useRef<BuildingKey | null | undefined>(undefined)
 
   const getDoc = (): Document | null => {
     try {
@@ -126,6 +145,32 @@ export default function SmartSecurityHome({ go }: { go: (page: string) => void }
       const doc = getDoc()
       if (!doc || !doc.getElementById('viewport')) return
       if (!injectedRef.current) prepIframe()
+      // 向 3D 查看器同步设备打点图钉与楼栋高亮
+      const win = iframeRef.current?.contentWindow as (Window & { __campus?: CampusApi }) | null
+      const api = win?.__campus
+      if (api) {
+        const payload = markersOnRef.current
+          ? markersRef.current.map((m) => ({
+              id: m.id,
+              name: m.name,
+              status: m.status,
+              scope: m.scope,
+              building: m.scope === 'outdoor' ? undefined : m.scope,
+              floor: m.floor,
+              px: m.px,
+              py: m.py
+            }))
+          : []
+        const key = JSON.stringify(payload)
+        if (lastMarkerKeyRef.current !== key) {
+          api.setMarkers(payload)
+          lastMarkerKeyRef.current = key
+        }
+        if (lastHighlightRef.current !== highlightRef.current) {
+          api.setHighlight(highlightRef.current)
+          lastHighlightRef.current = highlightRef.current
+        }
+      }
       const park = doc.body.classList.contains('park')
       if (park) {
         if (!outdoor) {
@@ -149,45 +194,156 @@ export default function SmartSecurityHome({ go }: { go: (page: string) => void }
     return () => window.clearInterval(timer)
   }, [outdoor])
 
-  // 当前层级统计
-  const scopeBuilding = outdoor ? BUILDING_STATS.find((b) => b.id === 'OUT') : view.building ? BUILDING_STATS.find((b) => b.id === view.building) : null
-  const floorDevices = useMemo(() => {
-    if (view.mode === 'room' && view.building && view.floor) {
-      return DEVICES.filter((d) => d.building === view.building && d.floor === view.floor)
+  // 3D 图钉点击 → 打开点位实时监控
+  useEffect(() => {
+    const onMsg = (ev: MessageEvent) => {
+      const data = ev.data as { type?: string; id?: string } | null
+      if (!data || data.type !== 'sx-marker-click' || !data.id) return
+      const m = markersRef.current.find((x) => x.id === data.id)
+      if (!m) return
+      setLocated(null)
+      setFeedDevice(markerToDevice(m))
+      toast(`已打开点位监控：${m.name}`)
     }
-    return []
-  }, [view])
-  const floorStats = useMemo(() => {
-    if (!floorDevices.length) return null
-    return {
-      total: floorDevices.length,
-      online: floorDevices.filter((d) => d.status === '在线').length,
-      fault: floorDevices.filter((d) => d.status === '故障').length,
-      offline: floorDevices.filter((d) => d.status === '离线').length
-    }
-  }, [floorDevices])
+    window.addEventListener('message', onMsg)
+    return () => window.removeEventListener('message', onMsg)
+  }, [])
 
-  const scopeStats = floorStats || scopeBuilding || STATS
+  // —— 当前范围：园区总览 / 公共区域 / 某栋楼 / 某栋某层 ——
+  const scopeKind: 'park' | 'out' | 'building' | 'floor' = outdoor
+    ? 'out'
+    : view.mode === 'room' && view.building && view.floor
+      ? 'floor'
+      : view.building
+        ? 'building'
+        : 'park'
+  const scopeBuildingKey: BuildingKey | null = scopeKind === 'out' ? 'OUT' : scopeKind === 'park' ? null : view.building || null
+  const scopeKey = `${scopeKind}:${scopeBuildingKey || 'PARK'}:${scopeKind === 'floor' ? view.floor : ''}`
+  const scopeTitle =
+    scopeKind === 'park'
+      ? '园区总览'
+      : scopeKind === 'out'
+        ? '公共区域'
+        : scopeKind === 'floor'
+          ? `${view.building}栋 ${BUILDING_MAP[view.building!].title} · ${view.floor}F`
+          : `${view.building}栋 ${BUILDING_MAP[view.building!].title}`
+
+  const scopeDevices = useMemo(() => {
+    if (scopeKind === 'park') return DEVICES
+    if (scopeKind === 'floor') return DEVICES.filter((d) => d.building === view.building && d.floor === view.floor)
+    return DEVICES.filter((d) => d.building === scopeBuildingKey)
+  }, [scopeKind, scopeBuildingKey, view.building, view.floor])
+
+  const scopeStats = useMemo(
+    () => ({
+      total: scopeDevices.length,
+      online: scopeDevices.filter((d) => d.status === '在线').length,
+      fault: scopeDevices.filter((d) => d.status === '故障').length,
+      offline: scopeDevices.filter((d) => d.status === '离线').length
+    }),
+    [scopeDevices]
+  )
+
+  // —— 告警按设备所在楼栋/楼层归档，随范围联动 ——
+  const alarmLocations = useMemo(
+    () =>
+      ALARMS.map((a) => {
+        const d = DEVICE_BY_CODE[a.deviceCode]
+        return { alarm: a, building: (d?.building || 'OUT') as BuildingKey, floor: d?.floor || 1 }
+      }),
+    []
+  )
+  const scopeAlarmRows = useMemo(() => {
+    if (scopeKind === 'park') return alarmLocations
+    if (scopeKind === 'floor') return alarmLocations.filter((l) => l.building === view.building && l.floor === view.floor)
+    return alarmLocations.filter((l) => l.building === scopeBuildingKey)
+  }, [scopeKind, scopeBuildingKey, view.building, view.floor, alarmLocations])
+  const allScopeAlarms = useMemo(() => scopeAlarmRows.map((r) => r.alarm), [scopeAlarmRows])
+  const todayScopeAlarms = useMemo(() => allScopeAlarms.filter((a) => a.time.startsWith(TODAY)), [allScopeAlarms])
+  const scopeAlarmStats = useMemo(
+    () => ({
+      today: todayScopeAlarms.length,
+      total: allScopeAlarms.length,
+      pending: allScopeAlarms.filter((a) => a.status === '待处理').length
+    }),
+    [allScopeAlarms, todayScopeAlarms]
+  )
+  const scopeTypeStats = useMemo(
+    () =>
+      ALARM_TYPES.map((t) => {
+        const list = allScopeAlarms.filter((a) => a.type === t)
+        return { type: t, total: list.length, pending: list.filter((a) => a.status === '待处理').length }
+      }),
+    [allScopeAlarms]
+  )
+  const buildingAlarmCount = useMemo(() => {
+    const m: Record<string, number> = { A: 0, B: 0, C: 0, D: 0, OUT: 0 }
+    alarmLocations.forEach((l) => {
+      m[l.building] = (m[l.building] || 0) + 1
+    })
+    return m
+  }, [alarmLocations])
+  const floorInfo = useMemo(() => {
+    const map: Record<number, { devices: number; alarms: number; fault: number }> = {}
+    if (view.building && view.building !== 'OUT') {
+      const b = view.building
+      for (let f = 1; f <= BUILDING_MAP[b].floors; f++) map[f] = { devices: 0, alarms: 0, fault: 0 }
+      DEVICES.forEach((d) => {
+        if (d.building === b && map[d.floor]) {
+          map[d.floor].devices += 1
+          if (d.status === '故障') map[d.floor].fault += 1
+        }
+      })
+      alarmLocations.forEach((l) => {
+        if (l.building === b && map[l.floor]) map[l.floor].alarms += 1
+      })
+    }
+    return map
+  }, [view.building, alarmLocations])
+
+  // —— 右侧设备分类统计：按「当前范围」的视频监控设备类型统计 ——
+  const scopedCats = useMemo(
+    () =>
+      VIDEO_CATEGORIES.map((c) => {
+        const list = scopeDevices.filter((d) => d.categoryKey === c.key)
+        return {
+          ...c,
+          total: list.length,
+          online: list.filter((d) => d.status === '在线').length,
+          fault: list.filter((d) => d.status === '故障').length,
+          offline: list.filter((d) => d.status === '离线').length
+        }
+      }),
+    [scopeDevices]
+  )
+  const scopeCatsTotal = scopedCats.reduce((n, c) => n + c.total, 0)
   const scopedCatStats = useMemo(() => {
-    const picked = CATEGORY_STATS.filter((c) => selectedCats.includes(c.key))
+    const picked = scopedCats.filter((c) => selectedCats.includes(c.key))
     return {
       total: picked.reduce((n, c) => n + c.total, 0),
       online: picked.reduce((n, c) => n + c.online, 0),
       fault: picked.reduce((n, c) => n + c.fault, 0),
       offline: picked.reduce((n, c) => n + c.offline, 0)
     }
-  }, [selectedCats])
+  }, [scopedCats, selectedCats])
   const displayStats = selectedCats.length ? scopedCatStats : scopeStats
   const onlineRate = displayStats.total ? ((displayStats.online / displayStats.total) * 100).toFixed(1) : '0.0'
-  const scopeLabel = selectedCats.length
-    ? '重点监控分类筛选'
-    : floorStats && view.building
-      ? `${view.building}栋 ${BUILDING_MAP[view.building].title} · ${view.floor}F`
-      : scopeBuilding
-        ? scopeBuilding.id === 'OUT'
-          ? '公共区域（室外 / 地下）'
-          : `${scopeBuilding.id}栋 ${scopeBuilding.title}`
-        : '园区总览'
+
+  // 切换范围时清除分类筛选，保证设备与告警统计口径清晰
+  useEffect(() => {
+    setSelectedCats([])
+  }, [scopeKey])
+
+  // 楼栋绿色高亮：园区总览悬停楼栋时高亮该楼栋；进入楼栋/楼层后持续高亮该楼栋
+  const highlightTarget: BuildingKey | null =
+    view.mode === 'park'
+      ? hoverBuilding && liveBuildingIds.includes(hoverBuilding)
+        ? hoverBuilding
+        : null
+      : view.building && liveBuildingIds.includes(view.building)
+        ? view.building
+        : null
+  highlightRef.current = highlightTarget
 
   const searchResults = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -225,11 +381,7 @@ export default function SmartSecurityHome({ go }: { go: (page: string) => void }
       return
     }
     setOutdoor(false)
-    if (view.building === id && view.mode !== 'park') {
-      viewerBuilding(id)
-    } else {
-      viewerBuilding(id)
-    }
+    viewerBuilding(id)
   }
 
   const selectKeyArea = (id: string) => {
@@ -250,9 +402,21 @@ export default function SmartSecurityHome({ go }: { go: (page: string) => void }
   const toggleCat = (key: string) => {
     setSelectedCats((prev) => {
       const next = prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]
-      toast(next.length ? `分类筛选生效：已选 ${next.length} 类，仅过滤地图与设备统计` : '已取消分类筛选')
+      toast(next.length ? `分类筛选生效：已选 ${next.length} 类，仅过滤设备统计` : '已取消分类筛选')
       return next
     })
+  }
+
+  const applyMarkerConfig = (list: PointMarker[]) => {
+    setMarkers(list)
+    persistMarkers(list)
+    lastMarkerKeyRef.current = null
+    setMarkerModal(false)
+    toast(`设备打点已保存：共 ${list.length} 个点位，园区总览 3D 已同步`)
+  }
+  const toggleMarkers = (next: boolean) => {
+    setMarkersOn(next)
+    toast(next ? '已显示园区总览设备图标' : '已隐藏园区总览设备图标')
   }
 
   const clickTop = () => {
@@ -275,7 +439,11 @@ export default function SmartSecurityHome({ go }: { go: (page: string) => void }
   }
 
   const activeBuildingTab: BuildingKey | 'PARK' = outdoor ? 'OUT' : view.mode === 'park' ? 'PARK' : view.building || 'PARK'
-  const tickerAlarms = [...TODAY_ALARMS, ...TODAY_ALARMS]
+  const tickerSource = scopeKind === 'park' ? TODAY_ALARMS : allScopeAlarms
+  const tickerAlarms = tickerSource.length >= 2 ? [...tickerSource, ...tickerSource] : tickerSource
+  const markerInitialScope: MarkerScope =
+    outdoor || view.mode === 'park' || !view.building || !liveBuildingIds.includes(view.building) ? 'outdoor' : (view.building as MarkerScope)
+  const markerInitialFloor = view.mode === 'room' && view.floor ? view.floor : 1
 
   return (
     <div className="sx3d">
@@ -285,6 +453,8 @@ export default function SmartSecurityHome({ go }: { go: (page: string) => void }
         src="./campus3d.html"
         title="欣旺达园区三维数字孪生"
         onLoad={() => {
+          lastMarkerKeyRef.current = null
+          lastHighlightRef.current = undefined
           window.setTimeout(prepIframe, 300)
         }}
       />
@@ -306,9 +476,7 @@ export default function SmartSecurityHome({ go }: { go: (page: string) => void }
           </span>
           <div>
             <b>智慧安防 · 数字孪生指挥中心</b>
-            <em>
-              SUNWODA SECURITY COMMAND CENTER
-            </em>
+            <em>SUNWODA SECURITY COMMAND CENTER</em>
           </div>
         </div>
         <div className="sx3d__crumb">
@@ -366,6 +534,22 @@ export default function SmartSecurityHome({ go }: { go: (page: string) => void }
           )}
         </div>
         <div className="sx3d__topright">
+          <button
+            type="button"
+            className={`sx3d__tbtn sx3d__tbtn--marker${markerModal ? ' is-on' : ''}`}
+            onClick={() => setMarkerModal(true)}
+            title="配置园区外围与 A/B/C/D 各楼栋、各楼层的设备打点"
+          >
+            <MapPin size={15} />设备打点
+          </button>
+          <button
+            type="button"
+            className={`sx3d__tbtn sx3d__tbtn--eye${markersOn ? ' is-on' : ''}`}
+            onClick={() => toggleMarkers(!markersOn)}
+            title="显示 / 隐藏园区总览 3D 上的设备图标"
+          >
+            {markersOn ? <Eye size={15} /> : <EyeOff size={15} />}设备图标
+          </button>
           <button type="button" className={`sx3d__tbtn${topView ? ' is-on' : ''}`} onClick={clickTop} title="俯视平面">
             <Target size={15} />俯视
           </button>
@@ -382,66 +566,96 @@ export default function SmartSecurityHome({ go }: { go: (page: string) => void }
         </div>
       </header>
 
+      {/* ================= 当前范围统计条 ================= */}
+      <div className="sx3d__scope">
+        <span className="sx3d__scopetag">
+          <Crosshair size={12} />
+          {scopeTitle}
+        </span>
+        <div className="sx3d__scopegroup">
+          <span className="sx3d__scopegrouplabel">设备</span>
+          <span className="sx3d__scopenum is-total">总计 <b>{scopeStats.total.toLocaleString()}</b></span>
+          <span className="sx3d__scopenum is-on">在线 <b>{scopeStats.online.toLocaleString()}</b></span>
+          <span className={`sx3d__scopenum is-fault${scopeStats.fault > 0 ? ' has-fault' : ''}`}>故障 <b>{scopeStats.fault}</b></span>
+          <span className="sx3d__scopenum is-off">离线 <b>{scopeStats.offline.toLocaleString()}</b></span>
+        </div>
+        <i className="sx3d__scopediv" />
+        <div className="sx3d__scopegroup">
+          <span className="sx3d__scopegrouplabel">告警</span>
+          <span className="sx3d__scopenum is-today">今日 <b>{scopeAlarmStats.today}</b></span>
+          <span className="sx3d__scopenum is-totalalarm">累计 <b>{scopeAlarmStats.total}</b></span>
+          <span className={`sx3d__scopenum is-amber${scopeAlarmStats.pending > 0 ? ' has-pending' : ''}`}>待处理 <b>{scopeAlarmStats.pending}</b></span>
+        </div>
+      </div>
+
       {/* ================= 左侧面板 ================= */}
       <aside className="sx3d__left">
         <section className="sx3d-panel sx3d-today">
           <div className="sx3d-panel__hd">
-            <span><Bell size={15} />今日告警</span>
-            <em>{TODAY}</em>
+            <span><Bell size={15} />{scopeKind === 'park' ? '今日告警' : '告警情况'}</span>
+            <em>{scopeKind === 'park' ? TODAY : scopeTitle}</em>
             <button type="button" className="sx3d-panel__link" onClick={() => go('alarm')}>全部告警 <ChevronRight size={12} /></button>
           </div>
           <div className="sx3d-kpis">
-            <button type="button" onClick={() => go('alarm')} className="is-red">
-              <b>{TODAY_ALARM_STATS.total}</b>
-              <span>告警总数</span>
+            <button type="button" onClick={() => go('alarm')} className="is-red" title={`当前范围今日告警 ${scopeAlarmStats.today} 条`}>
+              <b>{scopeAlarmStats.today}</b>
+              <span>今日告警</span>
               <em>当日 00:00 至今</em>
             </button>
-            <button type="button" onClick={() => go('alarm')} className="is-amber">
-              <b>{TODAY_ALARM_STATS.pending}</b>
-              <span>待处理</span>
-              <em>待来源回写</em>
+            <button type="button" onClick={() => go('alarm')} className="is-amber" title={`当前范围累计告警 ${scopeAlarmStats.total} 条`}>
+              <b>{scopeAlarmStats.total}</b>
+              <span>累计告警</span>
+              <em>含往期记录</em>
             </button>
-            <button type="button" onClick={() => go('alarm')} className="is-green">
-              <b>{TODAY_ALARM_STATS.handled}</b>
-              <span>已处理</span>
-              <em>已闭环</em>
+            <button type="button" onClick={() => go('alarm')} className="is-green" title={`当前范围待处理告警 ${scopeAlarmStats.pending} 条`}>
+              <b>{scopeAlarmStats.pending}</b>
+              <span>待处理</span>
+              <em>待闭环处置</em>
             </button>
           </div>
+          <div className="sx3d-typesnote">告警类型分布（范围累计）</div>
           <div className="sx3d-types">
-            {ALARM_TYPE_STATS.map((t) => (
-              <button type="button" key={t.type} onClick={() => go('alarm')} title={`${t.type}：今日 ${t.today} 条 / 待处理 ${t.pending}`}>
+            {scopeTypeStats.map((t) => (
+              <button type="button" key={t.type} onClick={() => go('alarm')} title={`${t.type}：累计 ${t.total} 条 / 待处理 ${t.pending} 条`}>
                 <span>{t.type.replace('告警', '').replace('堵塞', '')}</span>
-                <b>{t.today}</b>
+                <b>{t.total}</b>
               </button>
             ))}
           </div>
           <div className="sx3d-listhead">
-            <span>告警列表</span>
+            <span>告警列表 <em>{scopeKind === 'park' ? '今日' : '范围累计'} {tickerSource.length} 条</em></span>
             <em>滚动展示 · 点击查看详情</em>
           </div>
           <div className="sx3d-ticker">
-            <div className="sx3d-ticker__track">
-              {tickerAlarms.map((a, i) => (
-                <button
-                  type="button"
-                  key={`${a.code}-${i}`}
-                  className={`sx3d-ticker__row${a.status === '待处理' ? ' is-pending' : ''}`}
-                  onClick={() => setActiveAlarm(TODAY_ALARMS.find((x) => x.code === a.code) || a)}
-                >
-                  <small>{a.time.split(' ')[1].slice(0, 5)}</small>
-                  <span className="sx3d-ticker__type">{a.type.replace('告警', '')}</span>
-                  <span className="sx3d-ticker__info">{a.deviceName} · {a.info}</span>
-                  <i className={a.status === '待处理' ? 'is-pending' : 'is-done'}>{a.status}</i>
-                </button>
-              ))}
-            </div>
+            {tickerSource.length === 0 ? (
+              <div className="sx3d-ticker__empty">当前范围暂无告警记录</div>
+            ) : (
+              <div className={`sx3d-ticker__track${tickerSource.length < 3 ? ' is-slow' : ''}`}>
+                {tickerAlarms.map((a, i) => (
+                  <button
+                    type="button"
+                    key={`${a.code}-${i}`}
+                    className={`sx3d-ticker__row${a.status === '待处理' ? ' is-pending' : ''}`}
+                    onClick={() => setActiveAlarm(a)}
+                    title={`${a.time} · ${a.deviceName}`}
+                  >
+                    <small>
+                      {a.time.startsWith(TODAY) ? a.time.split(' ')[1].slice(0, 5) : a.time.slice(5, 10)}
+                    </small>
+                    <span className="sx3d-ticker__type">{a.type.replace('告警', '')}</span>
+                    <span className="sx3d-ticker__info">{a.deviceName} · {a.info}</span>
+                    <i className={a.status === '待处理' ? 'is-pending' : 'is-done'}>{a.status}</i>
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         </section>
 
         <section className="sx3d-panel sx3d-keyareas">
           <div className="sx3d-panel__hd">
             <span><MapPin size={15} />重点区域</span>
-            <em>共 {KEY_AREAS.length} 个 · 绑定 {KEY_AREAS.reduce((n, k) => n + k.cameras.length, 0)} 路</em>
+            <em>点位维度 · 共 {KEY_AREAS.length} 个 · 绑定 {KEY_AREAS.reduce((n, k) => n + k.cameras.length, 0)} 路</em>
             <button type="button" className="sx3d-panel__link" onClick={() => go('keyArea')}>进入管理 <ChevronRight size={12} /></button>
           </div>
           <div className="sx3d-keylist">
@@ -461,7 +675,7 @@ export default function SmartSecurityHome({ go }: { go: (page: string) => void }
               </button>
             ))}
           </div>
-          <div className="sx3d-keyfoot">点选区域 → 3D 联动定位楼层 · 点击点位播放实时监控</div>
+          <div className="sx3d-keyfoot">重点区域按空间点位管理（与右侧「监控设备分类」按设备类型统计为不同维度）· 点选区域 → 3D 联动定位楼层</div>
         </section>
       </aside>
 
@@ -470,7 +684,7 @@ export default function SmartSecurityHome({ go }: { go: (page: string) => void }
         <section className="sx3d-panel sx3d-online">
           <div className="sx3d-panel__hd">
             <span><Camera size={15} />设备在线情况</span>
-            <em>{scopeLabel}</em>
+            <em>{selectedCats.length ? `${scopeTitle} · 分类筛选` : scopeTitle}</em>
             <button type="button" className="sx3d-panel__link" onClick={() => go('device')}>设备台账 <ChevronRight size={12} /></button>
           </div>
           <div className="sx3d-online__main">
@@ -489,16 +703,26 @@ export default function SmartSecurityHome({ go }: { go: (page: string) => void }
           </div>
           <div className="sx3d-bars">
             {BUILDING_STATS.map((b) => {
-              const pct = b.total ? (b.online / b.total) * 100 : 0
-              const active = activeBuildingTab === b.id || (!outdoor && view.building === b.id) || (view.mode === 'park' && !outdoor && b.id === 'A' && false)
+              const active = activeBuildingTab === b.id
+              const alarms = buildingAlarmCount[b.id] || 0
+              const bid = b.id === 'OUT' ? null : (b.id as BuildingKey)
               return (
-                <button type="button" key={b.id} className={`sx3d-bar${active ? ' is-active' : ''}`} onClick={() => selectBuildingTab(b.id)}>
+                <button
+                  type="button"
+                  key={b.id}
+                  className={`sx3d-bar${active ? ' is-active' : ''}`}
+                  onClick={() => selectBuildingTab(b.id)}
+                  onMouseEnter={() => setHoverBuilding(bid)}
+                  onMouseLeave={() => setHoverBuilding(null)}
+                  title={`${b.id === 'OUT' ? '公共区域' : `${b.id}栋 ${b.title}`} · 设备 ${b.total.toLocaleString()} 台（在线 ${b.online} / 故障 ${b.fault} / 离线 ${b.offline.toLocaleString()}）· 告警 ${alarms} 条`}
+                >
                   <span className="sx3d-bar__name">{b.id === 'OUT' ? '公共' : `${b.id}栋`}</span>
                   <span className="sx3d-bar__track">
-                    <i style={{ width: `${Math.max(2, pct)}%` }} />
-                    {b.fault > 0 && <em style={{ left: `${Math.min(98, pct + 1)}%` }} title={`故障 ${b.fault} 台`} />}
+                    <i style={{ width: `${Math.max(2, b.total ? (b.online / b.total) * 100 : 0)}%` }} />
+                    {b.fault > 0 && <em style={{ left: `${Math.min(98, (b.online / b.total) * 100 + 1)}%` }} />}
                   </span>
                   <span className="sx3d-bar__val"><b>{b.online}</b>/{b.total}</span>
+                  <span className={`sx3d-bar__alarms${alarms > 0 ? ' has-alarm' : ''}`}>{alarms} 警</span>
                 </button>
               )
             })}
@@ -506,19 +730,25 @@ export default function SmartSecurityHome({ go }: { go: (page: string) => void }
           {selectedCats.length > 0 && (
             <div className="sx3d-filterbadge">
               <Focus size={13} />
-              分类筛选生效：{selectedCats.map((k) => CATEGORY_STATS.find((c) => c.key === k)?.short).join('、')}
+              分类筛选生效：{selectedCats.map((k) => scopedCats.find((c) => c.key === k)?.short).join('、')}
               <button type="button" onClick={() => setSelectedCats([])}>清除</button>
             </div>
           )}
           <div className="sx3d-cats">
             <div className="sx3d-listhead">
-              <span>重点监控分类 <em>需规覆盖 489 路</em></span>
-              <em>勾选过滤地图与统计</em>
+              <span>监控设备分类 <em>当前范围 {scopeCatsTotal} 路</em></span>
+              <em>按设备类型统计</em>
             </div>
-            {CATEGORY_STATS.map((c) => {
+            {scopedCats.map((c) => {
               const on = selectedCats.includes(c.key)
               return (
-                <button type="button" key={c.key} className={`sx3d-cat${on ? ' is-on' : ''}`} onClick={() => toggleCat(c.key)}>
+                <button
+                  type="button"
+                  key={c.key}
+                  className={`sx3d-cat${on ? ' is-on' : ''}${c.total === 0 ? ' is-zero' : ''}`}
+                  onClick={() => toggleCat(c.key)}
+                  title={`${c.label} · 当前范围 ${c.total} 路（在线 ${c.online} / 故障 ${c.fault} / 离线 ${c.offline}）`}
+                >
                   <span className="sx3d-cat__check">{on && <span>✓</span>}</span>
                   <span className="sx3d-cat__label">{c.short}</span>
                   <span className="sx3d-cat__num"><b>{c.total}</b>路</span>
@@ -528,8 +758,10 @@ export default function SmartSecurityHome({ go }: { go: (page: string) => void }
             })}
           </div>
           <div className="sx3d-online__foot">
-            <b>口径说明</b>
-            <span>全部设备 = 在线 + 故障 + 离线；分类勾选仅过滤地图与设备统计，不影响今日告警。各业务子页面请从左侧「智慧安防」子菜单进入。</span>
+            <b>统计口径</b>
+            <span>
+              全部设备 = 在线 + 故障 + 离线。右侧「监控设备分类」按设备类型统计当前范围（园区 / 楼栋 / 楼层）的视频监控设备，与左侧「重点区域」（空间点位维度）相互独立；勾选分类仅过滤设备统计，不影响告警。
+            </span>
           </div>
         </section>
       </aside>
@@ -576,13 +808,14 @@ export default function SmartSecurityHome({ go }: { go: (page: string) => void }
             {[...BUILDING_MAP[view.building!].floorsLabel].reverse().map((label, idx) => {
               const floorNo = BUILDING_MAP[view.building!].floors - idx
               const active = view.mode === 'room' && view.floor === floorNo
-              const faultCount = DEVICES.filter((d) => d.building === view.building && d.floor === floorNo && d.status === '故障').length
+              const info = floorInfo[floorNo] || { devices: 0, alarms: 0, fault: 0 }
               return (
                 <button
                   type="button"
                   key={floorNo}
-                  className={`${active ? 'is-active' : ''}${faultCount ? ' has-fault' : ''}`}
+                  className={`${active ? 'is-active' : ''}${info.fault ? ' has-fault' : info.alarms ? ' has-alarm' : ''}`}
                   onClick={() => viewerFloor(view.building as BuildingKey, floorNo)}
+                  title={`${view.building}栋 ${label} · 设备 ${info.devices} 台（故障 ${info.fault}）· 告警 ${info.alarms} 条`}
                 >
                   {label}
                 </button>
@@ -600,8 +833,13 @@ export default function SmartSecurityHome({ go }: { go: (page: string) => void }
           <button
             type="button"
             key={b.id}
-            className={`sx3d__dockitem${activeBuildingTab === b.id ? ' is-active' : ''}`}
+            className={`sx3d__dockitem sx3d__dockitem--bld${activeBuildingTab === b.id ? ' is-active' : ''}${hoverBuilding === b.id ? ' is-hover' : ''}`}
             onClick={() => selectBuildingTab(b.id)}
+            onMouseEnter={() => setHoverBuilding(b.id)}
+            onMouseLeave={() => setHoverBuilding(null)}
+            onFocus={() => setHoverBuilding(b.id)}
+            onBlur={() => setHoverBuilding(null)}
+            title={`${b.id}栋 ${b.title} · 设备 ${b.total.toLocaleString()} 台 · 告警 ${buildingAlarmCount[b.id] || 0} 条（点击进入并绿色高亮）`}
           >
             <b>{b.id}</b> {b.title}
           </button>
@@ -623,6 +861,17 @@ export default function SmartSecurityHome({ go }: { go: (page: string) => void }
         <em>拖动旋转 · 滚轮缩放 · 点击楼栋/楼层下钻</em>
       </div>
 
+      {markerModal && (
+        <MarkerConfigModal
+          initialScope={markerInitialScope}
+          initialFloor={markerInitialFloor}
+          markers={markers}
+          markersOn={markersOn}
+          onToggleMarkers={toggleMarkers}
+          onApply={applyMarkerConfig}
+          onClose={() => setMarkerModal(false)}
+        />
+      )}
       {activeAlarm && <AlarmDetailDrawer alarm={activeAlarm} onClose={() => setActiveAlarm(null)} />}
     </div>
   )
@@ -661,4 +910,3 @@ function FeedModal({ device, onClose }: { device: Device; onClose: () => void })
     </SxModal>
   )
 }
-

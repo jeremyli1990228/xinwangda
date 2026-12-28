@@ -100,7 +100,13 @@ export function loadMarkers(): PointMarker[] {
     const parsed = JSON.parse(raw)
     if (!Array.isArray(parsed)) return DEFAULT_MARKERS.map((m) => ({ ...m }))
     return parsed
-      .filter((m) => m && typeof m.name === 'string' && MARKER_SCOPES.some((s) => s.key === m.scope))
+      .filter(
+        (m) =>
+          m &&
+          typeof m.name === 'string' &&
+          MARKER_SCOPES.some((s) => s.key === m.scope) &&
+          (typeof m.deviceCode === 'string' || typeof m.deviceName === 'string')
+      )
       .map((m, i) => ({
         id: String(m.id || `PM-U${i}`),
         name: String(m.name),

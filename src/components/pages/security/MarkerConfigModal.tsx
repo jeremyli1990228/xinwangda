@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
-import { Eye, EyeOff, MapPin, MousePointer2, Plus, Trash2 } from 'lucide-react'
-import { BUILDING_MAP, type DeviceStatus } from './securityData'
-import { MARKER_SCOPES, MARKER_TYPE_OPTIONS, type MarkerScope, type PointMarker } from './securityMarkers'
+import { Check, Eye, EyeOff, MapPin, MousePointer2, Plus, Search, Trash2 } from 'lucide-react'
+import { BUILDING_MAP, DEVICES, type Device } from './securityData'
+import { MARKER_SCOPES, deviceTypeShort, type MarkerScope, type PointMarker } from './securityMarkers'
 import { SxModal } from './securityUi'
 
 type Props = {
@@ -14,7 +14,7 @@ type Props = {
   onClose: () => void
 }
 
-const STATUS_OPTIONS: DeviceStatus[] = ['在线', '离线', '故障']
+const statusKey = (status: string) => (status === '在线' ? 'on' : status === '故障' ? 'fault' : 'off')
 
 export default function MarkerConfigModal({
   initialScope,
@@ -31,9 +31,8 @@ export default function MarkerConfigModal({
     if (initialScope === 'outdoor') return 1
     return Math.max(1, Math.min(initialFloor, BUILDING_MAP[initialScope].floors))
   })
-  const [name, setName] = useState('')
-  const [type, setType] = useState(MARKER_TYPE_OPTIONS[0])
-  const [status, setStatus] = useState<DeviceStatus>('在线')
+  const [devQuery, setDevQuery] = useState('')
+  const [selectedCode, setSelectedCode] = useState<string | null>(null)
   const [px, setPx] = useState<number | null>(null)
   const [py, setPy] = useState<number | null>(null)
   const [err, setErr] = useState('')
@@ -45,17 +44,36 @@ export default function MarkerConfigModal({
     () => draftList.filter((m) => (isOutdoor ? m.scope === 'outdoor' : m.scope === tab && m.floor === viewFloor)),
     [draftList, isOutdoor, tab, viewFloor]
   )
-  const tabLabel = MARKER_SCOPES.find((s) => s.key === tab)?.label || ''
   const viewLabel = isOutdoor ? '园区外围' : `${tab}栋 ${BUILDING_MAP[tab].title} · ${viewFloor}F`
+
+  // 设备来源：设备管理台账，按当前楼栋 / 楼层 / 园区外围过滤
+  const scopeDevices = useMemo(() => {
+    if (isOutdoor) return DEVICES.filter((d) => d.building === 'OUT')
+    return DEVICES.filter((d) => d.building === tab && d.floor === viewFloor)
+  }, [isOutdoor, tab, viewFloor])
+  const matchedDevices = useMemo(() => {
+    const q = devQuery.trim().toLowerCase()
+    const list = q
+      ? scopeDevices.filter((d) => d.name.toLowerCase().includes(q) || d.code.toLowerCase().includes(q) || d.type.toLowerCase().includes(q))
+      : scopeDevices
+    return [...list].sort((a, b) => (a.categoryKey === 'generic' ? 1 : 0) - (b.categoryKey === 'generic' ? 1 : 0))
+  }, [scopeDevices, devQuery])
+  const shownDevices = matchedDevices.slice(0, 80)
+  const selectedDevice = useMemo(() => (selectedCode ? DEVICES.find((d) => d.code === selectedCode) || null : null), [selectedCode])
+  const isUsed = (d: Device) => viewMarkers.some((m) => m.deviceCode === d.code || (!m.deviceCode && m.deviceName === d.name))
 
   const switchTab = (next: MarkerScope) => {
     setTab(next)
     setErr('')
+    setSelectedCode(null)
+    setDevQuery('')
     if (next !== 'outdoor') setFloor((prev) => Math.max(1, Math.min(prev, BUILDING_MAP[next].floors)))
   }
   const switchFloor = (f: number) => {
     setFloor(f)
     setErr('')
+    setSelectedCode(null)
+    setDevQuery('')
   }
   const pickPoint = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect()
@@ -66,29 +84,35 @@ export default function MarkerConfigModal({
     setErr('')
   }
   const addMarker = () => {
+    if (!selectedDevice) {
+      setErr('请先从设备管理列表中选择要打点的设备')
+      return
+    }
     if (px === null || py === null) {
       setErr('请先在左侧平面图上点击选择点位坐标')
       return
     }
-    const nm = name.trim() || `${tabLabel}-${isOutdoor ? '外围' : `${viewFloor}F`}-${type}${String(viewMarkers.length + 1).padStart(2, '0')}`
-    if (draftList.some((m) => m.name === nm)) {
-      setErr('已存在同名点位，请修改点位名称')
+    if (isUsed(selectedDevice)) {
+      setErr('该设备已配置打点点位，请勿重复添加')
       return
     }
     const marker: PointMarker = {
       id: `PM-${Date.now().toString(36).toUpperCase()}`,
-      name: nm,
+      name: selectedDevice.name,
       scope: tab,
       floor: viewFloor,
       px,
       py,
-      type,
-      status
+      type: deviceTypeShort(selectedDevice),
+      status: selectedDevice.status,
+      deviceName: selectedDevice.name,
+      deviceCode: selectedDevice.code
     }
     setDraftList((prev) => [...prev, marker])
-    setName('')
+    setSelectedCode(null)
     setPx(null)
     setPy(null)
+    setDevQuery('')
     setErr('')
   }
   const removeMarker = (id: string) => {
@@ -102,15 +126,15 @@ export default function MarkerConfigModal({
       title={
         <span className="sx-marktitle">
           <MapPin size={16} />园区设备打点配置
-          <em>园区外围 / 各楼栋 · 各楼层均可配置点位</em>
+          <em>设备来源：设备管理 · 园区外围 / 各楼栋 · 各楼层均可配置</em>
         </span>
       }
-      width={960}
+      width={980}
       onClose={onClose}
       footer={
         <div className="sx-modal__footrow">
           <span className="sx-modal__tipline">
-            共 {countAll} 个打点点位（外围 {countOutdoor} 个）· 保存后园区总览 3D 以绿色图钉显示，可随时用顶部「设备图标」显示 / 隐藏
+            共 {countAll} 个打点点位（外围 {countOutdoor} 个）· 保存后在当前 3D 视图与园区总览呈现，点击图钉可直接调取设备监控
           </span>
           <div>
             <button type="button" className="sx-btn" onClick={onClose}>取消</button>
@@ -139,10 +163,10 @@ export default function MarkerConfigModal({
             type="button"
             className={`sx-mark__toggle${markersOn ? ' is-on' : ''}`}
             onClick={() => onToggleMarkers(!markersOn)}
-            title="控制园区总览 3D 上设备图标的显示与隐藏"
+            title="控制 3D 上设备图标的显示与隐藏"
           >
             {markersOn ? <Eye size={14} /> : <EyeOff size={14} />}
-            园区总览设备图标：{markersOn ? '显示' : '隐藏'}
+            设备图标：{markersOn ? '显示' : '隐藏'}
           </button>
         </div>
 
@@ -222,7 +246,7 @@ export default function MarkerConfigModal({
               {viewMarkers.map((m) => (
                 <span
                   key={m.id}
-                  className={`sx-mark__pin is-${m.status === '在线' ? 'on' : m.status === '故障' ? 'fault' : 'off'}`}
+                  className={`sx-mark__pin is-${statusKey(m.status)}`}
                   style={{ left: `${m.px}%`, top: `${m.py}%` }}
                   title={`${m.name} · ${m.type} · ${m.status}`}
                 >
@@ -243,39 +267,79 @@ export default function MarkerConfigModal({
               ) : (
                 <span><MousePointer2 size={12} />点击平面图任意位置拾取设备点位</span>
               )}
-              <em>本层已打点 {viewMarkers.length} 个</em>
+              <em>本{isOutdoor ? '区域' : '层'}已打点 {viewMarkers.length} 个</em>
             </div>
           </div>
 
-          {/* 表单与已配置点位 */}
+          {/* 从设备管理选择设备 + 已配置点位 */}
           <div className="sx-mark__side">
             <div className="sx-mark__form">
-              <div className="sx-mark__formtitle"><Plus size={13} />新增设备点位</div>
-              <label className="sx-mark__field">
-                <span>点位名称</span>
+              <div className="sx-mark__formtitle">
+                <Plus size={13} />新增设备点位
+                <span className="sx-mark__source">设备来源：设备管理</span>
+              </div>
+              <label className="sx-mark__search">
+                <Search size={13} />
                 <input
-                  value={name}
-                  placeholder={`如：${tabLabel}-${isOutdoor ? '东门' : `${viewFloor}F`}-东侧走廊-枪机01`}
-                  onChange={(e) => setName(e.target.value)}
+                  value={devQuery}
+                  placeholder={`搜索设备管理 · ${isOutdoor ? '公共区域' : `${tab}栋 ${viewFloor}F`}设备名称 / 编码`}
+                  onChange={(e) => {
+                    setDevQuery(e.target.value)
+                    setErr('')
+                  }}
                 />
               </label>
-              <div className="sx-mark__row">
-                <label className="sx-mark__field">
-                  <span>设备类型</span>
-                  <select value={type} onChange={(e) => setType(e.target.value)}>
-                    {MARKER_TYPE_OPTIONS.map((t) => (
-                      <option key={t} value={t}>{t}</option>
-                    ))}
-                  </select>
-                </label>
-                <label className="sx-mark__field">
-                  <span>设备状态</span>
-                  <select value={status} onChange={(e) => setStatus(e.target.value as DeviceStatus)}>
-                    {STATUS_OPTIONS.map((s) => (
-                      <option key={s} value={s}>{s}</option>
-                    ))}
-                  </select>
-                </label>
+              <div className="sx-mark__devhead">
+                <span><b>设备管理</b> · {isOutdoor ? '公共区域' : `${tab}栋 ${viewFloor}F`}</span>
+                <em>
+                  共 {scopeDevices.length} 台{devQuery.trim() ? ` · 匹配 ${matchedDevices.length} 台` : ''}
+                </em>
+              </div>
+              <div className="sx-mark__devlist">
+                {shownDevices.length === 0 ? (
+                  <div className="sx-mark__empty">未找到匹配设备，请调整搜索关键字</div>
+                ) : (
+                  shownDevices.map((d) => {
+                    const on = selectedCode === d.code
+                    const used = isUsed(d)
+                    return (
+                      <button
+                        type="button"
+                        key={d.code}
+                        className={`sx-mark__devrow${on ? ' is-on' : ''}${used ? ' is-used' : ''}`}
+                        onClick={() => {
+                          setSelectedCode(d.code)
+                          setErr('')
+                        }}
+                        title={`${d.name} · ${d.type} · ${d.status} · ${d.code}`}
+                      >
+                        <span className={`sx-mark__dot is-${statusKey(d.status)}`} />
+                        <span className="sx-mark__devmain">
+                          <b>{d.name}</b>
+                          <em>{deviceTypeShort(d)} · {d.status} · {d.code}</em>
+                        </span>
+                        {used && <span className="sx-mark__used">已打点</span>}
+                        {on && <Check size={13} className="sx-mark__devcheck" />}
+                      </button>
+                    )
+                  })
+                )}
+              </div>
+              {matchedDevices.length > shownDevices.length && (
+                <div className="sx-mark__devmore">仅展示前 {shownDevices.length} 台，可通过名称 / 编码搜索精确定位</div>
+              )}
+              <div className={`sx-mark__picked${selectedDevice ? ' has-device' : ''}`}>
+                {selectedDevice ? (
+                  <>
+                    <MapPin size={13} />
+                    <div>
+                      <b>{selectedDevice.name}</b>
+                      <em>{selectedDevice.code} · {deviceTypeShort(selectedDevice)} · {selectedDevice.status} · {selectedDevice.model}</em>
+                    </div>
+                  </>
+                ) : (
+                  <span className="sx-mark__picked-empty">请从上方设备管理列表选择要打点的设备</span>
+                )}
               </div>
               <button type="button" className="sx-btn sx-btn--primary sx-mark__addbtn" onClick={addMarker}>
                 <Plus size={14} />添加到本{isOutdoor ? '区域' : '层'}点位
@@ -289,15 +353,15 @@ export default function MarkerConfigModal({
                 <em>{viewMarkers.length} 个</em>
               </div>
               {viewMarkers.length === 0 ? (
-                <div className="sx-mark__empty">本{isOutdoor ? '区域' : '层'}暂无打点点位，请在左侧平面图选点后新增</div>
+                <div className="sx-mark__empty">本{isOutdoor ? '区域' : '层'}暂无打点点位，请选点并绑定设备后新增</div>
               ) : (
                 <div className="sx-mark__rows">
                   {viewMarkers.map((m) => (
                     <div className="sx-mark__rowitem" key={m.id}>
-                      <span className={`sx-mark__dot is-${m.status === '在线' ? 'on' : m.status === '故障' ? 'fault' : 'off'}`} />
+                      <span className={`sx-mark__dot is-${statusKey(m.status)}`} />
                       <div className="sx-mark__rowmain">
                         <b>{m.name}</b>
-                        <em>{m.type} · {m.status} · ({m.px}%, {m.py}%)</em>
+                        <em>{m.type} · {m.status} · ({m.px}%, {m.py}%){m.deviceCode ? ` · ${m.deviceCode}` : ''}</em>
                       </div>
                       <button
                         type="button"

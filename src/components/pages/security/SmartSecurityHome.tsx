@@ -408,11 +408,14 @@ export default function SmartSecurityHome({ go }: { go: (page: string) => void }
   }
 
   const applyMarkerConfig = (list: PointMarker[]) => {
+    markersRef.current = list
+    markersOnRef.current = true
     setMarkers(list)
+    setMarkersOn(true)
     persistMarkers(list)
     lastMarkerKeyRef.current = null
     setMarkerModal(false)
-    toast(`设备打点已保存：共 ${list.length} 个点位，园区总览 3D 已同步`)
+    toast(`设备打点已保存：共 ${list.length} 个点位，已在当前 3D 视图呈现`)
   }
   const toggleMarkers = (next: boolean) => {
     setMarkersOn(next)

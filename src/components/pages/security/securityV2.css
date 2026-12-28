@@ -851,6 +851,31 @@
 .sx-mark__form { display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 1px solid #e2eaf5; border-radius: 4px; background: #fbfdff; }
 .sx-mark__formtitle { display: flex; align-items: center; gap: 4px; font-size: 12.5px; font-weight: 700; color: #14294a; }
 .sx-mark__formtitle svg { color: #059669; }
+.sx-mark__source { margin-left: auto; font-size: 10px; font-weight: 500; color: #047857; background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 2px; padding: 1px 6px; white-space: nowrap; }
+.sx-mark__search { display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 8px; border: 1px solid #d5deeb; border-radius: 3px; background: #fff; color: #94a3b8; box-sizing: border-box; }
+.sx-mark__search:focus-within { border-color: #10b981; box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.14); color: #059669; }
+.sx-mark__search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: #20334f; font: inherit; font-size: 12px; height: 100%; }
+.sx-mark__search input::placeholder { color: #a3b0c2; }
+.sx-mark__devhead { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; font-size: 11px; color: #64748b; }
+.sx-mark__devhead b { color: #33475f; font-weight: 600; }
+.sx-mark__devhead em { font-style: normal; font-size: 10px; color: #7a8ba3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sx-mark__devlist { height: 144px; overflow-y: auto; border: 1px solid #e2eaf5; border-radius: 3px; background: #fff; }
+.sx-mark__devrow { display: flex; align-items: center; gap: 7px; width: 100%; padding: 5px 8px; border: 0; border-bottom: 1px solid #f0f5fb; background: transparent; text-align: left; cursor: pointer; font: inherit; }
+.sx-mark__devrow:hover { background: #f1f8ff; }
+.sx-mark__devrow.is-on { background: #ecfdf5; box-shadow: inset 2px 0 0 #10b981; }
+.sx-mark__devrow.is-used { opacity: 0.78; }
+.sx-mark__devmain { flex: 1; min-width: 0; }
+.sx-mark__devmain b { display: block; font-size: 11.5px; font-weight: 600; color: #1e293b; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.sx-mark__devmain em { display: block; font-style: normal; font-size: 10px; color: #7a8ba3; margin-top: 1px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.sx-mark__used { flex: none; font-size: 9.5px; color: #b45309; background: #fffbeb; border: 1px solid #fde68a; border-radius: 2px; padding: 0 4px; line-height: 1.5; }
+.sx-mark__devcheck { flex: none; color: #059669; }
+.sx-mark__devmore { font-size: 10px; color: #94a3b8; line-height: 1.4; }
+.sx-mark__picked { display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 5px 8px; border: 1px dashed #cbd5e1; border-radius: 3px; background: #f8fafc; color: #94a3b8; box-sizing: border-box; }
+.sx-mark__picked.has-device { border: 1px solid #a7f3d0; background: #f0fdf4; color: #059669; }
+.sx-mark__picked > div { flex: 1; min-width: 0; }
+.sx-mark__picked b { display: block; font-size: 11.5px; color: #065f46; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.sx-mark__picked em { display: block; font-style: normal; font-size: 10px; color: #4b7f6d; margin-top: 1px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.sx-mark__picked-empty { font-size: 11px; color: #94a3b8; }
 .sx-mark__field { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
 .sx-mark__field > span { font-size: 11px; color: #64748b; }
 .sx-mark__field input, .sx-mark__field select { width: 100%; height: 30px; padding: 0 8px; border: 1px solid #d5deeb; border-radius: 3px; background: #fff; color: #20334f; font: inherit; font-size: 12px; outline: none; box-sizing: border-box; }
@@ -862,7 +887,7 @@
 .sx-mark__list { flex: 1; min-height: 0; display: flex; flex-direction: column; border: 1px solid #e2eaf5; border-radius: 4px; background: #fff; overflow: hidden; }
 .sx-mark__listhead { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 7px 10px; background: #f5f8fd; border-bottom: 1px solid #e7eef8; font-size: 11.5px; font-weight: 600; color: #33475f; }
 .sx-mark__listhead em { font-style: normal; font-weight: 400; font-size: 11px; color: #64748b; }
-.sx-mark__rows { max-height: 152px; overflow-y: auto; }
+.sx-mark__rows { max-height: 104px; overflow-y: auto; }
 .sx-mark__rowitem { display: flex; align-items: center; gap: 7px; padding: 6px 9px; border-bottom: 1px solid #eef3f9; }
 .sx-mark__rowitem:last-child { border-bottom: 0; }
 .sx-mark__dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }

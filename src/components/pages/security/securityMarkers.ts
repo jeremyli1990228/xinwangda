@@ -22,9 +22,13 @@ export type PointMarker = {
   /** 设备类型（取 8 类视频监控简称） */
   type: string
   status: DeviceStatus
-  /** 绑定台账设备名称，用于点击图钉直接调取实时监控 */
+  /** 绑定「设备管理」台账设备，用于点击图钉直接调取实时监控 */
   deviceName?: string
+  deviceCode?: string
 }
+
+/** 取设备台账对应的监控分类简称 */
+export const deviceTypeShort = (d: Device): string => VIDEO_CATEGORY_MAP[d.categoryKey]?.short || d.type || '其他安防设备'
 
 export const MARKER_SCOPES: { key: MarkerScope; label: string; short: string }[] = [
   { key: 'outdoor', label: '园区外围', short: '外围' },
@@ -55,7 +59,8 @@ const buildMarker = (
     py,
     type: short,
     status: d?.status || '在线',
-    deviceName: d?.name
+    deviceName: d?.name,
+    deviceCode: d?.code
   }
 }
 
@@ -105,7 +110,8 @@ export function loadMarkers(): PointMarker[] {
         py: Math.min(100, Math.max(0, Number(m.py) || 0)),
         type: String(m.type || '其他安防设备'),
         status: (['在线', '故障', '离线'].includes(m.status) ? m.status : '在线') as DeviceStatus,
-        deviceName: typeof m.deviceName === 'string' ? m.deviceName : undefined
+        deviceName: typeof m.deviceName === 'string' ? m.deviceName : undefined,
+        deviceCode: typeof m.deviceCode === 'string' ? m.deviceCode : undefined
       }))
   } catch {
     return DEFAULT_MARKERS.map((m) => ({ ...m }))
@@ -122,6 +128,10 @@ export function persistMarkers(list: PointMarker[]) {
 
 /** 将点位转换为可播放的监控设备：优先复用台账真实设备，新增点位则生成临时设备 */
 export function markerToDevice(m: PointMarker): Device {
+  if (m.deviceCode) {
+    const real = DEVICES.find((d) => d.code === m.deviceCode)
+    if (real) return real
+  }
   if (m.deviceName) {
     const real = DEVICES.find((d) => d.name === m.deviceName)
     if (real) return real

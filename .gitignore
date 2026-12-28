@@ -1,9 +1,6 @@
-node_modules
-dist
+.DS_Store
 .tmp
 .qa
-.screenshots
-.trae-html-share-packages
-欣旺达首页原型.html
+_site
+node_modules
 *.local
-.DS_Store

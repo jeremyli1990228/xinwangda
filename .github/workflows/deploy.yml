@@ -1,4 +1,4 @@
-name: Deploy to GitHub Pages
+name: Deploy Static Prototype to GitHub Pages
 
 on:
   push:
@@ -20,14 +20,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: npm
-
-      - run: npm ci
-
-      - run: npm run build
+      - name: Collect static prototype pages
+        run: |
+          mkdir -p _site
+          find . -maxdepth 1 -type f -name '*.html' -exec cp {} _site/ \;
 
       - uses: actions/configure-pages@v5
         with:
@@ -36,7 +32,7 @@ jobs:
 
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: _site
 
   deploy:
     needs: build

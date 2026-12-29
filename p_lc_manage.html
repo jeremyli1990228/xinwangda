@@ -5673,12 +5673,12 @@ boot();
     }
     return '<div class="card"><div class="tbl-wrap"><table class="tb">' + head + '<tbody>' + body + '</tbody></table>' + pagerHtml(rows.length) + '</div></div>';
   }
-  function sidebarPackHtml(key, primaryHtml, advHtml, actsHtml) {
-    var opened = !!state.expand[key];
+  function sidebarPackHtml(key, primaryHtml, advHtml, actsHtml, collapsible) {
+    var opened = collapsible === false ? true : !!state.expand[key];
     return '<div class="pack hw-pack"><div class="pack-l">' +
       '<div class="pk-f">' + primaryHtml +
       (advHtml ? '<span class="hw-adv" id="hwAdv-' + key + '" style="display:' + (opened ? 'contents' : 'none') + '">' + advHtml + '</span>' : '') +
-      (advHtml ? '<button type="button" class="btn sm lk hw-expandbtn" data-hw="toggle-adv" data-key="' + key + '">' + (opened ? '收起 ⌃' : '展开 ⌄') + '</button>' : '') +
+      (advHtml && collapsible !== false ? '<button type="button" class="btn sm lk hw-expandbtn" data-hw="toggle-adv" data-key="' + key + '">' + (opened ? '收起 ⌃' : '展开 ⌄') + '</button>' : '') +
       '</div></div><div class="pack-r"><div class="acts">' + actsHtml + '</div><div class="fbtns">' +
       '<button type="button" class="btn sm" data-hw="reset">重置</button><button type="button" class="btn sm pri" data-hw="query">查询</button>' +
       '</div></div></div>';
@@ -5693,7 +5693,7 @@ boot();
     var adv = selectHtml('vendor', '供应商', f.vendor || '', vendors, true) +
       selectHtml('dept', '管理部门', f.dept || '', depts, true);
     var acts = '<button type="button" class="btn sm pri" data-hw="add">新增</button><button type="button" class="btn sm" data-hw="export">导出</button>';
-    root.innerHTML = sidebarPackHtml('systems', primary, adv, acts) + '<div id="hwListArea">' + systemsTableHtml() + '</div>';
+    root.innerHTML = sidebarPackHtml('systems', primary, adv, acts, false) + '<div id="hwListArea">' + systemsTableHtml() + '</div>';
     current = {
       root: root, fn: fn,
       refresh: function () { var a = document.getElementById('hwListArea'); if (a) a.innerHTML = systemsTableHtml(); },

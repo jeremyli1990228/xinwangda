@@ -5868,7 +5868,7 @@ boot();
     var adv = selectHtml('receipt', '是否回执', f.receipt || '', ['是', '否'], true) +
       selectHtml('pushWay', '推送方式', f.pushWay || '', ['企业微信', '短信'], true);
     var acts = '<button type="button" class="btn sm" data-hw="export">导出</button>';
-    root.innerHTML = sidebarPackHtml('alarms', primary, adv, acts) + '<div id="hwListArea">' + alarmsTableHtml() + '</div>';
+    root.innerHTML = sidebarPackHtml('alarms', primary, adv, acts, false) + '<div id="hwListArea">' + alarmsTableHtml() + '</div>';
     current = {
       root: root, fn: fn,
       refresh: function () { var a = document.getElementById('hwListArea'); if (a) a.innerHTML = alarmsTableHtml(); },

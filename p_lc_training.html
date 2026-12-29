@@ -2054,6 +2054,109 @@ button.me:hover{background:rgba(255,255,255,.16)}
   .hw-pack .ff label{width:56px}
 }
 
+/* ===== 第二轮：首页创意排版 + 内联自定义时间 + 单行筛选工具栏 ===== */
+.hw-topgrid{grid-template-columns:1.18fr 1fr;gap:14px}
+.hw-topgrid .card>.card-b{padding:16px 18px}
+.hw-statusbody{display:flex;align-items:center;gap:18px;padding:14px 18px!important}
+.hw-ring{width:154px;height:154px;flex:none;display:flex;align-items:center;justify-content:center;position:relative}
+.hw-ring:before{content:'';position:absolute;inset:13px;border-radius:50%;background:radial-gradient(circle at 50% 45%,#F8FBFF,#ECF3FC)}
+.hw-ring svg{width:100%;height:100%;position:relative;z-index:1;display:block}
+.hw-sideMetrics{flex:1;display:flex;flex-direction:column;gap:9px;min-width:0}
+.hw-sideMetric{display:flex;align-items:center;gap:10px;padding:0 12px;height:45px;border:1px solid #E8EEF7;border-radius:6px;background:linear-gradient(90deg,#FBFDFF,#F5F9FF);cursor:pointer;font:inherit;text-align:left;position:relative;transition:.15s;min-width:0}
+.hw-sideMetric:hover{border-color:#A9C5F2;background:#F4F9FF;box-shadow:0 2px 8px rgba(26,110,251,.08);transform:translateX(2px)}
+.hw-sideMetric__ic{width:27px;height:27px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex:none;background:#fff;box-shadow:0 1px 4px rgba(16,42,80,.08)}
+.hw-sideMetric.tone-green .hw-sideMetric__ic{color:#15A34A}
+.hw-sideMetric.tone-gray .hw-sideMetric__ic{color:#7A8BA3}
+.hw-sideMetric.tone-orange .hw-sideMetric__ic{color:#FA8C16}
+.hw-sideMetric__label{font-size:12.5px;color:#4E5969;white-space:nowrap}
+.hw-sideMetric__val{margin-left:auto;font-size:21px;font-weight:600;color:#1D2129;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hw-sideMetric__val small{font-size:11px;font-weight:400;color:#86909C;margin-left:2px}
+.hw-sideMetric__go{font-size:15px;color:#B8C6DA;margin-left:4px}
+.hw-sideMetric:hover .hw-sideMetric__go{color:#1A6EFB}
+.hw-alarmcard .card-b{padding:16px 18px!important;display:flex}
+.hw-alarmtiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:1;min-height:158px}
+.hw-tile{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;padding:15px 16px;border-radius:8px;border:1px solid transparent;cursor:pointer;font:inherit;text-align:left;transition:.18s;min-height:158px}
+.hw-tile--orange{background:linear-gradient(135deg,#FFF8F0 0%,#FFEFDE 100%);border-color:#FFE3C4}
+.hw-tile--orange:hover{border-color:#FFB870;box-shadow:0 6px 16px rgba(250,140,22,.15);transform:translateY(-1px)}
+.hw-tile--blue{background:linear-gradient(135deg,#F3F8FF 0%,#E8F2FF 100%);border-color:#D4E5FF}
+.hw-tile--blue:hover{border-color:#8FB8FF;box-shadow:0 6px 16px rgba(26,110,251,.13);transform:translateY(-1px)}
+.hw-tile__wm{position:absolute;right:-4px;bottom:-18px;font-size:82px;line-height:1;opacity:.09;pointer-events:none;font-weight:600}
+.hw-tile--orange .hw-tile__wm{color:#FA8C16}
+.hw-tile--blue .hw-tile__wm{color:#1A6EFB}
+.hw-tile__top{display:flex;align-items:center;gap:8px;position:relative;z-index:1}
+.hw-tile__ic{width:30px;height:30px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;box-shadow:0 2px 6px rgba(16,42,80,.08)}
+.hw-tile--orange .hw-tile__ic{color:#F56C2D}
+.hw-tile--blue .hw-tile__ic{color:#1A6EFB}
+.hw-tile__label{font-size:12.5px;color:#5F6B7A}
+.hw-tile__val{font-size:36px;line-height:1;font-weight:600;letter-spacing:-1px;color:#1D2129;position:relative;z-index:1;font-variant-numeric:tabular-nums}
+.hw-tile__val small{font-size:11.5px;font-weight:400;color:#86909C;margin-left:3px;letter-spacing:0}
+.hw-tile__go{position:absolute;right:12px;top:10px;font-size:17px;color:#B8C6DA;z-index:1}
+.hw-tile:hover .hw-tile__go{color:#1A6EFB}
+.hw-botgrid .card{min-height:442px}
+.hw-card--rank .card-b,.hw-card--trend .card-b{padding:14px 18px 16px}
+.hw-subgrid .hw-stat{padding:13px 14px}
+.hw-subgrid .hw-stat:first-child{background:linear-gradient(135deg,#F8FAFD,#F1F5FB)}
+.hw-subgrid .hw-stat:last-child{background:linear-gradient(135deg,#FFFDF8,#FFF4E5)}
+.hw-stat__ic{width:40px;height:40px;font-size:17px}
+.hw-ranklist{flex:1;gap:10px}
+.hw-rankrow{flex:1;max-height:84px;min-height:54px;padding:13px 14px;gap:12px}
+.hw-rankno{width:25px;height:25px;font-size:12px}
+.hw-rankline b{font-size:13px}
+.hw-rankline em{font-size:12.5px}
+.hw-rankbar{height:6px}
+.hw-rankempty{min-height:192px;background:radial-gradient(circle at 50% 45%,#FFFFFF,#F6FAFD)}
+.hw-rankempty .hw-empty-sm .ic{width:58px;height:58px;font-size:24px;background:#fff}
+.hw-trendtop{margin-bottom:2px}
+.hw-chartflex .hw-chart-box svg{max-height:305px}
+.hw-card--rank .card-h,.hw-card--trend .card-h{align-items:center;gap:8px}
+.hw-period{display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
+.hw-range-inline{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:#5F6B7A;background:#F7F9FC;border:1px solid #E1E8F2;border-radius:4px;padding:2px 5px}
+.hw-range-inline .inp{width:114px;height:24px;line-height:22px;font-size:11px;padding:0 3px;border-color:#D9E2EE;background:#fff;color:#1D2129}
+.hw-range-inline i{font-style:normal;color:#98A2B3;font-size:11px}
+/* 工具栏：严格单行，展开条件内联插入同一行 */
+.hw-pack{flex-wrap:nowrap;min-height:48px;padding:8px 12px;gap:10px;align-items:center}
+.hw-pack .pack-l{flex:1;min-width:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;align-items:center}
+.hw-pack .pack-l::-webkit-scrollbar{display:none}
+.hw-pack .pk-f{flex-wrap:nowrap;align-items:center;gap:8px;width:100%}
+.hw-pack .ff{flex:none;gap:5px;align-items:center}
+.hw-pack .ff label{width:60px;flex:none;font-size:12px;color:#4E5969;white-space:nowrap}
+.hw-pack .ff .inp{flex:none;width:98px;height:30px;font-size:12px;padding:0 7px}
+.hw-pack .ff select.inp{width:86px}
+.hw-pack .pack-r{flex:none;display:flex;align-items:center;gap:8px;flex-wrap:nowrap;white-space:nowrap}
+.hw-pack .pack-r .acts,.hw-pack .pack-r .fbtns{display:flex;align-items:center;gap:7px;padding:0;margin:0}
+.hw-pack .pack-r .btn{height:28px;padding:0 11px;font-size:12px;white-space:nowrap}
+.hw-adv{display:contents}
+.hw-expandbtn{flex:none;height:26px!important;padding:0 3px 0 4px!important}
+@media (max-width:1200px){ .hw-statusbody{align-items:stretch} .hw-ring{width:140px;height:140px} }
+
+.hw-pack .ff label{width:auto;flex:none;white-space:nowrap}
+@media (max-width:1500px){
+  .hw-pack{gap:6px;padding:8px 10px}
+  .hw-pack .pk-f{gap:6px}
+  .hw-pack .ff{gap:4px}
+  .hw-pack .ff .inp{width:92px;padding:0 5px}
+  .hw-pack .ff select.inp{width:82px}
+  .hw-pack .pack-r{gap:6px}
+  .hw-pack .pack-r .acts,.hw-pack .pack-r .fbtns{gap:5px}
+  .hw-pack .pack-r .btn{padding:0 9px}
+}
+
+@media (max-width:1500px){
+  .hw-pack .pk-f{gap:4px}
+  .hw-pack .ff{gap:3px}
+  .hw-pack .ff .inp{width:90px}
+  .hw-pack .ff select.inp{width:76px}
+}
+
+@media (max-width:1500px){
+  .hw-pack{gap:4px}
+  .hw-pack .pack-r{gap:4px}
+  .hw-pack .pack-r .btn{padding:0 8px}
+  .hw-pack .ff select.inp{width:74px}
+}
+
+@media (max-width:1500px){ .hw-pack .ff label{font-size:11.5px} }
+
 </style>
 </head>
 <body>
@@ -5426,13 +5529,54 @@ boot();
       '<span class="hw-metric__go" aria-hidden="true">›</span></button>';
   }
   function periodTabs(k, cur) {
-    var html = '<div class="hw-tabs hw-tabs--period">';
+    var html = '<div class="hw-period"><div class="hw-tabs hw-tabs--period">';
     PERIOD_OPTS.forEach(function (o) {
       html += '<button class="hw-tab' + (cur.mode === o[0] ? ' on' : '') + '" data-hw="period" data-k="' + k + '" data-v="' + o[0] + '">' + o[1] + '</button>';
     });
     html += '</div>';
-    if (cur.mode === 'custom' && cur.range) html += '<span class="hw-range" title="自定义时间范围">' + E(cur.range.start) + ' ~ ' + E(cur.range.end) + '</span>';
+    if (cur.mode === 'custom') {
+      var r = cur.range || { start: '2026-12-01', end: '2026-12-16' };
+      html += '<span class="hw-range-inline"><input type="date" class="inp" data-hw-range="start" data-k="' + k + '" value="' + E(r.start) + '" aria-label="开始日期"><i>至</i>' +
+        '<input type="date" class="inp" data-hw-range="end" data-k="' + k + '" value="' + E(r.end) + '" aria-label="结束日期"></span>';
+    }
+    html += '</div>';
     return html;
+  }
+  function ringSvg(c) {
+    var total = Math.max(1, c.total);
+    var R = 54, C = 2 * Math.PI * R;
+    var segs = [['在线', c.online, '#22C55E'], ['离线', c.offline, '#A9B8CC'], ['服务中断', c.interrupt, '#F59E0B']];
+    var offset = 0, arcs = '';
+    segs.forEach(function (s) {
+      if (s[1] <= 0) return;
+      var len = C * s[1] / total;
+      arcs += '<circle cx="68" cy="68" r="' + R + '" fill="none" stroke="' + s[2] + '" stroke-width="13" stroke-linecap="butt" stroke-dasharray="' + Math.max(0.01, len - 2) + ' ' + (C - len + 2) + '" stroke-dashoffset="' + (-offset) + '" transform="rotate(-90 68 68)"/>';
+      offset += len;
+    });
+    return '<div class="hw-ring" title="按系统状态分布">' +
+      '<svg viewBox="0 0 136 136" aria-hidden="true">' +
+        '<circle cx="68" cy="68" r="54" fill="none" stroke="#EDF1F7" stroke-width="13"/>' + arcs +
+        '<text x="68" y="62" text-anchor="middle" font-size="11" fill="#86909C">系统数量</text>' +
+        '<text x="68" y="86" text-anchor="middle" font-size="24" font-weight="700" fill="#1D2129">' + c.total + '<tspan font-size="11" font-weight="400" fill="#86909C" dx="2">个</tspan></text>' +
+      '</svg></div>';
+  }
+  function metricRow(label, val, unit, tone, fn, icon, status) {
+    return '<button type="button" class="hw-sideMetric tone-' + tone + '" data-hw="nav" data-fn="' + E(fn) + '"' + (status ? ' data-status="' + E(status) + '"' : '') + '>' +
+      '<span class="hw-sideMetric__ic">' + icon + '</span>' +
+      '<span class="hw-sideMetric__label">' + E(label) + '</span>' +
+      '<span class="hw-sideMetric__val">' + val + '<small>' + E(unit) + '</small></span>' +
+      '<span class="hw-sideMetric__go" aria-hidden="true">›</span></button>';
+  }
+  function alarmTile(label, val, unit, tone, fn, icon) {
+    return '<button type="button" class="hw-tile hw-tile--' + tone + '" data-hw="nav" data-fn="' + E(fn) + '">' +
+      '<span class="hw-tile__wm" aria-hidden="true">' + icon + '</span>' +
+      '<span class="hw-tile__top"><span class="hw-tile__ic">' + icon + '</span><span class="hw-tile__label">' + E(label) + '</span></span>' +
+      '<span class="hw-tile__val">' + val + '<small>' + E(unit) + '</small></span>' +
+      '<span class="hw-tile__go" aria-hidden="true">›</span></button>';
+  }
+  function viewAllStat(top, total) {
+    var rate = top ? Math.round(total / top * 100) : 0;
+    return '';
   }
   function renderHome(root) {
     var c = hwCounts();
@@ -5442,7 +5586,7 @@ boot();
       if (!arr.length) return emptySm('暂无数据');
       var maxv = Math.max.apply(null, arr.map(function (x) { return x[1]; }).concat([1]));
       return '<div class="hw-ranklist">' + arr.map(function (x, i) {
-        var pct = Math.max(10, Math.round(x[1] / maxv * 100));
+        var pct = Math.max(12, Math.round(x[1] / maxv * 100));
         return '<div class="hw-rankrow"><span class="hw-rankno r' + (i + 1) + '">' + (i + 1) + '</span>' +
           '<div class="hw-rankmain"><div class="hw-rankline"><b>' + E(x[0]) + '</b><em>' + x[1] + '次</em></div>' +
           '<div class="hw-rankbar"><i style="width:' + pct + '%"></i></div></div></div>';
@@ -5450,15 +5594,17 @@ boot();
     };
     root.innerHTML =
       '<div class="hw-topgrid">' +
-        '<div class="card"><div class="card-h"><h3>当前系统情况</h3></div><div class="card-b"><div class="hw-metrics">' +
-          metricBtn('系统数量', c.total, '个', 'blue', '系统列表', '◉') +
-          metricBtn('在线', c.online, '个', 'green', '系统列表', '✓', '在线') +
-          metricBtn('离线', c.offline, '个', 'gray', '系统列表', '◌', '离线') +
-          metricBtn('服务中断', c.interrupt, '个', 'orange', '系统列表', '◷', '服务中断') +
-        '</div></div></div>' +
-        '<div class="card"><div class="card-h"><h3>今日告警情况</h3></div><div class="card-b"><div class="hw-metrics hw-metrics--2">' +
-          metricBtn('告警总数', ALARMS.length, '次', 'orange', '今日告警', '⚠') +
-          metricBtn('推送记录', MESSAGES.length, '次', 'blue', '推送记录', '➤') +
+        '<div class="card hw-statuscard"><div class="card-h"><h3>当前系统情况</h3></div><div class="card-b hw-statusbody">' +
+          ringSvg(c) +
+          '<div class="hw-sideMetrics">' +
+            metricRow('在线', c.online, '个', 'green', '系统列表', '✓', '在线') +
+            metricRow('离线', c.offline, '个', 'gray', '系统列表', '◌', '离线') +
+            metricRow('服务中断', c.interrupt, '个', 'orange', '系统列表', '◷', '服务中断') +
+          '</div>' +
+        '</div></div>' +
+        '<div class="card hw-alarmcard"><div class="card-h"><h3>今日告警情况</h3></div><div class="card-b"><div class="hw-alarmtiles">' +
+          alarmTile('告警总数', ALARMS.length, '次', 'orange', '今日告警', '⚠') +
+          alarmTile('推送记录', MESSAGES.length, '次', 'blue', '推送记录', '➤') +
         '</div></div></div>' +
       '</div>' +
       '<div class="hw-botgrid">' +
@@ -5530,9 +5676,10 @@ boot();
   function sidebarPackHtml(key, primaryHtml, advHtml, actsHtml) {
     var opened = !!state.expand[key];
     return '<div class="pack hw-pack"><div class="pack-l">' +
-      '<div class="pk-f">' + primaryHtml + (advHtml ? '<button type="button" class="btn sm lk hw-expandbtn" data-hw="toggle-adv" data-key="' + key + '">' + (opened ? '收起 ⌃' : '展开 ⌄') + '</button>' : '') + '</div>' +
-      (advHtml ? '<div class="pk-f hw-adv" id="hwAdv-' + key + '" style="display:' + (opened ? 'flex' : 'none') + '">' + advHtml + '</div>' : '') +
-      '</div><div class="pack-r"><div class="acts">' + actsHtml + '</div><div class="fbtns">' +
+      '<div class="pk-f">' + primaryHtml +
+      (advHtml ? '<span class="hw-adv" id="hwAdv-' + key + '" style="display:' + (opened ? 'contents' : 'none') + '">' + advHtml + '</span>' : '') +
+      (advHtml ? '<button type="button" class="btn sm lk hw-expandbtn" data-hw="toggle-adv" data-key="' + key + '">' + (opened ? '收起 ⌃' : '展开 ⌄') + '</button>' : '') +
+      '</div></div><div class="pack-r"><div class="acts">' + actsHtml + '</div><div class="fbtns">' +
       '<button type="button" class="btn sm" data-hw="reset">重置</button><button type="button" class="btn sm pri" data-hw="query">查询</button>' +
       '</div></div></div>';
   }
@@ -5910,17 +6057,6 @@ boot();
     else root.innerHTML = emptyCockpitHtml(fn);
   }
 
-  function openDateRangeModal(k) {
-    var cur = state.period[k] || { mode: 'month', range: null };
-    var r = cur.range || { start: '2026-12-01', end: '2026-12-16' };
-    var body = '<div class="frow">' +
-      '<div class="fit"><label>开始日期</label><input class="inp" type="date" data-hw-range="start" value="' + E(r.start) + '"></div>' +
-      '<div class="fit"><label>结束日期</label><input class="inp" type="date" data-hw-range="end" value="' + E(r.end) + '"></div>' +
-      '</div><div class="hw-formerr" data-hw-err></div>' +
-      '<div style="font-size:12px;color:#86909C;line-height:1.7">选择自定义时间范围后，系统告警次数排行与系统告警趋势分析将按所选区间重新统计（原型演示数据）。</div>';
-    openHwModal('自定义时间范围', body, '<button class="btn" data-hw="close">取消</button><button class="btn pri" data-hw="apply-range" data-k="' + k + '">确定</button>', 'hw-modal-sm');
-  }
-
   // ================= 事件委托 =================
   function findSystem(id) { return state.systems.filter(function (x) { return x.id === id; })[0]; }
   document.addEventListener('click', function (e) {
@@ -5942,30 +6078,19 @@ boot();
     if (act === 'mask' || act === 'close') { closeModal(); return; }
     if (act === 'period') {
       var pk = el.getAttribute('data-k'), pv = el.getAttribute('data-v');
-      if (pv === 'custom') { openDateRangeModal(pk); return; }
-      state.period[pk] = { mode: pv, range: state.period[pk].range };
+      if (pv === 'custom') {
+        state.period[pk] = { mode: 'custom', range: state.period[pk].range || { start: '2026-12-01', end: '2026-12-16' } };
+      } else {
+        state.period[pk] = { mode: pv, range: state.period[pk].range };
+      }
       if (current) renderHome(current.root);
-      return;
-    }
-    if (act === 'apply-range') {
-      var rk = el.getAttribute('data-k');
-      var layer = document.getElementById('layer');
-      var sv = layer && layer.querySelector('[data-hw-range="start"]') ? layer.querySelector('[data-hw-range="start"]').value : '';
-      var evv = layer && layer.querySelector('[data-hw-range="end"]') ? layer.querySelector('[data-hw-range="end"]').value : '';
-      var errEl = layer && layer.querySelector('[data-hw-err]');
-      if (!sv || !evv) { if (errEl) errEl.textContent = '请选择开始日期和结束日期'; return; }
-      if (toDate(sv) > toDate(evv)) { if (errEl) errEl.textContent = '开始日期不能晚于结束日期'; return; }
-      state.period[rk] = { mode: 'custom', range: { start: sv, end: evv } };
-      closeModal();
-      if (current) renderHome(current.root);
-      notify('已应用自定义时间范围');
       return;
     }
     if (act === 'toggle-adv') {
       var ak = el.getAttribute('data-key');
       state.expand[ak] = !state.expand[ak];
       var advBox = document.getElementById('hwAdv-' + ak);
-      if (advBox) advBox.style.display = state.expand[ak] ? 'flex' : 'none';
+      if (advBox) advBox.style.display = state.expand[ak] ? 'contents' : 'none';
       el.innerHTML = state.expand[ak] ? '收起 ⌃' : '展开 ⌄';
       return;
     }
@@ -5996,6 +6121,23 @@ boot();
   }
   document.addEventListener('input', function (e) { if (e.target.matches && e.target.matches('input[data-hwf]')) onFilterEvent(e); });
   document.addEventListener('change', function (e) { if (e.target.matches && e.target.matches('select[data-hwf]')) onFilterEvent(e); });
+  document.addEventListener('change', function (e) {
+    var el = e.target.closest ? e.target.closest('input[data-hw-range]') : null;
+    if (!el || !current || pg.fn !== '硬件管理首页') return;
+    var key = el.getAttribute('data-k');
+    var wrap = el.closest('.hw-period');
+    if (!wrap) return;
+    var sEl = wrap.querySelector('input[data-hw-range="start"]');
+    var eEl = wrap.querySelector('input[data-hw-range="end"]');
+    if (!sEl || !eEl || !sEl.value || !eEl.value) return;
+    if (toDate(sEl.value) > toDate(eEl.value)) {
+      notify('开始日期不能晚于结束日期');
+      renderHome(current.root);
+      return;
+    }
+    state.period[key] = { mode: 'custom', range: { start: sEl.value, end: eEl.value } };
+    renderHome(current.root);
+  });
   document.addEventListener('click', function (e) {
     var el = e.target.closest ? e.target.closest('[data-lc]') : null;
     if (!el) return;
